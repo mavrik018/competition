@@ -3,6 +3,7 @@ src: lib/12_common_features/file_rules.dart
 symbol: FileRules, sniffFileType
 origin: NEW
 desc: Checks a file's size, extension and actual content before upload.
+keywords: file validation, file size, file type, mime
 use: Avatar uploads, receipts, documents, any user file
 in: FileRules(maxBytes, allowedExtensions, checkContent).check(fileName, bytes); helpers extensionOf, mimeTypeFor, isImageFile, sniffFileType
 out: String? problem (null = OK); MIME type; detected type
@@ -22,6 +23,7 @@ src: lib/12_common_features/media_picker.dart
 symbol: MediaPicker, FakeMediaPicker
 origin: NEW
 desc: Pick a photo (camera or gallery) or files behind one interface, with a labelled fake for tests.
+keywords: image picker, camera, gallery, file picker
 use: Profile photos, receipts, attachments, document import
 in: pickImage(source: MediaSource.camera/gallery, maxWidth, imageQuality); pickFiles(allowedExtensions, multiple)
 out: PickedMedia(name, bytes, path) / list; null when cancelled
@@ -41,6 +43,7 @@ src: lib/12_common_features/qr_code.dart
 symbol: parseQr, QrCodeView
 origin: NEW
 desc: Typed QR payloads (URL, Wi-Fi, email, phone, SMS, geo, contact, app link, text) with encode/parse, a QR renderer and a scanner view.
+keywords: qr code, qr scanner, barcode, ticket check-in
 use: Event check-in, sharing profiles, Wi-Fi, deep links, inventory
 in: QrWifi(ssid, password).encode(); parseQr(raw, appSchemes); QrCodeView(data, size); QrScannerView(onScanned, appSchemes, onManualEntry)
 out: String payloads; QrPayload objects; widgets
@@ -60,6 +63,7 @@ src: lib/12_common_features/ocr.dart
 symbol: extractFromText, FakeTextRecognizer
 origin: NEW
 desc: On-device text recognition (ML Kit) behind an interface, plus rule-based extraction of totals, amounts, dates, emails, phones and URLs.
+keywords: ocr, text recognition, receipt scan, scan text
 use: Receipt scanning, business cards, document capture
 in: recognizeFile(path); extractFromText(text, totalKeywords, monthFirst)
 out: String text; ExtractedText(amounts, total, dates, emails, phones, urls)
@@ -80,6 +84,7 @@ src: lib/12_common_features/location_service.dart
 symbol: Geofence, FakeLocationService
 origin: NEW
 desc: Current position and position stream behind an interface, geofences, and nearest-places ranking.
+keywords: gps, current location, geofence, nearby places
 use: Nearby services, check-in at a place, delivery radius, field work
 in: currentPosition(), positions(distanceFilterMeters); Geofence(center, radiusMeters).contains(p); nearestPlaces(items, from, positionOf, maxKm, limit)
 out: GeoPoint; Stream<GeoPoint>; bool; ranked [(item, km)]
@@ -93,13 +98,14 @@ edge: Permission denied / service off → typed LocationException
 limits: Straight-line distance, not routing
 example:
 final here = await ref.read(locationServiceProvider).currentPosition();
-final near = nearestPlaces(places, from: here, positionOf: (p) => p.point, maxKm: 5);
+final near = nearestPlaces(places, here, positionOf: (p) => p.point, maxKm: 5);
 ---
 ### 105 | ShareService | Device feature
 src: lib/12_common_features/share_service.dart
 symbol: ShareService, FakeShareService
 origin: NEW
 desc: Share text or a file through the system share sheet, behind an interface with a recording fake.
+keywords: share, share sheet, share file
 use: Exporting CSV/PDF, sharing results, inviting friends
 in: shareText(text, subject, origin); shareFile(name, bytes, mimeType, text, origin)
 out: ShareOutcome
@@ -119,6 +125,7 @@ src: lib/12_common_features/data_export.dart
 symbol: toCsv, buildPdfReport
 origin: NEW
 desc: RFC 4180 CSV writer/reader, pretty JSON, UTF-8 bytes (with BOM for Excel), and a paginated PDF report.
+keywords: export csv, export pdf, export json, report download
 use: "Export my data", reports for teachers/managers, backups
 in: toCsv(rows, separator); parseCsv(text); csvToMaps(rows); toPrettyJson(value); utf8Bytes(text, bom); buildPdfReport(title, subtitle, summary, headers, rows, font, pageFormat)
 out: String / List / Uint8List
@@ -138,6 +145,7 @@ src: lib/12_common_features/reminder_scheduler.dart
 symbol: nextDailyOccurrence
 origin: NEW (extends #71)
 desc: A reminder that repeats every day at a time, plus the pure "next occurrence" calculation.
+keywords: daily reminder, recurring notification
 use: Habit and study reminders, medication times
 in: scheduleDaily(key, title, body, hour, minute, payload); nextDailyOccurrence(hour, minute, now)
 out: bool; DateTime

@@ -65,7 +65,7 @@ Deno.test("returns the model text in the envelope", async () => {
   assertEquals(await res.json(), { ok: true, data: { text: "Hello there" } });
   const sent = d.calls[1].body!;
   assertEquals(sent.generationConfig, {
-    maxOutputTokens: 1024,
+    maxOutputTokens: 4096,
     responseMimeType: "application/json",
   }, "capped tokens + json");
   assertEquals(sent.systemInstruction, { parts: [{ text: "Be brief" }] });
@@ -135,4 +135,53 @@ Deno.test("CORS preflight", async () => {
   );
   assertEquals(res.status, 200);
   assertEquals(res.headers.get("Access-Control-Allow-Origin"), "*");
+});
+
+Deno.test("sends chat history and images as Gemini contents", async () => {
+  const d = deps(() =>
+    Response.json({
+      candidates: [{
+        content: { parts: [{ text: "thinking…", thought: true }, { text: "Answer" }] },
+      }],
+    })
+  );
+  const res = await handle(
+    request({
+      prompt: "And this one?",
+      history: [
+        { role: "user", text: "Hi" },
+        { role: "assistant", text: "Hello!" },
+      ],
+      images: [{ mimeType: "image/png", data: "AAAA" }],
+    }),
+    d,
+  );
+  assertEquals(await res.json(), { ok: true, data: { text: "Answer" } });
+  assertEquals(d.calls[1].body!.contents, [
+    { role: "user", parts: [{ text: "Hi" }] },
+    { role: "model", parts: [{ text: "Hello!" }] },
+    {
+      role: "user",
+      parts: [
+        { inlineData: { mimeType: "image/png", data: "AAAA" } },
+        { text: "And this one?" },
+      ],
+    },
+  ]);
+});
+
+Deno.test("rejects malformed history and images", async () => {
+  const d = deps(() => geminiText("x"));
+  for (
+    const body of [
+      { prompt: "Hi", history: "nope" },
+      { prompt: "Hi", history: [{ role: "system", text: "x" }] },
+      { prompt: "Hi", images: [{ mimeType: "application/pdf", data: "AA" }] },
+      { prompt: "Hi", images: [1, 2, 3, 4] },
+    ]
+  ) {
+    const res = await handle(request(body), d);
+    assertEquals(res.status, 400, JSON.stringify(body));
+  }
+  assertEquals(d.calls.filter((c) => c.url.includes("generateContent")).length, 0);
 });

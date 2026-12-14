@@ -1,6 +1,7 @@
 // Where the items live. To change storage, change ONE line here:
 //   PrefsRepository      — any platform incl. web, small data (default)
 //   SqfliteRepository    — mobile/desktop, larger data (lib/toolkit/09_persistence)
+//   RestRepository       — your REST/FastAPI backend (lib/toolkit/10_backend; with TokenAuthService)
 //   SupabaseRepository   — cloud, multi-user (lib/toolkit/10_backend; needs a project)
 //   InMemoryRepository   — tests and demos
 // Screens and the controller only know `Repository<Item>`.

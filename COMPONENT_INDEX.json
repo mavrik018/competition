@@ -1,0 +1,5575 @@
+{
+ "generated_by": "tool/build_catalog.py from tool/catalog/*.txt",
+ "readiness": {
+  "full": "tested, no setup",
+  "partial": "logic tested, part needs a device",
+  "external": "needs backend or keys",
+  "partial+external": "both"
+ },
+ "components": [
+  {
+   "id": 1,
+   "name": "Design tokens",
+   "type": "Design system",
+   "folder": "01_design_system",
+   "paths": [
+    "lib/01_design_system/app_tokens.dart"
+   ],
+   "symbols": [
+    "Gap"
+   ],
+   "description": "One spacing, radius, padding, motion and shadow scale shared by every component.",
+   "keywords": [
+    "spacing",
+    "radius",
+    "gap",
+    "tokens",
+    "design system"
+   ],
+   "use_cases": "Every app — use instead of magic numbers for padding, gaps, radii and durations",
+   "inputs": "none (constants)",
+   "outputs": "Gap.* / Radii.* doubles, Insets.* EdgeInsets, Motion.* durations and curves, AppShadows.soft/lifted/glow(Color)",
+   "dependencies": "Flutter only",
+   "integration": "Import app_tokens.dart and use the constants; no setup",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/01_design_system/design_system_test.dart"
+    ]
+   },
+   "edge_cases": "Cookly's out-of-order scale (sm > base) was corrected; the test asserts the scale is monotonic",
+   "limitations": "Not a full design-token pipeline (no JSON export to designers)",
+   "related": [],
+   "example": "Padding(padding: Insets.page, child: Column(children: [title, const SizedBox(height: Gap.md), body]))",
+   "details": "docs/CATALOG_DETAILED.md#c1"
+  },
+  {
+   "id": 2,
+   "name": "AppPalette + SemanticColors",
+   "type": "Design system",
+   "folder": "01_design_system",
+   "paths": [
+    "lib/01_design_system/app_palette.dart"
+   ],
+   "symbols": [
+    "AppPalette"
+   ],
+   "description": "Turns 1–4 brand colours into accessible light and dark colour schemes, plus success / warning / info colours.",
+   "keywords": [
+    "colors",
+    "palette",
+    "brand colors",
+    "semantic colors",
+    "success warning danger"
+   ],
+   "use_cases": "Branding an app quickly; any app that needs dark mode or status colours",
+   "inputs": "AppPalette(primary, secondary?, tertiary?, error?, success, warning, info); presets studyBlue, kitchenWarm, coupleNavy, taskIndigo",
+   "outputs": ".scheme(Brightness) → ColorScheme; .semantic(Brightness) → SemanticColors; SemanticColors.of(context)",
+   "dependencies": "Flutter only",
+   "integration": "Pass the palette to AppTheme.build; read status colours with SemanticColors.of(context).success",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 5,
+    "files": [
+     "test/01_design_system/design_system_test.dart"
+    ]
+   },
+   "edge_cases": "Light mode pins the exact brand colour; dark mode derives a lighter primary for contrast; of() falls back when the theme lacks the extension",
+   "limitations": "Brand colours with poor contrast are not auto-corrected in light mode",
+   "related": [],
+   "example": "const brand = AppPalette(primary: Color(0xFF0B6E4F), secondary: Color(0xFFF2A541));\nfinal ok = SemanticColors.of(context).success;",
+   "details": "docs/CATALOG_DETAILED.md#c2"
+  },
+  {
+   "id": 3,
+   "name": "AppTypography",
+   "type": "Design system",
+   "folder": "01_design_system",
+   "paths": [
+    "lib/01_design_system/app_typography.dart"
+   ],
+   "symbols": [
+    "AppTypography"
+   ],
+   "description": "The Apple HIG type ramp mapped onto Material TextTheme roles, plus tabular (fixed-width) digits.",
+   "keywords": [
+    "fonts",
+    "typography",
+    "text styles",
+    "headings"
+   ],
+   "use_cases": "Consistent text sizes; timers and counters that must not jitter",
+   "inputs": "textTheme(color:, fontFamily:); tabular(TextStyle)",
+   "outputs": "TextTheme; TextStyle with tabular figures",
+   "dependencies": "Flutter only",
+   "integration": "Used by AppTheme; read styles via Theme.of(context).textTheme",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 2,
+    "files": [
+     "test/01_design_system/design_system_test.dart"
+    ]
+   },
+   "edge_cases": "Font family is optional (google_fonts deliberately not bundled)",
+   "limitations": "No responsive type scale; relies on the OS text-size setting",
+   "related": [],
+   "example": "Text(timer.formatted, style: AppTypography.tabular(Theme.of(context).textTheme.displayLarge!))",
+   "details": "docs/CATALOG_DETAILED.md#c3"
+  },
+  {
+   "id": 4,
+   "name": "AppTheme.build",
+   "type": "Design system",
+   "folder": "01_design_system",
+   "paths": [
+    "lib/01_design_system/app_theme.dart"
+   ],
+   "symbols": [
+    "AppTheme"
+   ],
+   "description": "A complete Material 3 theme (buttons, inputs, cards, sheets, dialogs, snackbars, navigation bar) from a palette.",
+   "keywords": [
+    "theme",
+    "material 3",
+    "light theme",
+    "dark theme",
+    "ThemeData"
+   ],
+   "use_cases": "The first line of every app",
+   "inputs": "(AppPalette, Brightness, {fontFamily, pageTransitionsTheme})",
+   "outputs": "ThemeData",
+   "dependencies": "Flutter only",
+   "integration": "MaterialApp(theme: AppTheme.build(p, Brightness.light), darkTheme: AppTheme.build(p, Brightness.dark))",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 2,
+    "files": [
+     "test/01_design_system/design_system_test.dart"
+    ]
+   },
+   "edge_cases": "Both brightnesses are checked for completeness; parameters pass through",
+   "limitations": "Opinionated component shapes; override individual component themes with copyWith",
+   "related": [],
+   "example": "MaterialApp(theme: AppTheme.build(AppPalette.studyBlue, Brightness.light), darkTheme: AppTheme.build(AppPalette.studyBlue, Brightness.dark))",
+   "details": "docs/CATALOG_DETAILED.md#c4"
+  },
+  {
+   "id": 5,
+   "name": "ThemeModeController",
+   "type": "State module",
+   "folder": "01_design_system",
+   "paths": [
+    "lib/01_design_system/theme_mode_controller.dart"
+   ],
+   "symbols": [
+    "themeModeProvider"
+   ],
+   "description": "A persisted light / dark / system preference as a Riverpod Notifier.",
+   "keywords": [
+    "dark mode",
+    "theme toggle",
+    "theme persistence"
+   ],
+   "use_cases": "Any app with a theme switch in settings",
+   "inputs": "setMode(ThemeMode), toggle(platformBrightness)",
+   "outputs": "ThemeMode state, saved to SharedPreferences",
+   "dependencies": "flutter_riverpod, shared_preferences",
+   "integration": "themeMode: ref.watch(themeModeProvider) inside a ProviderScope; SettingsChoice<ThemeMode> to change it",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 5,
+    "files": [
+     "test/01_design_system/theme_mode_controller_test.dart"
+    ]
+   },
+   "edge_cases": "Unknown stored values parse to null → system; save failures keep the mode for the session",
+   "limitations": "Uses the legacy SharedPreferences API (works everywhere; slated for deprecation upstream)",
+   "related": [],
+   "example": "ref.read(themeModeProvider.notifier).setMode(ThemeMode.dark);",
+   "details": "docs/CATALOG_DETAILED.md#c5"
+  },
+  {
+   "id": 6,
+   "name": "Pressable",
+   "type": "UI component",
+   "folder": "02_ui_elements",
+   "paths": [
+    "lib/02_ui_elements/pressable.dart"
+   ],
+   "symbols": [
+    "Pressable"
+   ],
+   "description": "Makes any custom card or row feel tappable: scales to 98% while pressed, optional dim, haptics.",
+   "keywords": [
+    "tap animation",
+    "press effect",
+    "scale on tap"
+   ],
+   "use_cases": "Custom cards, tiles and images that act as buttons",
+   "inputs": "child, onTap, onLongPress, scale, dimOnPress, haptic, semanticLabel",
+   "outputs": "Callbacks; button semantics only when interactive",
+   "dependencies": "Flutter only",
+   "integration": "Wrap the widget; pass onTap",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 2,
+    "files": [
+     "test/02_ui_elements/basic_elements_test.dart"
+    ]
+   },
+   "edge_cases": "Inert (no callbacks) → no button semantics",
+   "limitations": "No ripple by design; use InkWell where Material feedback is expected",
+   "related": [],
+   "example": "Pressable(onTap: open, semanticLabel: 'Open recipe', child: RecipeCard(recipe))",
+   "details": "docs/CATALOG_DETAILED.md#c6"
+  },
+  {
+   "id": 7,
+   "name": "PrimaryButton",
+   "type": "UI component",
+   "folder": "02_ui_elements",
+   "paths": [
+    "lib/02_ui_elements/primary_button.dart"
+   ],
+   "symbols": [
+    "PrimaryButton"
+   ],
+   "description": "Full-width call-to-action with loading, destructive, icon and disabled states.",
+   "keywords": [
+    "button",
+    "cta",
+    "loading button",
+    "submit button"
+   ],
+   "use_cases": "The main action of a screen (Save, Continue, Sign in)",
+   "inputs": "label, onPressed?, isLoading, destructive, icon, expand",
+   "outputs": "onPressed (ignored while loading)",
+   "dependencies": "Flutter only",
+   "integration": "Pair isLoading with an ActionController's state",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/02_ui_elements/basic_elements_test.dart"
+    ]
+   },
+   "edge_cases": "Destructive uses the error colour; null onPressed renders disabled",
+   "limitations": "Single style; use AppButton (#75) for variants and sizes",
+   "related": [],
+   "example": "PrimaryButton(label: 'Save', isLoading: saving, onPressed: valid ? save : null)",
+   "details": "docs/CATALOG_DETAILED.md#c7"
+  },
+  {
+   "id": 8,
+   "name": "AppChip",
+   "type": "UI component",
+   "folder": "02_ui_elements",
+   "paths": [
+    "lib/02_ui_elements/app_chip.dart"
+   ],
+   "symbols": [
+    "AppChip"
+   ],
+   "description": "Tinted category/filter pill with a selected glow and per-chip colour.",
+   "keywords": [
+    "chip",
+    "tag",
+    "pill",
+    "filter chip",
+    "badge"
+   ],
+   "use_cases": "Categories, tags, quick filters, colour-coded labels",
+   "inputs": "label, icon, selected, onTap, color",
+   "outputs": "onTap",
+   "dependencies": "Flutter only (uses Pressable)",
+   "integration": "Use in a Wrap or horizontal list; SearchFilterBar uses it for filters",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/02_ui_elements/basic_elements_test.dart"
+    ]
+   },
+   "edge_cases": "Light tints get dark text when selected",
+   "limitations": "No delete affordance (use InputChip for removable tags)",
+   "related": [],
+   "example": "AppChip(label: 'Vegan', selected: on, onTap: toggle, color: Colors.teal)",
+   "details": "docs/CATALOG_DETAILED.md#c8"
+  },
+  {
+   "id": 9,
+   "name": "SectionHeader",
+   "type": "UI component",
+   "folder": "02_ui_elements",
+   "paths": [
+    "lib/02_ui_elements/section_header.dart"
+   ],
+   "symbols": [
+    "SectionHeader"
+   ],
+   "description": "Small-caps section title with an optional icon and a \"See all\" action.",
+   "keywords": [
+    "section title",
+    "header",
+    "see all"
+   ],
+   "use_cases": "Grouping content on dashboards and lists",
+   "inputs": "title, icon, actionLabel, onAction, padding",
+   "outputs": "onAction",
+   "dependencies": "Flutter only",
+   "integration": "Place above a section",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/02_ui_elements/basic_elements_test.dart"
+    ]
+   },
+   "edge_cases": "Action hidden when no callback",
+   "limitations": "Upper-cases the title (locale-sensitive languages may prefer not to)",
+   "related": [],
+   "example": "SectionHeader(title: 'Recent', actionLabel: 'See all', onAction: openAll)",
+   "details": "docs/CATALOG_DETAILED.md#c9"
+  },
+  {
+   "id": 10,
+   "name": "SearchField",
+   "type": "UI component",
+   "folder": "02_ui_elements",
+   "paths": [
+    "lib/02_ui_elements/search_field.dart"
+   ],
+   "symbols": [
+    "SearchField"
+   ],
+   "description": "Rounded search input with a clear (×) button that appears only while there is text.",
+   "keywords": [
+    "search bar",
+    "search input",
+    "debounce search"
+   ],
+   "use_cases": "Any searchable list",
+   "inputs": "controller?, hintText, onChanged, onSubmitted, focusNode, trailing",
+   "outputs": "onChanged (with '' on clear)",
+   "dependencies": "Flutter only",
+   "integration": "Pair with Debouncer (#48) for search-as-you-type",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 2,
+    "files": [
+     "test/02_ui_elements/basic_elements_test.dart"
+    ]
+   },
+   "edge_cases": "Controller swapped at runtime is handled",
+   "limitations": "No suggestions dropdown",
+   "related": [],
+   "example": "SearchField(onChanged: (q) => debouncer.run(() => search(q)))",
+   "details": "docs/CATALOG_DETAILED.md#c10"
+  },
+  {
+   "id": 11,
+   "name": "RadialGauge",
+   "type": "Chart",
+   "folder": "02_ui_elements",
+   "paths": [
+    "lib/02_ui_elements/radial_gauge.dart"
+   ],
+   "symbols": [
+    "RadialGauge"
+   ],
+   "description": "Progress ring with a centre label.",
+   "keywords": [
+    "gauge",
+    "progress ring",
+    "score dial",
+    "percentage"
+   ],
+   "use_cases": "Goals, completion, risk level, scores",
+   "inputs": "value 0..1, size, color?, trackColor?, strokeWidth, child, semanticLabel",
+   "outputs": "Painted ring; spoken percentage",
+   "dependencies": "Flutter only",
+   "integration": "Drop in with a fraction; put any widget in the centre",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 2,
+    "files": [
+     "test/02_ui_elements/basic_elements_test.dart"
+    ]
+   },
+   "edge_cases": "Values are clamped and NaN-safe",
+   "limitations": "Single value; no segments",
+   "related": [],
+   "example": "RadialGauge(value: done / total, size: 120, child: Text('$done/$total'))",
+   "details": "docs/CATALOG_DETAILED.md#c11"
+  },
+  {
+   "id": 12,
+   "name": "Skeletons",
+   "type": "Feedback",
+   "folder": "02_ui_elements",
+   "paths": [
+    "lib/02_ui_elements/skeleton.dart"
+   ],
+   "symbols": [
+    "SkeletonList"
+   ],
+   "description": "Shimmering placeholders shaped like content.",
+   "keywords": [
+    "skeleton",
+    "shimmer",
+    "loading placeholder"
+   ],
+   "use_cases": "First load of lists and cards",
+   "inputs": "Shimmer(child), SkeletonBox(width, height, radius), SkeletonList(rows, rowHeight), SkeletonCardRow(height, cardWidth, cards)",
+   "outputs": "Animated placeholders",
+   "dependencies": "Flutter only",
+   "integration": "Pass as AsyncValueView(loading:)",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/02_ui_elements/basic_elements_test.dart"
+    ]
+   },
+   "edge_cases": "Renders and animates without errors",
+   "limitations": "Shapes are generic; a precise skeleton needs custom boxes",
+   "related": [],
+   "example": "AsyncValueView(value: notes, loading: const SkeletonList(rows: 4), data: (n) => NotesList(n))",
+   "details": "docs/CATALOG_DETAILED.md#c12"
+  },
+  {
+   "id": 13,
+   "name": "FadeSlideIn / Stagger",
+   "type": "Animation",
+   "folder": "02_ui_elements",
+   "paths": [
+    "lib/02_ui_elements/fade_slide_in.dart"
+   ],
+   "symbols": [
+    "FadeSlideIn"
+   ],
+   "description": "Fade-and-rise entrance animation, staggered by index.",
+   "keywords": [
+    "entrance animation",
+    "fade in",
+    "staggered list"
+   ],
+   "use_cases": "Lists and dashboards appearing for the first time",
+   "inputs": "child, index, delayStep, duration, offset; Stagger(children, axis, spacing)",
+   "outputs": "Animated child",
+   "dependencies": "Flutter only",
+   "integration": "Wrap list items with their index",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/02_ui_elements/basic_elements_test.dart"
+    ]
+   },
+   "edge_cases": "Reduce motion shows content immediately; works in unbounded rows",
+   "limitations": "Entrance only (no exit animation)",
+   "related": [],
+   "example": "for (var i = 0; i < items.length; i++) FadeSlideIn(index: i, child: ItemTile(items[i]))",
+   "details": "docs/CATALOG_DETAILED.md#c13"
+  },
+  {
+   "id": 14,
+   "name": "FlipCard",
+   "type": "Animation",
+   "folder": "02_ui_elements",
+   "paths": [
+    "lib/02_ui_elements/flip_card.dart"
+   ],
+   "symbols": [
+    "FlipCard"
+   ],
+   "description": "3D front/back flip, controlled declaratively.",
+   "keywords": [
+    "flashcard",
+    "flip card",
+    "card flip"
+   ],
+   "use_cases": "Flashcards, reveal answers, card games",
+   "inputs": "front, back, showBack, onTap, duration",
+   "outputs": "onTap",
+   "dependencies": "Flutter only",
+   "integration": "Hold showBack in state; key each card by id",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/02_ui_elements/interactive_elements_test.dart"
+    ]
+   },
+   "edge_cases": "Built with showBack: true starts on the back without animating",
+   "limitations": "Horizontal flip only",
+   "related": [],
+   "example": "FlipCard(key: ValueKey(card.id), showBack: revealed, onTap: toggle, front: Text(card.q), back: Text(card.a))",
+   "details": "docs/CATALOG_DETAILED.md#c14"
+  },
+  {
+   "id": 15,
+   "name": "SwipeActionTile",
+   "type": "UI component",
+   "folder": "02_ui_elements",
+   "paths": [
+    "lib/02_ui_elements/swipe_action_tile.dart"
+   ],
+   "symbols": [
+    "SwipeActionTile"
+   ],
+   "description": "Swipe a row to reveal start/end actions; destructive actions collapse the row first.",
+   "keywords": [
+    "swipe to delete",
+    "swipe actions",
+    "dismissible"
+   ],
+   "use_cases": "Lists with delete / complete / archive",
+   "inputs": "child, startAction?, endAction? (SwipeAction(icon, color, onTriggered, label, dismisses)), revealWidth, borderRadius",
+   "outputs": "onTriggered",
+   "dependencies": "Flutter only",
+   "integration": "Wrap list tiles; CrudListScreen uses it for delete",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 5,
+    "files": [
+     "test/02_ui_elements/interactive_elements_test.dart"
+    ]
+   },
+   "edge_cases": "Short swipes snap back; a side without an action cannot be swiped",
+   "limitations": "One action per side",
+   "related": [],
+   "example": "SwipeActionTile(endAction: SwipeAction(icon: Icons.delete, color: Colors.red, dismisses: true, onTriggered: delete), child: tile)",
+   "details": "docs/CATALOG_DETAILED.md#c15"
+  },
+  {
+   "id": 16,
+   "name": "ActivityHeatmap",
+   "type": "Chart",
+   "folder": "02_ui_elements",
+   "paths": [
+    "lib/02_ui_elements/activity_heatmap.dart"
+   ],
+   "symbols": [
+    "ActivityHeatmap"
+   ],
+   "description": "GitHub-style activity grid for any daily metric.",
+   "keywords": [
+    "heatmap",
+    "contribution graph",
+    "activity calendar",
+    "streak calendar"
+   ],
+   "use_cases": "Habits, study time, workouts, contributions",
+   "inputs": "values: Map<DateTime, num>, weeks, levelThresholds, color, tooltip, showLegend, today",
+   "outputs": "Grid with legend; helpers heatmapLevel, heatmapColumns, sumByDay",
+   "dependencies": "Flutter only",
+   "integration": "Aggregate with sumByDay, then pass the map",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 5,
+    "files": [
+     "test/02_ui_elements/data_display_test.dart"
+    ]
+   },
+   "edge_cases": "DST transitions; several entries on one date are summed",
+   "limitations": "Week starts Monday; no horizontal scrolling for very long ranges",
+   "related": [],
+   "example": "ActivityHeatmap(values: minutesByDay, levelThresholds: const [20, 60], weeks: 12)",
+   "details": "docs/CATALOG_DETAILED.md#c16"
+  },
+  {
+   "id": 17,
+   "name": "SimpleBarChart",
+   "type": "Chart",
+   "folder": "02_ui_elements",
+   "paths": [
+    "lib/02_ui_elements/simple_bar_chart.dart"
+   ],
+   "symbols": [
+    "SimpleBarChart"
+   ],
+   "description": "Small bar chart with a target line and a highlighted bar.",
+   "keywords": [
+    "bar chart",
+    "histogram",
+    "chart"
+   ],
+   "use_cases": "Weekly totals, goals vs actual",
+   "inputs": "data: List<BarDatum(label, value)>, target, highlightIndex, height, colours, valueFormatter",
+   "outputs": "Animated bars with per-bar semantics",
+   "dependencies": "Flutter only",
+   "integration": "Map your data to BarDatum",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 2,
+    "files": [
+     "test/02_ui_elements/data_display_test.dart"
+    ]
+   },
+   "edge_cases": "chartMax adds headroom above the larger of data and target",
+   "limitations": "No axes, touch tooltips or negative values",
+   "related": [],
+   "example": "SimpleBarChart(data: [for (final d in week) BarDatum(d.label, d.minutes)], target: 60, highlightIndex: todayIndex)",
+   "details": "docs/CATALOG_DETAILED.md#c17"
+  },
+  {
+   "id": 18,
+   "name": "SpinWheel",
+   "type": "UI component",
+   "folder": "02_ui_elements",
+   "paths": [
+    "lib/02_ui_elements/spin_wheel.dart"
+   ],
+   "symbols": [
+    "SpinWheel"
+   ],
+   "description": "Decision / prize wheel with ticks and a settle callback.",
+   "keywords": [
+    "spin wheel",
+    "random picker",
+    "prize wheel"
+   ],
+   "use_cases": "\"What should we eat?\", random pickers, gamified rewards",
+   "inputs": "slices: List<WheelSlice(label, color)>, controller (spinTo, spinRandom), onSettled(int), size, duration",
+   "outputs": "onSettled(index)",
+   "dependencies": "Flutter only",
+   "integration": "Create a SpinWheelController; call spinRandom(slices.length)",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/02_ui_elements/interactive_elements_test.dart"
+    ]
+   },
+   "edge_cases": "Slice 0 under the pointer at rest; consecutive spins",
+   "limitations": "Equal-size slices only",
+   "related": [],
+   "example": "SpinWheel(slices: slices, controller: wheel, onSettled: (i) => pick(slices[i]))",
+   "details": "docs/CATALOG_DETAILED.md#c18"
+  },
+  {
+   "id": 19,
+   "name": "MarkdownView",
+   "type": "UI component",
+   "folder": "02_ui_elements",
+   "paths": [
+    "lib/02_ui_elements/markdown_view.dart"
+   ],
+   "symbols": [
+    "MarkdownView"
+   ],
+   "description": "Renders the Markdown subset AI replies and notes use, in the app's theme.",
+   "keywords": [
+    "markdown",
+    "rich text",
+    "render markdown",
+    "ai response"
+   ],
+   "use_cases": "AI answers, notes, help text",
+   "inputs": "data, selectable; markdownSpans(text, base, scheme)",
+   "outputs": "Styled widgets / TextSpans",
+   "dependencies": "Flutter only (uses the toolkit's Markdown parser)",
+   "integration": "Pass the reply text",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/02_ui_elements/data_display_test.dart"
+    ]
+   },
+   "edge_cases": "Selectable mode wraps content in a SelectionArea",
+   "limitations": "Subset only (no images, nested lists or HTML)",
+   "related": [],
+   "example": "MarkdownView(data: reply.text, selectable: true)",
+   "details": "docs/CATALOG_DETAILED.md#c19"
+  },
+  {
+   "id": 20,
+   "name": "Snackbars",
+   "type": "Feedback",
+   "folder": "03_feedback",
+   "paths": [
+    "lib/03_feedback/app_snackbars.dart"
+   ],
+   "symbols": [
+    "showError"
+   ],
+   "description": "Consistent success, error (with Retry) and info messages.",
+   "keywords": [
+    "snackbar",
+    "toast",
+    "notification message"
+   ],
+   "use_cases": "Confirming saves, reporting failures, undo prompts",
+   "inputs": "context.showSuccess(msg) / showError(msg, error:, stackTrace:, onRetry:) / showInfo(msg, action:); AppSnackbars.* for a captured messenger",
+   "outputs": "A themed SnackBar (replaces the current one)",
+   "dependencies": "Flutter only",
+   "integration": "Call after an action; check context.mounted after awaits",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/03_feedback/feedback_test.dart"
+    ]
+   },
+   "edge_cases": "Retry keeps the error up longer; messenger may be absent (no crash)",
+   "limitations": "One message at a time by design",
+   "related": [],
+   "example": "context.showError(\"Couldn't save.\", error: e, stackTrace: st, onRetry: save);",
+   "details": "docs/CATALOG_DETAILED.md#c20"
+  },
+  {
+   "id": 21,
+   "name": "LoadingView / EmptyView / ErrorView",
+   "type": "Feedback",
+   "folder": "03_feedback",
+   "paths": [
+    "lib/03_feedback/state_views.dart"
+   ],
+   "symbols": [
+    "EmptyView"
+   ],
+   "description": "The three non-happy-path states with one shared layout.",
+   "keywords": [
+    "loading state",
+    "empty state",
+    "error state",
+    "retry"
+   ],
+   "use_cases": "Every list or detail screen",
+   "inputs": "LoadingView(message, compact); EmptyView(icon, title, message, actionLabel, onAction, compact); ErrorView(message, title, icon, onRetry, retryLabel, compact)",
+   "outputs": "Centered state view with optional action",
+   "dependencies": "Flutter only",
+   "integration": "Return from build for each state, or let AsyncValueView pick",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/03_feedback/feedback_test.dart"
+    ]
+   },
+   "edge_cases": "Action button only appears when a callback is given",
+   "limitations": "Generic illustrations (icons only)",
+   "related": [],
+   "example": "const EmptyView(icon: Icons.inbox_outlined, title: 'No notes yet', message: 'Tap + to add one.')",
+   "details": "docs/CATALOG_DETAILED.md#c21"
+  },
+  {
+   "id": 22,
+   "name": "AsyncValueView",
+   "type": "Feedback",
+   "folder": "03_feedback",
+   "paths": [
+    "lib/03_feedback/async_value_view.dart"
+   ],
+   "symbols": [
+    "AsyncValueView"
+   ],
+   "description": "Maps a Riverpod AsyncValue to loading / error / empty / data in one widget.",
+   "keywords": [
+    "async state",
+    "AsyncValue",
+    "loading error data"
+   ],
+   "use_cases": "Any provider that loads data",
+   "inputs": "value, data(T), onRetry, isEmpty, empty, loading, errorMessage",
+   "outputs": "The right widget for the state",
+   "dependencies": "flutter_riverpod",
+   "integration": "AsyncValueView(value: ref.watch(p), onRetry: () => ref.invalidate(p), data: …)",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 2,
+    "files": [
+     "test/03_feedback/feedback_test.dart"
+    ]
+   },
+   "edge_cases": "Refresh with existing data keeps the data; retry hidden without onRetry",
+   "limitations": "One layout per state",
+   "related": [],
+   "example": "AsyncValueView(value: ref.watch(notesProvider), onRetry: () => ref.invalidate(notesProvider), isEmpty: (n) => n.isEmpty, empty: const EmptyView(icon: Icons.notes, title: 'No notes'), data: (n) => NotesList(n))",
+   "details": "docs/CATALOG_DETAILED.md#c22"
+  },
+  {
+   "id": 23,
+   "name": "OfflineBanner",
+   "type": "Feedback",
+   "folder": "03_feedback",
+   "paths": [
+    "lib/03_feedback/offline_banner.dart"
+   ],
+   "symbols": [
+    "OfflineBanner"
+   ],
+   "description": "Persistent \"you're offline\" strip, optionally with the age of cached data.",
+   "keywords": [
+    "offline banner",
+    "no internet",
+    "connectivity"
+   ],
+   "use_cases": "Any app that can lose connectivity",
+   "inputs": "isOnline, syncedAt?, message?, now?",
+   "outputs": "Banner (nothing while online)",
+   "dependencies": "Flutter only",
+   "integration": "OfflineBanner(isOnline: ref.watch(isOnlineProvider))",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 2,
+    "files": [
+     "test/03_feedback/feedback_test.dart"
+    ]
+   },
+   "edge_cases": "Shows \"showing what we had 12m ago\" when syncedAt is given",
+   "limitations": "Display only — it does not detect connectivity itself (see #59)",
+   "related": [],
+   "example": "OfflineBanner(isOnline: ref.watch(isOnlineProvider), syncedAt: cache.syncedAt)",
+   "details": "docs/CATALOG_DETAILED.md#c23"
+  },
+  {
+   "id": 24,
+   "name": "PendingSyncBanner",
+   "type": "Feedback",
+   "folder": "03_feedback",
+   "paths": [
+    "lib/03_feedback/offline_banner.dart"
+   ],
+   "symbols": [
+    "PendingSyncBanner"
+   ],
+   "description": "\"N changes waiting to sync\" with a Sync now button.",
+   "keywords": [
+    "pending sync",
+    "unsynced changes",
+    "offline queue banner"
+   ],
+   "use_cases": "Offline-first apps with a write queue",
+   "inputs": "pendingCount, isOnline, onSyncNow()",
+   "outputs": "Banner; onSyncNow",
+   "dependencies": "Flutter only",
+   "integration": "Feed OfflineQueue.pendingCount / OfflineFirstRepository.pendingCount",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/03_feedback/feedback_test.dart"
+    ]
+   },
+   "edge_cases": "Hidden at zero; no sync button while offline; failed sync keeps the banner",
+   "limitations": "Count only, not which items",
+   "related": [],
+   "example": "PendingSyncBanner(pendingCount: pending, isOnline: online, onSyncNow: repo.sync)",
+   "details": "docs/CATALOG_DETAILED.md#c24"
+  },
+  {
+   "id": 25,
+   "name": "StepProgressView",
+   "type": "Feedback",
+   "folder": "03_feedback",
+   "paths": [
+    "lib/03_feedback/step_progress.dart"
+   ],
+   "symbols": [
+    "StepProgressView"
+   ],
+   "description": "Long jobs shown as real steps plus a running clock.",
+   "keywords": [
+    "stepper",
+    "wizard progress",
+    "multi-step form"
+   ],
+   "use_cases": "AI generation, uploads, multi-stage processing",
+   "inputs": "steps: List<ProgressStep(key, label)>, currentKey, progress?, progressLabel?, expectation?, showClock",
+   "outputs": "Step list with ticks and a clock",
+   "dependencies": "Flutter only",
+   "integration": "Advance currentKey from real events",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/03_feedback/feedback_test.dart"
+    ]
+   },
+   "edge_cases": "Determinate bar only for the current step",
+   "limitations": "Linear steps only",
+   "related": [],
+   "example": "StepProgressView(steps: const [ProgressStep('upload', 'Uploading'), ProgressStep('ai', 'Summarising')], currentKey: job.stage)",
+   "details": "docs/CATALOG_DETAILED.md#c25"
+  },
+  {
+   "id": 26,
+   "name": "Alerts",
+   "type": "Dialog",
+   "folder": "04_dialogs_and_sheets",
+   "paths": [
+    "lib/04_dialogs_and_sheets/alerts.dart"
+   ],
+   "symbols": [
+    "showAppConfirm"
+   ],
+   "description": "Themed alert, confirm, message and text-prompt dialogs.",
+   "keywords": [
+    "alert dialog",
+    "confirm dialog",
+    "delete confirmation"
+   ],
+   "use_cases": "Confirm destructive actions, quick text input, notices",
+   "inputs": "showAppAlert(context, title, message, actions) / showAppConfirm(title, message, confirmLabel, destructive) / showAppMessage / showTextPrompt",
+   "outputs": "int? / bool / void / String?",
+   "dependencies": "Flutter only",
+   "integration": "if (await showAppConfirm(context, title: 'Delete?', destructive: true)) delete();",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 8,
+    "files": [
+     "test/04_dialogs_and_sheets/dialogs_test.dart"
+    ]
+   },
+   "edge_cases": "Dismissed by tapping outside → false/null; three actions stack vertically",
+   "limitations": "iOS-style look on every platform",
+   "related": [],
+   "example": "final ok = await showAppConfirm(context, title: 'Delete all?', message: 'This cannot be undone.', destructive: true);",
+   "details": "docs/CATALOG_DETAILED.md#c26"
+  },
+  {
+   "id": 27,
+   "name": "showPickerSheet + SheetGrabber",
+   "type": "Dialog",
+   "folder": "04_dialogs_and_sheets",
+   "paths": [
+    "lib/04_dialogs_and_sheets/picker_sheet.dart"
+   ],
+   "symbols": [
+    "showPickerSheet"
+   ],
+   "description": "Action-sheet picker that replaces dropdowns and menus.",
+   "keywords": [
+    "picker sheet",
+    "select sheet",
+    "bottom sheet list"
+   ],
+   "use_cases": "Sort options, choosing one of a few values, contextual menus",
+   "inputs": "options: List<PickerOption<T>(value, label, subtitle, icon, isDestructive)>, selected, title, message",
+   "outputs": "Future<T?>",
+   "dependencies": "Flutter only",
+   "integration": "Used by SearchFilterBar (sort) and SettingsChoice",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/04_dialogs_and_sheets/dialogs_test.dart"
+    ]
+   },
+   "edge_cases": "Cancel returns null; the selected option is ticked",
+   "limitations": "For long lists use a search screen instead",
+   "related": [],
+   "example": "final sort = await showPickerSheet<String>(context, title: 'Sort by', options: const [PickerOption('date', 'Date'), PickerOption('title', 'Title')], selected: current);",
+   "details": "docs/CATALOG_DETAILED.md#c27"
+  },
+  {
+   "id": 28,
+   "name": "FormSection family",
+   "type": "Form",
+   "folder": "05_forms",
+   "paths": [
+    "lib/05_forms/form_section.dart"
+   ],
+   "symbols": [
+    "FormSection"
+   ],
+   "description": "Grouped Settings-style rows: sections, rows, value pills and inline text rows.",
+   "keywords": [
+    "form layout",
+    "form section",
+    "grouped fields"
+   ],
+   "use_cases": "Settings, profile editing, detail screens",
+   "inputs": "FormSection(header, footer, children); FormRowTile(label, value, trailing, leading, onTap, showChevron, valueAsPill, destructive); ValuePill; TextFieldRow",
+   "outputs": "Grouped card UI",
+   "dependencies": "Flutter only",
+   "integration": "Compose rows inside a FormSection",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/05_forms/forms_test.dart"
+    ]
+   },
+   "edge_cases": "Destructive rows use the error colour",
+   "limitations": "Visual grouping only; validation lives in your Form",
+   "related": [],
+   "example": "FormSection(header: 'Account', children: [FormRowTile(label: 'Email', value: user.email)])",
+   "details": "docs/CATALOG_DETAILED.md#c28"
+  },
+  {
+   "id": 29,
+   "name": "SegmentedControl",
+   "type": "Form",
+   "folder": "05_forms",
+   "paths": [
+    "lib/05_forms/segmented_control.dart"
+   ],
+   "symbols": [
+    "SegmentedControl"
+   ],
+   "description": "iOS-style filled segmented switch.",
+   "keywords": [
+    "segmented control",
+    "tabs toggle",
+    "switcher"
+   ],
+   "use_cases": "Switching periods (Week/Month), views, modes",
+   "inputs": "segments: Map<T, String>, selected, onChanged(T)",
+   "outputs": "onChanged",
+   "dependencies": "Flutter only",
+   "integration": "Hold the selected value in state",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/05_forms/forms_test.dart"
+    ]
+   },
+   "edge_cases": "Re-selection ignored",
+   "limitations": "Best with 2–4 short labels",
+   "related": [],
+   "example": "SegmentedControl<int>(segments: const {7: 'Week', 30: 'Month'}, selected: days, onChanged: setDays)",
+   "details": "docs/CATALOG_DETAILED.md#c29"
+  },
+  {
+   "id": 30,
+   "name": "NumberStepper",
+   "type": "Form",
+   "folder": "05_forms",
+   "paths": [
+    "lib/05_forms/number_stepper.dart"
+   ],
+   "symbols": [
+    "NumberStepper"
+   ],
+   "description": "− / + integer input with bounds and step.",
+   "keywords": [
+    "number stepper",
+    "quantity",
+    "plus minus"
+   ],
+   "use_cases": "Servings, quantities, guests, sets/reps",
+   "inputs": "value, onChanged, min, max, step",
+   "outputs": "onChanged(int)",
+   "dependencies": "Flutter only",
+   "integration": "Controlled value in state",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 2,
+    "files": [
+     "test/05_forms/forms_test.dart"
+    ]
+   },
+   "edge_cases": "Buttons disable at bounds",
+   "limitations": "Integers only",
+   "related": [],
+   "example": "NumberStepper(value: servings, min: 1, max: 12, onChanged: setServings)",
+   "details": "docs/CATALOG_DETAILED.md#c30"
+  },
+  {
+   "id": 31,
+   "name": "CalendarGrid / DateField / showDatePickerSheet",
+   "type": "Form",
+   "folder": "05_forms",
+   "paths": [
+    "lib/05_forms/calendar_grid.dart"
+   ],
+   "symbols": [
+    "CalendarGrid"
+   ],
+   "description": "Month-grid date picker as an inline grid, a form row or a sheet; optional event dots.",
+   "keywords": [
+    "calendar",
+    "date picker",
+    "date field",
+    "month view"
+   ],
+   "use_cases": "Booking dates, due dates, agendas, streak views",
+   "inputs": "selected, onSelected, firstDate, lastDate, dayColor, firstWeekday, showCard, markerCount(day); DateField(value, onChanged, label)",
+   "outputs": "onSelected(DateTime); showDatePickerSheet → DateTime?",
+   "dependencies": "Flutter only (no intl)",
+   "integration": "DateField inside forms; CalendarGrid inside AgendaCalendar",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 6,
+    "files": [
+     "test/05_forms/forms_test.dart",
+     "test/06_screen_templates/responsive_layout_test.dart"
+    ]
+   },
+   "edge_cases": "Disabled days outside the range; month paging",
+   "limitations": "Single date (no range selection)",
+   "related": [],
+   "example": "DateField(label: 'Due date', value: due, onChanged: (d) => setState(() => due = d))",
+   "details": "docs/CATALOG_DETAILED.md#c31"
+  },
+  {
+   "id": 32,
+   "name": "Validators",
+   "type": "Form",
+   "folder": "05_forms",
+   "paths": [
+    "lib/05_forms/validators.dart"
+   ],
+   "symbols": [
+    "Validators"
+   ],
+   "description": "Composable form validators.",
+   "keywords": [
+    "validation",
+    "required",
+    "email validation",
+    "min length"
+   ],
+   "use_cases": "Every form",
+   "inputs": "required, email, minLength, maxLength, matches, integer, number, phone, url, pattern, compose",
+   "outputs": "String? Function(String?)",
+   "dependencies": "Pure Dart",
+   "integration": "validator: Validators.compose([Validators.required(), Validators.email()])",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 8,
+    "files": [
+     "test/05_forms/forms_test.dart",
+     "test/05_forms/dynamic_form_test.dart"
+    ]
+   },
+   "edge_cases": "number accepts a comma decimal; pattern must match the whole input",
+   "limitations": "Client-side only — validate on the server too",
+   "related": [],
+   "example": "validator: Validators.compose([Validators.required('Enter your email'), Validators.email()])",
+   "details": "docs/CATALOG_DETAILED.md#c32"
+  },
+  {
+   "id": 33,
+   "name": "PasswordChecklist",
+   "type": "Form",
+   "folder": "05_forms",
+   "paths": [
+    "lib/05_forms/password_checklist.dart"
+   ],
+   "symbols": [
+    "PasswordChecklist"
+   ],
+   "description": "Live password requirements checklist.",
+   "keywords": [
+    "password rules",
+    "password strength checklist"
+   ],
+   "use_cases": "Sign-up and change-password forms",
+   "inputs": "PasswordChecklist(password, rules?); passwordMeetsAll(text, rules?)",
+   "outputs": "Ticked list; bool",
+   "dependencies": "Flutter only",
+   "integration": "Rebuild with the password field's text",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/05_forms/forms_test.dart"
+    ]
+   },
+   "edge_cases": "Custom rules supported",
+   "limitations": "Strength is rule-based, not entropy-based",
+   "related": [],
+   "example": "PasswordChecklist(password: controller.text)",
+   "details": "docs/CATALOG_DETAILED.md#c33"
+  },
+  {
+   "id": 34,
+   "name": "ConsentCheckbox",
+   "type": "Form",
+   "folder": "05_forms",
+   "paths": [
+    "lib/05_forms/consent_checkbox.dart"
+   ],
+   "symbols": [
+    "ConsentCheckbox"
+   ],
+   "description": "\"I agree to the Terms and Privacy Policy\" checkbox with tappable links.",
+   "keywords": [
+    "terms checkbox",
+    "consent",
+    "privacy policy",
+    "gdpr"
+   ],
+   "use_cases": "Sign-up, data-collection consent",
+   "inputs": "value, onChanged?, links: List<ConsentLink(label, onTap)>, prefix",
+   "outputs": "onChanged(bool)",
+   "dependencies": "Flutter only",
+   "integration": "Disable submit until checked",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 2,
+    "files": [
+     "test/05_forms/forms_test.dart"
+    ]
+   },
+   "edge_cases": "Disabled when onChanged is null",
+   "limitations": "English sentence template",
+   "related": [],
+   "example": "ConsentCheckbox(value: agreed, onChanged: setAgreed, links: [ConsentLink('Terms', openTerms)])",
+   "details": "docs/CATALOG_DETAILED.md#c34"
+  },
+  {
+   "id": 35,
+   "name": "MarkdownEditingController",
+   "type": "Form",
+   "folder": "05_forms",
+   "paths": [
+    "lib/05_forms/markdown_editing_controller.dart"
+   ],
+   "symbols": [
+    "MarkdownEditingController"
+   ],
+   "description": "TextEditingController that styles Markdown live while typing.",
+   "keywords": [
+    "markdown editor",
+    "notes editor",
+    "rich text input"
+   ],
+   "use_cases": "Note editors, journals",
+   "inputs": "MarkdownEditingController(text:)",
+   "outputs": "Styled TextSpans with identical text",
+   "dependencies": "Flutter only",
+   "integration": "Pass as a TextField's controller",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/05_forms/forms_test.dart"
+    ]
+   },
+   "edge_cases": "Markers are styled, never removed",
+   "limitations": "Inline styles only (no block layout in the editor)",
+   "related": [],
+   "example": "final controller = MarkdownEditingController(text: note.body);\nTextField(controller: controller, maxLines: null)",
+   "details": "docs/CATALOG_DETAILED.md#c35"
+  },
+  {
+   "id": 36,
+   "name": "OnboardingPager",
+   "type": "Screen template",
+   "folder": "06_screen_templates",
+   "paths": [
+    "lib/06_screen_templates/onboarding_pager.dart"
+   ],
+   "symbols": [
+    "OnboardingPager"
+   ],
+   "description": "First-run walkthrough with Skip, Next and Get started.",
+   "keywords": [
+    "onboarding",
+    "intro screens",
+    "walkthrough"
+   ],
+   "use_cases": "Explaining the app's value before sign-in",
+   "inputs": "slides: List<OnboardingSlide(title, body, icon|image)>, onFinish, labels",
+   "outputs": "onFinish",
+   "dependencies": "Flutter only",
+   "integration": "Persist \"done\" in onFinish (PrefsStore) and route with guardRedirect",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 2,
+    "files": [
+     "test/06_screen_templates/templates_test.dart"
+    ]
+   },
+   "edge_cases": "Skip finishes immediately",
+   "limitations": "Swipe/next only; no video",
+   "related": [],
+   "example": "OnboardingPager(slides: const [OnboardingSlide(title: 'Plan', body: 'Know what to do next', icon: Icons.flag)], onFinish: done)",
+   "details": "docs/CATALOG_DETAILED.md#c36"
+  },
+  {
+   "id": 37,
+   "name": "AuthFormScreen",
+   "type": "Screen template",
+   "folder": "06_screen_templates",
+   "paths": [
+    "lib/06_screen_templates/auth_form_screen.dart"
+   ],
+   "symbols": [
+    "AuthFormScreen"
+   ],
+   "description": "Complete sign-in / sign-up screen with validation, errors, loading and social buttons.",
+   "keywords": [
+    "login screen",
+    "sign up screen",
+    "auth form",
+    "register"
+   ],
+   "use_cases": "Any app with accounts",
+   "inputs": "mode, onSubmit(AuthFormData), isLoading, errorText, onSwitchMode, onForgotPassword, askForName, passwordRules, socialButtons, footer, title, subtitle, logo",
+   "outputs": "onSubmit(AuthFormData(mode, email, password, name))",
+   "dependencies": "Flutter only",
+   "integration": "Pair with ActionController (#45) and AuthService (#55) — or a fake for demos",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 5,
+    "files": [
+     "test/06_screen_templates/templates_test.dart"
+    ]
+   },
+   "edge_cases": "Trims email; blocks submit while loading; enforces password rules on sign-up",
+   "limitations": "Email/password layout; OTP is a separate screen (#86)",
+   "related": [],
+   "example": "AuthFormScreen(mode: AuthMode.signIn, isLoading: action.isLoading, errorText: error, onSubmit: (d) => ref.read(signIn.notifier).run(() => auth.signIn(email: d.email, password: d.password)))",
+   "details": "docs/CATALOG_DETAILED.md#c37"
+  },
+  {
+   "id": 38,
+   "name": "MaxWidthFrame + responsive helpers",
+   "type": "Screen template",
+   "folder": "06_screen_templates",
+   "paths": [
+    "lib/06_screen_templates/responsive_frame.dart"
+   ],
+   "symbols": [
+    "MaxWidthFrame"
+   ],
+   "description": "Caps content width on tablets/desktop and offers simple responsive helpers.",
+   "keywords": [
+    "responsive",
+    "max width",
+    "tablet",
+    "web layout"
+   ],
+   "use_cases": "Forms and reading screens on wide displays",
+   "inputs": "MaxWidthFrame(child, maxWidth); MaxWidthSliver; context.isTablet; context.responsive(phone:, tablet:); adaptiveColumnCount(width)",
+   "outputs": "Constrained layout",
+   "dependencies": "Flutter only",
+   "integration": "Wrap a screen body",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/06_screen_templates/templates_test.dart"
+    ]
+   },
+   "edge_cases": "isTablet uses the shortest side",
+   "limitations": "Use ResponsiveBuilder (#85) for real multi-layout screens",
+   "related": [],
+   "example": "MaxWidthFrame(maxWidth: 640, child: form)",
+   "details": "docs/CATALOG_DETAILED.md#c38"
+  },
+  {
+   "id": 39,
+   "name": "TabShell",
+   "type": "Navigation",
+   "folder": "07_navigation",
+   "paths": [
+    "lib/07_navigation/tab_shell.dart"
+   ],
+   "symbols": [
+    "TabShell"
+   ],
+   "description": "Bottom-tab frame that keeps each tab's state; switches to a NavigationRail on wide screens.",
+   "keywords": [
+    "bottom navigation",
+    "tabs",
+    "app shell"
+   ],
+   "use_cases": "The main shell of most apps (3–5 top-level sections)",
+   "inputs": "destinations: List<TabDestination(label, icon, selectedIcon, builder)>, initialIndex, onIndexChanged, onReselect, railBreakpoint",
+   "outputs": "Scaffold with navigation",
+   "dependencies": "Flutter only",
+   "integration": "Use as MaterialApp.home (or inside SessionGate's ready state)",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 2,
+    "files": [
+     "test/07_navigation/navigation_test.dart",
+     "test/06_screen_templates/responsive_layout_test.dart"
+    ]
+   },
+   "edge_cases": "Re-selecting a tab calls onReselect (e.g. scroll to top)",
+   "limitations": "No per-tab navigation stacks (use go_router's StatefulShellRoute for that)",
+   "related": [],
+   "example": "TabShell(destinations: [TabDestination(label: 'Home', icon: Icons.home, builder: (_) => const HomeScreen()), TabDestination(label: 'Settings', icon: Icons.settings, builder: (_) => const SettingsScreen())])",
+   "details": "docs/CATALOG_DETAILED.md#c39"
+  },
+  {
+   "id": 40,
+   "name": "SessionGate / SessionController",
+   "type": "Navigation",
+   "folder": "07_navigation",
+   "paths": [
+    "lib/07_navigation/session_gate.dart"
+   ],
+   "symbols": [
+    "SessionGate"
+   ],
+   "description": "Top-level screen state machine: loading / signed out / needs setup / ready / check failed.",
+   "keywords": [
+    "auth gate",
+    "session",
+    "logged in redirect",
+    "splash"
+   ],
+   "use_cases": "Apps with sign-in and a profile-setup step",
+   "inputs": "Override sessionSourceProvider with SessionSource(userIds, currentUserId, isSetupComplete?); SessionGate(state, loading, signedOut, needsSetup, ready, checkFailed)",
+   "outputs": "The screen for the current state; refresh()",
+   "dependencies": "flutter_riverpod",
+   "integration": "Use as MaterialApp.home; feed auth events from your backend",
+   "effort": "Medium",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 8,
+    "files": [
+     "test/07_navigation/navigation_test.dart"
+    ]
+   },
+   "edge_cases": "Failed refresh keeps a signed-in user where they are; works without a setup step",
+   "limitations": "Needs a source of auth events (Supabase, Firebase or a fake)",
+   "related": [],
+   "example": "SessionGate(state: ref.watch(sessionProvider), loading: (_) => const SplashScreen(), signedOut: (_) => const SignInScreen(), ready: (_, uid) => const HomeShell())",
+   "details": "docs/CATALOG_DETAILED.md#c40"
+  },
+  {
+   "id": 41,
+   "name": "DeepLinkQueue",
+   "type": "Navigation",
+   "folder": "07_navigation",
+   "paths": [
+    "lib/07_navigation/deep_link_queue.dart"
+   ],
+   "symbols": [
+    "DeepLinkQueue"
+   ],
+   "description": "Holds deep links (notification taps, links) until the app is ready to open them.",
+   "keywords": [
+    "deep link",
+    "notification tap",
+    "pending navigation"
+   ],
+   "use_cases": "Notification taps on cold start, links before sign-in completes",
+   "inputs": "DeepLinkQueue(isReady, open); handle(path); flush(); clear()",
+   "outputs": "open(path) once, when ready",
+   "dependencies": "Pure Dart",
+   "integration": "Route ReminderScheduler taps through it; flush when the session becomes ready",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 2,
+    "files": [
+     "test/07_navigation/navigation_test.dart"
+    ]
+   },
+   "edge_cases": "Only the latest link is kept; clear drops it",
+   "limitations": "In-memory (not persisted across process death)",
+   "related": [],
+   "example": "final links = DeepLinkQueue(isReady: () => session is SessionReady, open: (p) => router.go(p));",
+   "details": "docs/CATALOG_DETAILED.md#c41"
+  },
+  {
+   "id": 42,
+   "name": "guardRedirect / RouterRefresh",
+   "type": "Navigation",
+   "folder": "07_navigation",
+   "paths": [
+    "lib/07_navigation/router_guard.dart"
+   ],
+   "symbols": [
+    "guardRedirect"
+   ],
+   "description": "Route-guard rules as a pure function, plus a Listenable that re-runs redirects when providers change.",
+   "keywords": [
+    "route guard",
+    "redirect",
+    "go_router auth",
+    "protected routes"
+   ],
+   "use_cases": "go_router apps with sign-in, onboarding and public pages",
+   "inputs": "guardRedirect(location, isLoading, isSignedIn, onboardingDone, paths…, publicPaths); RouterRefresh(ref, providers)",
+   "outputs": "String? redirect target; Listenable",
+   "dependencies": "flutter_riverpod (RouterRefresh); go_router is NOT a toolkit dependency",
+   "integration": "GoRouter(refreshListenable: RouterRefresh(ref, [sessionProvider]), redirect: (c, s) => guardRedirect(...))",
+   "effort": "Medium",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 5,
+    "files": [
+     "test/07_navigation/navigation_test.dart"
+    ]
+   },
+   "edge_cases": "Loading holds everything on splash; first run goes to onboarding before sign-in",
+   "limitations": "Client-side UX only — authorization must be enforced on the server",
+   "related": [],
+   "example": "redirect: (context, state) => guardRedirect(location: state.matchedLocation, isLoading: s is SessionLoading, isSignedIn: s is SessionReady)",
+   "details": "docs/CATALOG_DETAILED.md#c42"
+  },
+  {
+   "id": 43,
+   "name": "Fade-through transition + UnfocusOnNavigate",
+   "type": "Navigation",
+   "folder": "07_navigation",
+   "paths": [
+    "lib/07_navigation/page_transitions.dart"
+   ],
+   "symbols": [
+    "UnfocusOnNavigate"
+   ],
+   "description": "A calm page transition theme, and an observer that dismisses the keyboard on navigation.",
+   "keywords": [
+    "page transition",
+    "fade through",
+    "dismiss keyboard"
+   ],
+   "use_cases": "Every app",
+   "inputs": "fadeThroughTransitions (PageTransitionsTheme); UnfocusOnNavigate() (NavigatorObserver)",
+   "outputs": "Theme / observer",
+   "dependencies": "Flutter only",
+   "integration": "AppTheme.build(pageTransitionsTheme: fadeThroughTransitions); MaterialApp(navigatorObservers: [UnfocusOnNavigate()])",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/07_navigation/navigation_test.dart"
+    ]
+   },
+   "edge_cases": "Works with any Navigator",
+   "limitations": "One transition style",
+   "related": [],
+   "example": "MaterialApp(navigatorObservers: [UnfocusOnNavigate()], theme: AppTheme.build(p, Brightness.light, pageTransitionsTheme: fadeThroughTransitions))",
+   "details": "docs/CATALOG_DETAILED.md#c43"
+  },
+  {
+   "id": 44,
+   "name": "UserProviderScope",
+   "type": "State module",
+   "folder": "07_navigation",
+   "paths": [
+    "lib/07_navigation/user_provider_scope.dart"
+   ],
+   "symbols": [
+    "UserProviderScope"
+   ],
+   "description": "A fresh Riverpod ProviderScope per signed-in account.",
+   "keywords": [
+    "per-user state",
+    "user scope",
+    "logout reset"
+   ],
+   "use_cases": "Apps where several accounts can use one device",
+   "inputs": "userIds: Stream<String?>, initialUserId, overrides, child",
+   "outputs": "Rebuilt provider container when the user changes",
+   "dependencies": "flutter_riverpod",
+   "integration": "Wrap the app in main() instead of a plain ProviderScope",
+   "effort": "Medium",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/07_navigation/navigation_test.dart"
+    ]
+   },
+   "edge_cases": "Same user id → same container",
+   "limitations": "All provider state resets on account switch (by design)",
+   "related": [],
+   "example": "runApp(UserProviderScope(initialUserId: auth.currentUser?.id, userIds: userIdChanges(client), child: const App()))",
+   "details": "docs/CATALOG_DETAILED.md#c44"
+  },
+  {
+   "id": 45,
+   "name": "ActionController",
+   "type": "State module",
+   "folder": "08_state_management",
+   "paths": [
+    "lib/08_state_management/action_controller.dart"
+   ],
+   "symbols": [
+    "ActionController"
+   ],
+   "description": "Runs one user-triggered async action and exposes loading / error state, ignoring double taps.",
+   "keywords": [
+    "submit action",
+    "loading state",
+    "double tap prevention",
+    "async action"
+   ],
+   "use_cases": "Sign in, save, delete, submit — any button that calls the network",
+   "inputs": "run(() async {...})",
+   "outputs": "Future<bool> success; state AsyncValue<void>; reset()",
+   "dependencies": "flutter_riverpod",
+   "integration": "One NotifierProvider.autoDispose per action; watch it for isLoading / hasError",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/08_state_management/state_management_test.dart"
+    ]
+   },
+   "edge_cases": "Failure keeps the error until the next run or reset",
+   "limitations": "One action at a time per provider (declare one provider per action)",
+   "related": [],
+   "example": "final ok = await ref.read(saveNoteAction.notifier).run(() => repo.save(note));\nif (ok && context.mounted) Navigator.pop(context);",
+   "details": "docs/CATALOG_DETAILED.md#c45"
+  },
+  {
+   "id": 46,
+   "name": "PaginationController",
+   "type": "State module",
+   "folder": "08_state_management",
+   "paths": [
+    "lib/08_state_management/pagination_controller.dart"
+   ],
+   "symbols": [
+    "PaginationController"
+   ],
+   "description": "Cursor-based infinite list state with load-more, refresh and error retry.",
+   "keywords": [
+    "pagination",
+    "infinite scroll",
+    "load more"
+   ],
+   "use_cases": "Feeds, search results, long server lists",
+   "inputs": "PaginationController((ref, cursor) => Future<PageResult<T>>)",
+   "outputs": "PaginatedState<T>(items, isLoadingFirstPage, isLoadingMore, hasMore, cursor, error); loadMore(), refresh()",
+   "dependencies": "flutter_riverpod",
+   "integration": "Call loadMore when the last row builds",
+   "effort": "Medium",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 4,
+    "files": [
+     "test/08_state_management/state_management_test.dart"
+    ]
+   },
+   "edge_cases": "Error then retry; refresh restarts from the first page",
+   "limitations": "Cursor-based only (offset paging needs a small adapter)",
+   "related": [],
+   "example": "if (index == state.items.length - 1) ref.read(notesPager.notifier).loadMore();",
+   "details": "docs/CATALOG_DETAILED.md#c46"
+  },
+  {
+   "id": 47,
+   "name": "CountdownController",
+   "type": "State module",
+   "folder": "08_state_management",
+   "paths": [
+    "lib/08_state_management/countdown_controller.dart"
+   ],
+   "symbols": [
+    "CountdownController"
+   ],
+   "description": "Suspend-proof countdown based on a deadline, not on counting ticks.",
+   "keywords": [
+    "countdown",
+    "timer",
+    "otp resend timer"
+   ],
+   "use_cases": "Timers, OTP resend cooldowns, quizzes, workouts",
+   "inputs": "CountdownController(duration, onFinished, clock?, tick); start/pause/toggle/reset/resync",
+   "outputs": "remaining, progress, formatted, isRunning (ChangeNotifier)",
+   "dependencies": "Flutter only",
+   "integration": "ListenableBuilder(listenable: countdown, builder: …)",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/08_state_management/state_management_test.dart"
+    ]
+   },
+   "edge_cases": "Finishes exactly once; pause keeps remaining time",
+   "limitations": "Foreground only — use ReminderScheduler for a notification when backgrounded",
+   "related": [],
+   "example": "final countdown = CountdownController(duration: const Duration(minutes: 25), onFinished: done)..start();",
+   "details": "docs/CATALOG_DETAILED.md#c47"
+  },
+  {
+   "id": 48,
+   "name": "Debouncer",
+   "type": "State module",
+   "folder": "08_state_management",
+   "paths": [
+    "lib/08_state_management/debouncer.dart"
+   ],
+   "symbols": [
+    "Debouncer"
+   ],
+   "description": "Delays an action until input has been quiet for a moment.",
+   "keywords": [
+    "debounce",
+    "throttle",
+    "search delay"
+   ],
+   "use_cases": "Search-as-you-type, autosave",
+   "inputs": "Debouncer(delay); run(action), cancel(), flush(action), isPending",
+   "outputs": "The last action runs once",
+   "dependencies": "Pure Dart",
+   "integration": "Call run from onChanged; dispose in State.dispose",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/08_state_management/state_management_test.dart"
+    ]
+   },
+   "edge_cases": "cancel drops; flush runs now",
+   "limitations": "Leading-edge debounce not supported",
+   "related": [],
+   "example": "TextField(onChanged: (q) => _debouncer.run(() => ref.read(searchProvider.notifier).search(q)))",
+   "details": "docs/CATALOG_DETAILED.md#c48"
+  },
+  {
+   "id": 49,
+   "name": "PrefsStore",
+   "type": "Persistence module",
+   "folder": "09_persistence",
+   "paths": [
+    "lib/09_persistence/prefs_store.dart"
+   ],
+   "symbols": [
+    "PrefsStore"
+   ],
+   "description": "Typed SharedPreferences keys with defaults, plus JSON values.",
+   "keywords": [
+    "shared preferences",
+    "key value storage",
+    "settings storage"
+   ],
+   "use_cases": "Settings, flags, small JSON blobs (onboarding done, profile cache)",
+   "inputs": "PrefKey<T>(name, default); get, set, remove, contains, getJson, setJson",
+   "outputs": "Typed values",
+   "dependencies": "shared_preferences, flutter_riverpod",
+   "integration": "Override prefsStoreProvider in main with PrefsStore(await SharedPreferences.getInstance())",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/09_persistence/persistence_test.dart"
+    ]
+   },
+   "edge_cases": "Wrong type → default",
+   "limitations": "Not for critical or large data (shared_preferences docs)",
+   "related": [],
+   "example": "const onboardingDone = PrefKey<bool>('onboarding_done', false);\nfinal done = ref.read(prefsStoreProvider).get(onboardingDone);",
+   "details": "docs/CATALOG_DETAILED.md#c49"
+  },
+  {
+   "id": 50,
+   "name": "generateLocalId",
+   "type": "Utility",
+   "folder": "09_persistence",
+   "paths": [
+    "lib/09_persistence/local_id.dart"
+   ],
+   "symbols": [
+    "generateLocalId"
+   ],
+   "description": "Client-side UUID v4.",
+   "keywords": [
+    "uuid",
+    "local id",
+    "unique id"
+   ],
+   "use_cases": "Creating records offline; ids before the server sees them",
+   "inputs": "generateLocalId([Random])",
+   "outputs": "String UUID",
+   "dependencies": "Pure Dart",
+   "integration": "Use as the id of new models",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/09_persistence/persistence_test.dart"
+    ]
+   },
+   "edge_cases": "Injectable Random for tests",
+   "limitations": "Not cryptographically audited (uses Random.secure by default)",
+   "related": [],
+   "example": "final task = Task(id: generateLocalId(), title: title);",
+   "details": "docs/CATALOG_DETAILED.md#c50"
+  },
+  {
+   "id": 51,
+   "name": "OfflineQueue",
+   "type": "Persistence module",
+   "folder": "09_persistence",
+   "paths": [
+    "lib/09_persistence/offline_queue.dart"
+   ],
+   "symbols": [
+    "OfflineQueue"
+   ],
+   "description": "Durable SQLite queue of writes made offline, replayed in order with backoff.",
+   "keywords": [
+    "offline queue",
+    "retry later",
+    "sync queue"
+   ],
+   "use_cases": "Offline-first apps; any write that must eventually reach a server",
+   "inputs": "enqueue(type, payload, userId); drain(handlers: {type: (payload) → OpOutcome}, userId); pendingCount, retryNow, remove, clearUser, createTable",
+   "outputs": "DrainResult(done, dropped, stoppedEarly)",
+   "dependencies": "sqflite",
+   "integration": "Drain on reconnect; used by OfflineFirstRepository (#124)",
+   "effort": "Medium",
+   "readiness": "partial",
+   "readiness_note": "logic tested on desktop SQLite (sqflite_common_ffi); sqflite does not run on the web",
+   "tests": {
+    "count": 7,
+    "files": [
+     "test/09_persistence/persistence_test.dart"
+    ]
+   },
+   "edge_cases": "Exhausted ops stay for a manual retry; unknown op types are left alone; re-entrant drain ignored",
+   "limitations": "Not available on the web",
+   "related": [],
+   "example": "await queue.enqueue('note_upsert', note.toJson(), userId: uid);\nawait queue.drain(userId: uid, handlers: {'note_upsert': (p) async { await api.save(p); return OpOutcome.done; }});",
+   "details": "docs/CATALOG_DETAILED.md#c51"
+  },
+  {
+   "id": 52,
+   "name": "JsonCache",
+   "type": "Persistence module",
+   "folder": "09_persistence",
+   "paths": [
+    "lib/09_persistence/json_cache.dart"
+   ],
+   "symbols": [
+    "JsonCache"
+   ],
+   "description": "Offline read cache of JSON collections and items, with the time of the last sync.",
+   "keywords": [
+    "cache",
+    "json cache",
+    "offline cache",
+    "ttl"
+   ],
+   "use_cases": "Showing the last known data when offline",
+   "inputs": "saveCollection / loadCollection (null = never synced), saveItem / loadItem, syncedAt, clearUser, createTables",
+   "outputs": "Cached JSON",
+   "dependencies": "sqflite",
+   "integration": "Try network → save → on failure load the cache (rethrow if never synced)",
+   "effort": "Medium",
+   "readiness": "partial",
+   "readiness_note": "tested on desktop SQLite; not on the web",
+   "tests": {
+    "count": 4,
+    "files": [
+     "test/09_persistence/persistence_test.dart"
+    ]
+   },
+   "edge_cases": "Items without an id are keyed by position",
+   "limitations": "Not available on the web",
+   "related": [],
+   "example": "final cached = await cache.loadCollection(uid, 'notes');",
+   "details": "docs/CATALOG_DETAILED.md#c52"
+  },
+  {
+   "id": 53,
+   "name": "Supabase bootstrap",
+   "type": "Backend integration",
+   "folder": "10_backend",
+   "paths": [
+    "lib/10_backend/supabase_bootstrap.dart"
+   ],
+   "symbols": [
+    "initializeSupabase"
+   ],
+   "description": "Initialises Supabase from --dart-define values and exposes client, auth-state and current-user providers.",
+   "keywords": [
+    "supabase setup",
+    "supabase init",
+    "dart-define"
+   ],
+   "use_cases": "Any app using Supabase",
+   "inputs": "--dart-define=SUPABASE_URL=… --dart-define=SUPABASE_PUBLISHABLE_KEY=…",
+   "outputs": "initializeSupabase() → String? error; supabaseClientProvider, authStateProvider, currentUserProvider, userIdChanges(client)",
+   "dependencies": "supabase_flutter, flutter_riverpod",
+   "integration": "await initializeSupabase() in main; show a \"can't connect\" screen on error",
+   "effort": "Medium",
+   "readiness": "partial+external",
+   "readiness_note": "only the unconfigured path is tested; needs a Supabase project and --dart-define values",
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/10_backend/backend_test.dart"
+    ]
+   },
+   "edge_cases": "Missing config → error string, not a crash",
+   "limitations": "Initialisation against a live project is not unit-tested",
+   "related": [],
+   "example": "final error = await initializeSupabase();\nrunApp(ProviderScope(child: App(startupError: error)));",
+   "details": "docs/CATALOG_DETAILED.md#c53"
+  },
+  {
+   "id": 54,
+   "name": "AppException",
+   "type": "Backend integration",
+   "folder": "10_backend",
+   "paths": [
+    "lib/10_backend/app_exception.dart"
+   ],
+   "symbols": [
+    "AppException"
+   ],
+   "description": "Turns any backend error into a user-safe message plus a kind (offline, auth, validation, permission, quota…).",
+   "keywords": [
+    "error handling",
+    "user-friendly errors",
+    "exception mapping"
+   ],
+   "use_cases": "Every catch block that shows something to the user",
+   "inputs": "AppException.from(Object error)",
+   "outputs": "AppException(message, kind, cause); isOffline, isAuth, isRetryable",
+   "dependencies": "None (Supabase and ApiClient errors are mapped by translators registered from their own files)",
+   "integration": "catch (e) { context.showError(AppException.from(e).message); }",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 4,
+    "files": [
+     "test/10_backend/backend_test.dart"
+    ]
+   },
+   "edge_cases": "Retryable auth fetch → offline; Postgres codes → validation/permission",
+   "limitations": "English messages",
+   "related": [],
+   "example": "} catch (e, st) { final f = AppException.from(e); context.showError(f.message, error: e, stackTrace: st); }",
+   "details": "docs/CATALOG_DETAILED.md#c54"
+  },
+  {
+   "id": 55,
+   "name": "AuthService",
+   "type": "Backend integration",
+   "folder": "10_backend",
+   "paths": [
+    "lib/10_backend/auth_service.dart"
+   ],
+   "symbols": [
+    "AuthService",
+    "generateNonce",
+    "sha256Hex"
+   ],
+   "description": "Email/password, OAuth, native Sign in with Apple, OTP, password reset, sign-out and account deletion over Supabase Auth.",
+   "keywords": [
+    "supabase auth",
+    "google sign in",
+    "apple sign in",
+    "magic link",
+    "oauth"
+   ],
+   "use_cases": "Apps with real accounts",
+   "inputs": "AuthService(client, redirectUrl:); signIn, signUp, signInWithApple, sendOtp/verifyOtp, resetPassword, signOut, deleteAccount",
+   "outputs": "Futures that throw AppException",
+   "dependencies": "supabase_flutter, sign_in_with_apple, crypto",
+   "integration": "Call from ActionController.run; configure providers in the Supabase dashboard",
+   "effort": "High",
+   "readiness": "partial+external",
+   "readiness_note": "only nonce/hash helpers are unit-tested; flows need a Supabase project, redirect URLs and Apple/Google setup",
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/10_backend/backend_test.dart"
+    ]
+   },
+   "edge_cases": "Apple returns the name only on first sign-in",
+   "limitations": "Flows are verified only against a live project",
+   "related": [],
+   "example": "final auth = AuthService(Supabase.instance.client, redirectUrl: 'com.example.app://login-callback');\nawait auth.signIn(email: email, password: password);",
+   "details": "docs/CATALOG_DETAILED.md#c55"
+  },
+  {
+   "id": 56,
+   "name": "EdgeFunctionClient",
+   "type": "Backend integration",
+   "folder": "10_backend",
+   "paths": [
+    "lib/10_backend/edge_function_client.dart"
+   ],
+   "symbols": [
+    "EdgeFunctionClient"
+   ],
+   "description": "Typed calls to Supabase Edge Functions that return an {ok, data} / {ok:false, error} envelope.",
+   "keywords": [
+    "edge function",
+    "supabase function",
+    "server call"
+   ],
+   "use_cases": "AI calls, payments, anything with a server-held secret",
+   "inputs": "call(name, body:, parse:)",
+   "outputs": "T, or throws EdgeFunctionFailure(code, message, retryable, details)",
+   "dependencies": "supabase_flutter",
+   "integration": "EdgeFunctionClient.supabase(Supabase.instance.client)",
+   "effort": "Medium",
+   "readiness": "partial+external",
+   "readiness_note": "parsing and errors tested with a fake invoker; needs deployed functions",
+   "tests": {
+    "count": 6,
+    "files": [
+     "test/10_backend/backend_test.dart"
+    ]
+   },
+   "edge_cases": "ok:false on a 2xx is still a failure; gateway HTML pages → retryable transport failure; signed-out callers fail before the network",
+   "limitations": "Envelope format is a convention your functions must follow",
+   "related": [],
+   "example": "final summary = await functions.call('summarize', body: {'text': text}, parse: (d) => d['summary'] as String);",
+   "details": "docs/CATALOG_DETAILED.md#c56"
+  },
+  {
+   "id": 57,
+   "name": "StorageUploader + SignedUrlCache",
+   "type": "Backend integration",
+   "folder": "10_backend",
+   "paths": [
+    "lib/10_backend/storage_uploader.dart"
+   ],
+   "symbols": [
+    "StorageUploader"
+   ],
+   "description": "Retried, cancellable uploads to Supabase Storage and cached signed URLs.",
+   "keywords": [
+    "file upload",
+    "image upload",
+    "storage",
+    "signed url",
+    "avatar upload"
+   ],
+   "use_cases": "Profile photos, attachments, receipts",
+   "inputs": "upload(bytes, path, contentType, handle, onProgress); storagePath(ownerId, folder, extension); SignedUrlCache.get(path)",
+   "outputs": "Stored path; signed URL",
+   "dependencies": "supabase_flutter",
+   "integration": "Upload after FileRules.check; store only the path in your table",
+   "effort": "Medium",
+   "readiness": "partial+external",
+   "readiness_note": "retry/cancel logic tested with fakes; needs a Storage bucket and RLS policies",
+   "tests": {
+    "count": 5,
+    "files": [
+     "test/10_backend/backend_test.dart"
+    ]
+   },
+   "edge_cases": "Cancelled handle stops before the next attempt",
+   "limitations": "No image compression (caller's choice)",
+   "related": [],
+   "example": "final path = await uploader.upload(bytes, storagePath(uid, 'avatars', 'jpg'), contentType: 'image/jpeg');",
+   "details": "docs/CATALOG_DETAILED.md#c57"
+  },
+  {
+   "id": 58,
+   "name": "PresenceRoom",
+   "type": "Real-time module",
+   "folder": "10_backend",
+   "paths": [
+    "lib/10_backend/realtime_presence.dart"
+   ],
+   "symbols": [
+    "PresenceRoom",
+    "onlineIdsFrom"
+   ],
+   "description": "Who is online in a room, via Supabase Realtime presence.",
+   "keywords": [
+    "presence",
+    "who is online",
+    "realtime users"
+   ],
+   "use_cases": "\"Partner is online\", live classrooms, multiplayer lobbies",
+   "inputs": "PresenceRoom(client, room, userId); join(), rejoin(), leave()",
+   "outputs": "Stream<Set<String>> onlineUserIds",
+   "dependencies": "supabase_flutter",
+   "integration": "join on screen open; rejoin when connectivity returns",
+   "effort": "Medium",
+   "readiness": "partial+external",
+   "readiness_note": "only payload parsing is tested; needs Supabase Realtime (and a policy for private channels)",
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/10_backend/backend_test.dart"
+    ]
+   },
+   "edge_cases": "Malformed payloads skipped; duplicates removed",
+   "limitations": "The channel itself is not unit-tested",
+   "related": [],
+   "example": "final room = PresenceRoom(client, room: 'couple:$id', userId: uid)..join();",
+   "details": "docs/CATALOG_DETAILED.md#c58"
+  },
+  {
+   "id": 59,
+   "name": "Connectivity",
+   "type": "Backend integration",
+   "folder": "10_backend",
+   "paths": [
+    "lib/10_backend/connectivity.dart"
+   ],
+   "symbols": [
+    "hasConnection"
+   ],
+   "description": "Online / offline state as Riverpod providers.",
+   "keywords": [
+    "connectivity",
+    "network status",
+    "online offline"
+   ],
+   "use_cases": "Offline banners, triggering sync on reconnect",
+   "inputs": "(platform stream)",
+   "outputs": "connectivityProvider (Stream<bool>), isOnlineProvider (bool), hasConnection(results)",
+   "dependencies": "connectivity_plus, flutter_riverpod",
+   "integration": "ref.watch(isOnlineProvider); ref.listen to trigger sync",
+   "effort": "Low",
+   "readiness": "partial",
+   "readiness_note": "mapping tested; the plugin stream needs a device",
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/10_backend/backend_test.dart"
+    ]
+   },
+   "edge_cases": "\"Connected to Wi-Fi\" is not proof of internet access",
+   "limitations": "Detects network interfaces, not actual reachability",
+   "related": [],
+   "example": "ref.listen(isOnlineProvider, (was, now) { if (was == false && now) repo.sync(); });",
+   "details": "docs/CATALOG_DETAILED.md#c59"
+  },
+  {
+   "id": 60,
+   "name": "PurchasesGateway",
+   "type": "Backend integration",
+   "folder": "10_backend",
+   "paths": [
+    "lib/10_backend/purchases_gateway.dart"
+   ],
+   "symbols": [
+    "PurchasesGateway",
+    "planForProduct",
+    "baseProductId"
+   ],
+   "description": "RevenueCat in-app purchases behind a testable interface.",
+   "keywords": [
+    "in-app purchase",
+    "subscription",
+    "revenuecat",
+    "paywall"
+   ],
+   "use_cases": "Subscriptions and paywalls",
+   "inputs": "configure(apiKey, appUserId), logIn, getOfferings, purchasePackage, restorePurchases; baseProductId, planForProduct",
+   "outputs": "Futures over the RevenueCat SDK",
+   "dependencies": "purchases_flutter",
+   "integration": "Override purchasesGatewayProvider; keys from your RevenueCat project",
+   "effort": "High",
+   "readiness": "partial+external",
+   "readiness_note": "id mapping tested; store calls need RevenueCat and store products",
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/10_backend/backend_test.dart"
+    ]
+   },
+   "edge_cases": "Play base-plan suffixes stripped",
+   "limitations": "Paywall UI not included",
+   "related": [],
+   "example": "await ref.read(purchasesGatewayProvider).configure(apiKey: revenueCatKey, appUserId: uid);",
+   "details": "docs/CATALOG_DETAILED.md#c60"
+  },
+  {
+   "id": 61,
+   "name": "Date utilities",
+   "type": "Utility",
+   "folder": "11_utilities",
+   "paths": [
+    "lib/11_utilities/date_utils.dart"
+   ],
+   "symbols": [
+    "relativeDayLabel"
+   ],
+   "description": "DST-safe date maths and human labels without intl.",
+   "keywords": [
+    "date formatting",
+    "relative time",
+    "time ago",
+    "date helpers"
+   ],
+   "use_cases": "Due dates, agendas, \"2 hours ago\", week numbers",
+   "inputs": "dateOnly, isSameDay, addDays, daysBetween, daysInMonth, startOfWeek, isoWeekNumber, addYears, formatShortDate, formatTime, relativeDayLabel, timeAgo",
+   "outputs": "DateTimes, ints, Strings",
+   "dependencies": "Pure Dart",
+   "integration": "Import and call",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 8,
+    "files": [
+     "test/11_utilities/utilities_test.dart"
+    ]
+   },
+   "edge_cases": "Leap years; Feb 29 + 1 year; ISO week at year boundaries",
+   "limitations": "English labels",
+   "related": [],
+   "example": "Text(relativeDayLabel(task.due!, now: DateTime.now()))   // \"Tomorrow\"",
+   "details": "docs/CATALOG_DETAILED.md#c61"
+  },
+  {
+   "id": 62,
+   "name": "Number formatting",
+   "type": "Utility",
+   "folder": "11_utilities",
+   "paths": [
+    "lib/11_utilities/number_format.dart"
+   ],
+   "symbols": [
+    "formatCompact"
+   ],
+   "description": "Display helpers for quantities, compact numbers, bytes and durations.",
+   "keywords": [
+    "currency",
+    "number format",
+    "compact numbers",
+    "money"
+   ],
+   "use_cases": "Stats, file sizes, timers",
+   "inputs": "formatQuantity, formatCompact, formatBytes, formatDuration",
+   "outputs": "String",
+   "dependencies": "Pure Dart",
+   "integration": "Import and call",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 2,
+    "files": [
+     "test/11_utilities/utilities_test.dart"
+    ]
+   },
+   "edge_cases": "Fractions like 1/2 kept readable",
+   "limitations": "Not locale-aware (use intl for currencies)",
+   "related": [],
+   "example": "Text(formatCompact(12500))   // \"12.5K\"",
+   "details": "docs/CATALOG_DETAILED.md#c62"
+  },
+  {
+   "id": 63,
+   "name": "Markdown parser",
+   "type": "Utility",
+   "folder": "11_utilities",
+   "paths": [
+    "lib/11_utilities/markdown_parser.dart"
+   ],
+   "symbols": [
+    "parseMarkdown"
+   ],
+   "description": "Parses the Markdown subset AI and notes use into blocks and inline spans.",
+   "keywords": [
+    "markdown parser"
+   ],
+   "use_cases": "Rendering, exporting or editing Markdown",
+   "inputs": "parseMarkdown(text), parseInline(text)",
+   "outputs": "List<MarkdownBlock>, List<InlineSpanData>",
+   "dependencies": "Pure Dart",
+   "integration": "Used by MarkdownView and MarkdownEditingController",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 5,
+    "files": [
+     "test/11_utilities/utilities_test.dart"
+    ]
+   },
+   "edge_cases": "Unterminated fences; Windows line endings; escaped pipes in tables",
+   "limitations": "Subset only; `_underline_` intentionally not parsed (breaks snake_case)",
+   "related": [],
+   "example": "final blocks = parseMarkdown(reply);",
+   "details": "docs/CATALOG_DETAILED.md#c63"
+  },
+  {
+   "id": 64,
+   "name": "Geo distance",
+   "type": "Utility",
+   "folder": "11_utilities",
+   "paths": [
+    "lib/11_utilities/geo.dart"
+   ],
+   "symbols": [
+    "distanceKm"
+   ],
+   "description": "Haversine distance and friendly distance labels.",
+   "keywords": [
+    "distance",
+    "haversine",
+    "km",
+    "nearby"
+   ],
+   "use_cases": "Nearby places, delivery radius, matching by distance",
+   "inputs": "distanceKm(lat1, lng1, lat2, lng2), formatDistance(km)",
+   "outputs": "double km, String",
+   "dependencies": "Pure Dart",
+   "integration": "Import and call; GeoPoint (#104) wraps it",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/11_utilities/utilities_test.dart"
+    ]
+   },
+   "edge_cases": "Short distances shown in metres",
+   "limitations": "Great-circle distance, not travel distance",
+   "related": [],
+   "example": "Text(formatDistance(distanceKm(a.lat, a.lng, b.lat, b.lng)))",
+   "details": "docs/CATALOG_DETAILED.md#c64"
+  },
+  {
+   "id": 65,
+   "name": "Spaced repetition (SM-2)",
+   "type": "Algorithm module",
+   "folder": "11_utilities",
+   "paths": [
+    "lib/11_utilities/spaced_repetition.dart"
+   ],
+   "symbols": [
+    "ReviewState"
+   ],
+   "description": "SM-2 scheduling for flashcards.",
+   "keywords": [
+    "spaced repetition",
+    "flashcards",
+    "sm-2",
+    "study"
+   ],
+   "use_cases": "Language learning, revision, any memorisation app",
+   "inputs": "ReviewState.review(grade, now:); dueCards(map, now, limit)",
+   "outputs": "Next ReviewState (interval, ease, due); due card ids",
+   "dependencies": "Pure Dart",
+   "integration": "Store ReviewState JSON per card; call review after each answer",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/11_utilities/utilities_test.dart"
+    ]
+   },
+   "edge_cases": "Forgetting resets; ease stays within 1.3–3.0",
+   "limitations": "SM-2 (not FSRS)",
+   "related": [],
+   "example": "final next = state.review(4, now: DateTime.now());",
+   "details": "docs/CATALOG_DETAILED.md#c65"
+  },
+  {
+   "id": 66,
+   "name": "Streaks",
+   "type": "Algorithm module",
+   "folder": "11_utilities",
+   "paths": [
+    "lib/11_utilities/streak.dart"
+   ],
+   "symbols": [
+    "currentStreak"
+   ],
+   "description": "Daily streak rules separated from storage.",
+   "keywords": [
+    "streak",
+    "daily streak",
+    "habit"
+   ],
+   "use_cases": "Habits, study, fitness apps",
+   "inputs": "recordActivity(lastActiveDay, count, today); currentStreak(days, today); longestStreak(days)",
+   "outputs": "Streak counts",
+   "dependencies": "Pure Dart",
+   "integration": "Feed the days with activity",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/11_utilities/utilities_test.dart"
+    ]
+   },
+   "edge_cases": "Gaps reset; duplicate days ignored",
+   "limitations": "Calendar days in local time",
+   "related": [],
+   "example": "final streak = currentStreak(activeDays, DateTime.now());",
+   "details": "docs/CATALOG_DETAILED.md#c66"
+  },
+  {
+   "id": 67,
+   "name": "scaleQuantity",
+   "type": "Utility",
+   "folder": "11_utilities",
+   "paths": [
+    "lib/11_utilities/quantity_scaler.dart"
+   ],
+   "symbols": [
+    "scaleQuantity"
+   ],
+   "description": "Scales free-text recipe amounts (\"1 1/2 cups\") by a factor.",
+   "keywords": [
+    "recipe scaling",
+    "servings",
+    "quantity"
+   ],
+   "use_cases": "Recipe servings, ingredient lists",
+   "inputs": "scaleQuantity(amount, factor, measuredUnits:)",
+   "outputs": "String",
+   "dependencies": "Pure Dart",
+   "integration": "Apply to each ingredient line",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/11_utilities/utilities_test.dart"
+    ]
+   },
+   "edge_cases": "Malformed fractions returned unchanged",
+   "limitations": "English units and fractions",
+   "related": [],
+   "example": "scaleQuantity('1 1/2 cups', 2)   // \"3 cups\"",
+   "details": "docs/CATALOG_DETAILED.md#c67"
+  },
+  {
+   "id": 68,
+   "name": "Health calculator",
+   "type": "Algorithm module",
+   "folder": "11_utilities",
+   "paths": [
+    "lib/11_utilities/health_calc.dart"
+   ],
+   "symbols": [
+    "bmi"
+   ],
+   "description": "BMR (Mifflin-St Jeor), daily energy target, macros and BMI.",
+   "keywords": [
+    "bmi",
+    "health",
+    "calories",
+    "bmr"
+   ],
+   "use_cases": "Fitness and nutrition apps",
+   "inputs": "Typed enums (sex, activity level, goal), weight, height, age",
+   "outputs": "ints, macro record, BMI value and category",
+   "dependencies": "Pure Dart",
+   "integration": "Feed profile values",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/11_utilities/utilities_test.dart"
+    ]
+   },
+   "edge_cases": "Floors on very low targets",
+   "limitations": "Population estimates, not medical advice",
+   "related": [],
+   "example": "final value = bmi(weightKg: 70, heightCm: 175);",
+   "details": "docs/CATALOG_DETAILED.md#c68"
+  },
+  {
+   "id": 69,
+   "name": "Collection utilities",
+   "type": "Utility",
+   "folder": "11_utilities",
+   "paths": [
+    "lib/11_utilities/collection_utils.dart"
+   ],
+   "symbols": [
+    "groupBy"
+   ],
+   "description": "reorder (ReorderableListView-aware), groupBy, distinctBy.",
+   "keywords": [
+    "group by",
+    "sum by",
+    "collection helpers"
+   ],
+   "use_cases": "Drag-to-reorder lists, grouping by date or category",
+   "inputs": "reorder(list, oldIndex, newIndex), groupBy(items, key), distinctBy(items, key)",
+   "outputs": "New lists / maps",
+   "dependencies": "Pure Dart",
+   "integration": "Call from onReorder",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 2,
+    "files": [
+     "test/11_utilities/utilities_test.dart"
+    ]
+   },
+   "edge_cases": "Keeps original order within groups",
+   "limitations": "In-memory only",
+   "related": [],
+   "example": "onReorder: (o, n) => setState(() => items = reorder(items, o, n))",
+   "details": "docs/CATALOG_DETAILED.md#c69"
+  },
+  {
+   "id": 70,
+   "name": "AppLogger",
+   "type": "Utility",
+   "folder": "11_utilities",
+   "paths": [
+    "lib/11_utilities/app_logger.dart"
+   ],
+   "symbols": [
+    "AppLogger"
+   ],
+   "description": "Levelled, tagged logging with an optional sink.",
+   "keywords": [
+    "logging",
+    "debug log",
+    "logger"
+   ],
+   "use_cases": "Debugging, sending errors to a crash reporter",
+   "inputs": "debug / info / warning / error",
+   "outputs": "dart:developer log + optional sink",
+   "dependencies": "Flutter only",
+   "integration": "Create one per feature tag",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/11_utilities/utilities_test.dart"
+    ]
+   },
+   "edge_cases": "Sink receives all levels",
+   "limitations": "No remote backend included",
+   "related": [],
+   "example": "const log = AppLogger('sync');\nlog.warning('retrying', error: e);",
+   "details": "docs/CATALOG_DETAILED.md#c70"
+  },
+  {
+   "id": 71,
+   "name": "ReminderScheduler",
+   "type": "Device feature",
+   "folder": "12_common_features",
+   "paths": [
+    "lib/12_common_features/reminder_scheduler.dart"
+   ],
+   "symbols": [
+    "ReminderScheduler",
+    "notificationIdFor",
+    "nextDailyOccurrence"
+   ],
+   "description": "Local notifications: one-off and daily reminders with tap routing.",
+   "keywords": [
+    "reminders",
+    "local notifications",
+    "scheduled notification"
+   ],
+   "use_cases": "Habit, medication, study and deadline reminders",
+   "inputs": "initialize(), requestPermission(), schedule(Reminder(key, title, body, at, payload)), scheduleDaily(key, title, body, hour, minute), cancel(key), syncAll(reminders)",
+   "outputs": "bool / counts; taps → payload",
+   "dependencies": "flutter_local_notifications, timezone, flutter_timezone",
+   "integration": "Android: core library desugaring in android/app/build.gradle.kts (tool/create_app.dart adds it); route taps through DeepLinkQueue",
+   "effort": "High",
+   "readiness": "partial+external",
+   "readiness_note": "ids, zones and next-occurrence maths tested; delivery needs a device, permission and Android desugaring",
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/12_common_features/common_features_test.dart",
+     "test/12_common_features/device_features_test.dart"
+    ]
+   },
+   "edge_cases": "Same key → same id across runs; daily reminder rolls to tomorrow when the time has passed",
+   "limitations": "Exact alarms on Android need extra permission for precise timing",
+   "related": [],
+   "example": "await reminders.scheduleDaily(key: 'study', title: 'Study time', body: '25 minutes today?', hour: 19, minute: 0);",
+   "details": "docs/CATALOG_DETAILED.md#c71"
+  },
+  {
+   "id": 72,
+   "name": "Permission helper",
+   "type": "Device feature",
+   "folder": "12_common_features",
+   "paths": [
+    "lib/12_common_features/permission_helper.dart"
+   ],
+   "symbols": [
+    "outcomeFor"
+   ],
+   "description": "Permission request with a three-way outcome: granted, denied, blocked.",
+   "keywords": [
+    "permissions",
+    "camera permission",
+    "location permission",
+    "settings redirect"
+   ],
+   "use_cases": "Camera, location, notifications, microphone",
+   "inputs": "requestPermission(Permission), checkPermission(Permission)",
+   "outputs": "PermissionOutcome {granted, denied, blocked}; openAppSettings",
+   "dependencies": "permission_handler",
+   "integration": "Show a \"Open Settings\" button when blocked",
+   "effort": "Low",
+   "readiness": "partial+external",
+   "readiness_note": "status mapping tested; prompts need a device and platform usage strings",
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/12_common_features/common_features_test.dart"
+    ]
+   },
+   "edge_cases": "Every platform status maps to an outcome",
+   "limitations": "Platform prompts are not unit-testable",
+   "related": [],
+   "example": "if (await requestPermission(Permission.camera) == PermissionOutcome.blocked) openAppSettings();",
+   "details": "docs/CATALOG_DETAILED.md#c72"
+  },
+  {
+   "id": 73,
+   "name": "PomodoroController",
+   "type": "Algorithm module",
+   "folder": "12_common_features",
+   "paths": [
+    "lib/12_common_features/pomodoro_controller.dart"
+   ],
+   "symbols": [
+    "PomodoroController"
+   ],
+   "description": "Focus / short break / long break cycles on top of the suspend-proof countdown.",
+   "keywords": [
+    "pomodoro",
+    "focus timer",
+    "study timer"
+   ],
+   "use_cases": "Study and productivity apps",
+   "inputs": "focus/break minutes, roundsBeforeLongBreak, autoStartNext, onPhaseComplete(phase, minutes); start/pause/toggle/reset/skip/switchTo/setFocusMinutes",
+   "outputs": "phase, timer, completedFocusRounds",
+   "dependencies": "Flutter only",
+   "integration": "ListenableBuilder over the controller",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/12_common_features/common_features_test.dart"
+    ]
+   },
+   "edge_cases": "Without auto-start the next phase waits",
+   "limitations": "Foreground timing (pair with reminders for background alerts)",
+   "related": [],
+   "example": "final pomodoro = PomodoroController(onPhaseComplete: (phase, m) => log(phase, m))..start();",
+   "details": "docs/CATALOG_DETAILED.md#c73"
+  },
+  {
+   "id": 74,
+   "name": "QuizSession",
+   "type": "Algorithm module",
+   "folder": "12_common_features",
+   "paths": [
+    "lib/12_common_features/quiz_session.dart"
+   ],
+   "symbols": [
+    "QuizSession"
+   ],
+   "description": "Resumable multiple-choice quiz state with stable shuffling and scoring.",
+   "keywords": [
+    "quiz",
+    "mcq",
+    "score",
+    "questions"
+   ],
+   "use_cases": "Quizzes, trivia, exam practice",
+   "inputs": "QuizSession(questions, seed); answer, next, previous, tick",
+   "outputs": "score, mistakes, progress, isComplete, optionsFor(i), JSON",
+   "dependencies": "Pure Dart",
+   "integration": "Persist toJson to resume later",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 4,
+    "files": [
+     "test/12_common_features/common_features_test.dart"
+    ]
+   },
+   "edge_cases": "Empty quiz is complete",
+   "limitations": "Single-answer questions",
+   "related": [],
+   "example": "var quiz = QuizSession(questions: questions, seed: 42);\nquiz = quiz.answer(1);",
+   "details": "docs/CATALOG_DETAILED.md#c74"
+  },
+  {
+   "id": 75,
+   "name": "AppButton / SocialSignInButton",
+   "type": "UI component",
+   "folder": "02_ui_elements",
+   "paths": [
+    "lib/02_ui_elements/app_buttons.dart"
+   ],
+   "symbols": [
+    "AppButton",
+    "SocialSignInButton"
+   ],
+   "description": "One button for every case — filled, tonal, outlined, text, destructive — in three sizes, with loading; plus \"Continue with Apple/Google/email/phone\".",
+   "keywords": [
+    "buttons",
+    "google button",
+    "social sign in button"
+   ],
+   "use_cases": "Every screen's actions",
+   "inputs": "label, onPressed, variant (ButtonVariant), size (ButtonSize small 36 / medium 44 / large 52), icon, isLoading, expand; SocialSignInButton(provider, onPressed, isLoading)",
+   "outputs": "onPressed (ignored while loading)",
+   "dependencies": "Flutter only",
+   "integration": "Replace ad-hoc buttons; pair isLoading with ActionController",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 4,
+    "files": [
+     "test/02_ui_elements/new_elements_test.dart"
+    ]
+   },
+   "edge_cases": "Null onPressed renders disabled; sizes guarantee minimum heights",
+   "limitations": "Social buttons approximate brand guidelines with theme colours — check Apple/Google rules before a store release",
+   "related": [],
+   "example": "AppButton(label: 'Delete', variant: ButtonVariant.destructive, icon: Icons.delete, onPressed: confirmDelete)",
+   "details": "docs/CATALOG_DETAILED.md#c75"
+  },
+  {
+   "id": 76,
+   "name": "Text inputs",
+   "type": "Form",
+   "folder": "02_ui_elements",
+   "paths": [
+    "lib/02_ui_elements/text_inputs.dart"
+   ],
+   "symbols": [
+    "PinCodeField",
+    "AppTextField",
+    "TagInputField"
+   ],
+   "description": "AppTextField (required marker, clear button), PasswordField (show/hide), PinCodeField (OTP boxes), TagInputField (chips with suggestions).",
+   "keywords": [
+    "text field",
+    "input",
+    "password field",
+    "inputs"
+   ],
+   "use_cases": "Forms, OTP entry, tagging",
+   "inputs": "AppTextField(label, isRequired, clearable, validator, …); PinCodeField(length, onCompleted); TagInputField(tags, onChanged, suggestions, maxTags)",
+   "outputs": "Text / code / tag list callbacks",
+   "dependencies": "Flutter only",
+   "integration": "Inside a Form; PinCodeField powers OtpVerificationScreen",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 6,
+    "files": [
+     "test/02_ui_elements/new_elements_test.dart"
+    ]
+   },
+   "edge_cases": "Tags de-duplicate case-insensitively; Backspace in an empty tag field removes the last tag",
+   "limitations": "PinCodeField is digits-only",
+   "related": [],
+   "example": "PinCodeField(length: 6, onCompleted: verify)",
+   "details": "docs/CATALOG_DETAILED.md#c76"
+  },
+  {
+   "id": 77,
+   "name": "Cards (StatCard, ActionCard, ImageCard)",
+   "type": "UI component",
+   "folder": "02_ui_elements",
+   "paths": [
+    "lib/02_ui_elements/cards.dart"
+   ],
+   "symbols": [
+    "StatCard"
+   ],
+   "description": "KPI card with a coloured change indicator, a call-to-action card and an image card with a placeholder.",
+   "keywords": [
+    "cards",
+    "stat card",
+    "kpi card",
+    "image card"
+   ],
+   "use_cases": "Dashboards, analytics, menus, catalogues",
+   "inputs": "StatCard(label, value, icon, delta as a fraction (0.12 = +12%), higherIsBetter, caption, onTap); ActionCard(title, subtitle, icon, onTap); ImageCard(title, image, badge)",
+   "outputs": "Cards; StatCard reads as one sentence to screen readers",
+   "dependencies": "Flutter only",
+   "integration": "Grid them with ResponsiveGrid; DashboardTemplate takes them as stats",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 2,
+    "files": [
+     "test/02_ui_elements/new_elements_test.dart"
+    ]
+   },
+   "edge_cases": "delta 0 or null → neutral; missing image → icon placeholder",
+   "limitations": "delta is a fraction — passing 12 shows \"+1200%\" (this mistake was caught in the showcase)",
+   "related": [],
+   "example": "StatCard(label: 'Spending', value: '€184', icon: Icons.euro, delta: 0.08, higherIsBetter: false)",
+   "details": "docs/CATALOG_DETAILED.md#c77"
+  },
+  {
+   "id": 78,
+   "name": "Animations",
+   "type": "Animation",
+   "folder": "02_ui_elements",
+   "paths": [
+    "lib/02_ui_elements/animations.dart"
+   ],
+   "symbols": [
+    "AnimatedCounter",
+    "SuccessCheckmark",
+    "ShakeController"
+   ],
+   "description": "AnimatedCounter (numbers count), SuccessCheckmark (drawn tick), Shake (wrong-input shake + haptic).",
+   "keywords": [
+    "animations",
+    "animated counter",
+    "shake"
+   ],
+   "use_cases": "Totals changing, success confirmations, wrong PIN/answer",
+   "inputs": "AnimatedCounter(value); SuccessCheckmark(size, onCompleted); Shake(controller, child) + ShakeController.shake()",
+   "outputs": "Animated widgets",
+   "dependencies": "Flutter only",
+   "integration": "Drop in; trigger Shake from your error handler",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/02_ui_elements/new_elements_test.dart"
+    ]
+   },
+   "edge_cases": "Counter animates from the previous value",
+   "limitations": "Fixed curves",
+   "related": [],
+   "example": "Shake(controller: shake, child: PinCodeField(onCompleted: verify))",
+   "details": "docs/CATALOG_DETAILED.md#c78"
+  },
+  {
+   "id": 79,
+   "name": "Charts (SimpleLineChart, Sparkline, DonutChart)",
+   "type": "Chart",
+   "folder": "02_ui_elements",
+   "paths": [
+    "lib/02_ui_elements/line_chart.dart",
+    "lib/02_ui_elements/donut_chart.dart"
+   ],
+   "symbols": [
+    "SimpleLineChart",
+    "DonutChart",
+    "plotPoints",
+    "donutSweeps"
+   ],
+   "description": "Dependency-free line chart (with comparison series), sparkline and donut chart with legend.",
+   "keywords": [
+    "line chart",
+    "sparkline",
+    "donut chart",
+    "pie chart",
+    "charts"
+   ],
+   "use_cases": "Trends, this-week-vs-last-week, category breakdowns",
+   "inputs": "SimpleLineChart(values, labels, comparison, …); Sparkline(values); DonutChart(segments: [ChartSegment(label, value)], centerLabel)",
+   "outputs": "Painted charts with spoken summaries",
+   "dependencies": "Flutter only",
+   "integration": "Feed dailySeries values (#113) or category totals",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 4,
+    "files": [
+     "test/02_ui_elements/new_elements_test.dart"
+    ]
+   },
+   "edge_cases": "All-zero data; few theme colours → hue-rotated palette",
+   "limitations": "No axes, ticks, zoom or touch tooltips — use fl_chart if required",
+   "related": [],
+   "example": "DonutChart(segments: const [ChartSegment('Food', 260), ChartSegment('Rent', 700)], centerLabel: '€960')",
+   "details": "docs/CATALOG_DETAILED.md#c79"
+  },
+  {
+   "id": 80,
+   "name": "runWithLoading / LoadingOverlay / StatusBanner",
+   "type": "Feedback",
+   "folder": "03_feedback",
+   "paths": [
+    "lib/03_feedback/loading_overlay.dart"
+   ],
+   "symbols": [
+    "runWithLoading",
+    "LoadingOverlay",
+    "StatusBanner"
+   ],
+   "description": "A blocking progress dialog that always closes, a local overlay, and inline info/success/warning/error banners.",
+   "keywords": [
+    "loading overlay",
+    "blocking loader",
+    "status banner"
+   ],
+   "use_cases": "Long saves, imports, persistent warnings (over budget, offline)",
+   "inputs": "runWithLoading(context, task, message:); LoadingOverlay(isLoading, child); StatusBanner(kind, message, title, actionLabel, onAction, onDismiss)",
+   "outputs": "Task result (or rethrown error); widgets",
+   "dependencies": "Flutter only",
+   "integration": "await runWithLoading(context, () => repo.save(x))",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 4,
+    "files": [
+     "test/03_feedback/loading_overlay_test.dart"
+    ]
+   },
+   "edge_cases": "Task throws → dialog closed, error rethrown",
+   "limitations": "Blocking dialog for short actions is heavy — prefer a button's isLoading",
+   "related": [],
+   "example": "final saved = await runWithLoading(context, () => repo.save(note), message: 'Saving…');",
+   "details": "docs/CATALOG_DETAILED.md#c80"
+  },
+  {
+   "id": 81,
+   "name": "showAppBottomSheet",
+   "type": "Dialog",
+   "folder": "04_dialogs_and_sheets",
+   "paths": [
+    "lib/04_dialogs_and_sheets/bottom_sheets.dart"
+   ],
+   "symbols": [
+    "showAppBottomSheet"
+   ],
+   "description": "General bottom sheet with title, scrollable body, pinned actions, keyboard insets and a tablet max width.",
+   "keywords": [
+    "bottom sheet",
+    "modal sheet"
+   ],
+   "use_cases": "Forms (add/edit), filters, previews",
+   "inputs": "builder(sheetContext), title, actions(sheetContext), maxHeightFraction, isDismissible",
+   "outputs": "Future<T?> (pop the sheet with a value)",
+   "dependencies": "Flutter only",
+   "integration": "Return a value with Navigator.pop(sheetContext, value)",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/03_feedback/loading_overlay_test.dart"
+    ]
+   },
+   "edge_cases": "Long content scrolls; keyboard pushes content up",
+   "limitations": "Pushes on the root Navigator — a ProviderScope below the Navigator is not visible inside it",
+   "related": [],
+   "example": "final item = await showAppBottomSheet<Item>(context, title: 'New item', builder: (sheet) => ItemForm(onSave: (i) => Navigator.pop(sheet, i)));",
+   "details": "docs/CATALOG_DETAILED.md#c81"
+  },
+  {
+   "id": 82,
+   "name": "DynamicForm + FieldSpec",
+   "type": "Form",
+   "folder": "05_forms",
+   "paths": [
+    "lib/05_forms/dynamic_form.dart"
+   ],
+   "symbols": [
+    "DynamicForm"
+   ],
+   "description": "A whole validated form from a list of field specs or JSON.",
+   "keywords": [
+    "dynamic form",
+    "form builder",
+    "json form",
+    "crud form"
+   ],
+   "use_cases": "Surveys, registrations, intake and inspection forms, \"report an issue\"",
+   "inputs": "fields: [TextFieldSpec, NumberFieldSpec, ChoiceFieldSpec (dropdown, or chips when multiple), SwitchFieldSpec, DateFieldSpec, SliderFieldSpec] or FieldSpec.fromJson; initialValues; onSubmit(Map)",
+   "outputs": "Typed values map (String, num, String/List<String>, bool, DateTime, double)",
+   "dependencies": "Flutter only",
+   "integration": "Put it in showAppBottomSheet; map values to your model",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 4,
+    "files": [
+     "test/05_forms/dynamic_form_test.dart"
+    ]
+   },
+   "edge_cases": "Empty text → null; required fields block submit with \"<Label> is required\"; numbers accept a comma decimal",
+   "limitations": "No conditional fields or file fields",
+   "related": [],
+   "example": "DynamicForm(fields: [const TextFieldSpec(key: 'title', label: 'Title', required: true)], onSubmit: (v) => save(v['title']! as String))",
+   "details": "docs/CATALOG_DETAILED.md#c82"
+  },
+  {
+   "id": 83,
+   "name": "Validators: number, phone, url, pattern",
+   "type": "Form",
+   "folder": "05_forms",
+   "paths": [
+    "lib/05_forms/validators.dart"
+   ],
+   "symbols": [
+    "Validators"
+   ],
+   "description": "Additional validators for numbers with bounds, phone numbers, web addresses and whole-input patterns.",
+   "keywords": [
+    "phone validation",
+    "number validation",
+    "url validation"
+   ],
+   "use_cases": "Forms with amounts, contacts, links, codes",
+   "inputs": "Validators.number(min:, max:), phone(), url(), pattern(regex, message)",
+   "outputs": "String? Function(String?)",
+   "dependencies": "Pure Dart",
+   "integration": "Compose with required()",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 4,
+    "files": [
+     "test/05_forms/dynamic_form_test.dart"
+    ]
+   },
+   "edge_cases": "Empty input passes format validators by design",
+   "limitations": "Phone check is length-based (7–15 digits), not per-country",
+   "related": [],
+   "example": "validator: Validators.number(min: 0.01, max: 10000)",
+   "details": "docs/CATALOG_DETAILED.md#c83"
+  },
+  {
+   "id": 84,
+   "name": "CalendarGrid event markers",
+   "type": "Form",
+   "folder": "05_forms",
+   "paths": [
+    "lib/05_forms/calendar_grid.dart"
+   ],
+   "symbols": [
+    "markerCount"
+   ],
+   "description": "0–3 dots under days that have events, announced as \"has events\".",
+   "keywords": [
+    "calendar markers",
+    "event dots"
+   ],
+   "use_cases": "Agendas, booking availability, habit calendars",
+   "inputs": "markerCount: (day) => int",
+   "outputs": "Dots + semantics",
+   "dependencies": "Flutter only",
+   "integration": "Pass a lookup into your events map",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/06_screen_templates/responsive_layout_test.dart"
+    ]
+   },
+   "edge_cases": "Counts above 3 show 3 dots",
+   "limitations": "Dots only (no colours per event type)",
+   "related": [],
+   "example": "CalendarGrid(selected: day, onSelected: setDay, markerCount: (d) => eventsOn(d).length)",
+   "details": "docs/CATALOG_DETAILED.md#c84"
+  },
+  {
+   "id": 85,
+   "name": "Responsive layout",
+   "type": "Screen template",
+   "folder": "06_screen_templates",
+   "paths": [
+    "lib/06_screen_templates/responsive_layout.dart"
+   ],
+   "symbols": [
+    "ResponsiveBuilder",
+    "ResponsiveGrid",
+    "gridColumnsFor",
+    "windowSizeFor"
+   ],
+   "description": "Width classes (compact < 600, medium < 840, expanded), a builder that picks a layout, and an equal-width grid.",
+   "keywords": [
+    "responsive layout",
+    "breakpoints",
+    "adaptive"
+   ],
+   "use_cases": "Apps judged on tablets, desktop or the web",
+   "inputs": "ResponsiveBuilder(compact, medium?, expanded?); ResponsiveGrid(children, minItemWidth, spacing, maxColumns)",
+   "outputs": "The right layout for the available width",
+   "dependencies": "Flutter only",
+   "integration": "Wrap a screen body; grid stat cards",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 4,
+    "files": [
+     "test/06_screen_templates/responsive_layout_test.dart"
+    ]
+   },
+   "edge_cases": "Rows have equal heights; last row padded",
+   "limitations": "Two or three layouts, not fluid typography",
+   "related": [],
+   "example": "ResponsiveBuilder(compact: (_) => const List(), expanded: (_) => const Row(children: [List(), Expanded(child: Detail())]))",
+   "details": "docs/CATALOG_DETAILED.md#c85"
+  },
+  {
+   "id": 86,
+   "name": "OtpVerificationScreen",
+   "type": "Screen template",
+   "folder": "06_screen_templates",
+   "paths": [
+    "lib/06_screen_templates/otp_screen.dart"
+   ],
+   "symbols": [
+    "OtpVerificationScreen"
+   ],
+   "description": "Enter a code sent by email/SMS, with shake on error and a resend cooldown.",
+   "keywords": [
+    "otp screen",
+    "verification code",
+    "pin entry"
+   ],
+   "use_cases": "Sign-up verification, 2FA, passwordless sign-in",
+   "inputs": "destination, onVerify(code) (throw on wrong), onResend, length, resendCooldown, errorMessage, title",
+   "outputs": "Calls onVerify / onResend",
+   "dependencies": "Flutter only",
+   "integration": "onVerify: (code) => auth.verifyOtp(...)",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/06_screen_templates/new_screens_test.dart"
+    ]
+   },
+   "edge_cases": "Wrong code shows the error and clears the boxes",
+   "limitations": "Sending the code is the backend's job",
+   "related": [],
+   "example": "OtpVerificationScreen(destination: email, onVerify: (c) => auth.verifyOtp(email: email, token: c), onResend: () => auth.sendOtp(email))",
+   "details": "docs/CATALOG_DETAILED.md#c86"
+  },
+  {
+   "id": 87,
+   "name": "DashboardTemplate",
+   "type": "Screen template",
+   "folder": "06_screen_templates",
+   "paths": [
+    "lib/06_screen_templates/dashboard_template.dart"
+   ],
+   "symbols": [
+    "DashboardTemplate"
+   ],
+   "description": "Home screen: greeting, responsive stats grid, highlight card, sections and pull-to-refresh.",
+   "keywords": [
+    "dashboard",
+    "home screen",
+    "kpis",
+    "overview"
+   ],
+   "use_cases": "The first tab of most apps",
+   "inputs": "greeting, subtitle, avatar, actions, stats, highlight, sections: [DashboardSection(title, child, actionLabel, onAction, icon)], onRefresh",
+   "outputs": "Scaffold",
+   "dependencies": "Flutter only",
+   "integration": "Compute stats from your providers; put rankByPriority's top item in highlight",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/06_screen_templates/new_screens_test.dart"
+    ]
+   },
+   "edge_cases": "No highlight / no sections render cleanly",
+   "limitations": "Fixed section order",
+   "related": [],
+   "example": "DashboardTemplate(greeting: 'Welcome back', stats: [StatCard(label: 'Open', value: '$open')], sections: [DashboardSection(title: 'Up next', child: list)])",
+   "details": "docs/CATALOG_DETAILED.md#c87"
+  },
+  {
+   "id": 88,
+   "name": "CrudListScreen + SearchFilterBar",
+   "type": "Screen template",
+   "folder": "06_screen_templates",
+   "paths": [
+    "lib/06_screen_templates/crud_list_screen.dart",
+    "lib/06_screen_templates/search_filter_bar.dart"
+   ],
+   "symbols": [
+    "CrudListScreen",
+    "SearchFilterBar"
+   ],
+   "description": "A full \"list of my things\": search, filter chips, sort sheet, add button, swipe-delete with Undo, and loading/empty/no-match/error states.",
+   "keywords": [
+    "crud list",
+    "search filter",
+    "list screen",
+    "admin list"
+   ],
+   "use_cases": "Tasks, expenses, inventory, contacts, bookings — most CRUD screens",
+   "inputs": "title, items (AsyncValue<List<T>>), idOf, titleOf, subtitleOf, leadingOf, trailingOf, searchableText, filters, sorts, onAdd, onTap, onDelete, onRestore, onRefresh, empty texts",
+   "outputs": "Callbacks",
+   "dependencies": "flutter_riverpod (AsyncValue)",
+   "integration": "items: ref.watch(crudProvider); onDelete/onRestore → CrudController",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 2,
+    "files": [
+     "test/06_screen_templates/new_screens_test.dart"
+    ]
+   },
+   "edge_cases": "Pass onRefresh or the error state has no \"Try again\" (found while building a mini-app)",
+   "limitations": "Loads the whole list; one swipe action",
+   "related": [],
+   "example": "CrudListScreen<Task>(title: 'Tasks', items: ref.watch(tasksProvider), idOf: (t) => t.id, titleOf: (t) => t.title, onAdd: add, onDelete: (t) => ctrl.delete(t.id), onRestore: ctrl.save, onRefresh: ctrl.reload)",
+   "details": "docs/CATALOG_DETAILED.md#c88"
+  },
+  {
+   "id": 89,
+   "name": "ListDetailScaffold",
+   "type": "Screen template",
+   "folder": "06_screen_templates",
+   "paths": [
+    "lib/06_screen_templates/list_detail_scaffold.dart"
+   ],
+   "symbols": [
+    "ListDetailScaffold"
+   ],
+   "description": "Master–detail: pushes a detail page on phones, shows both panes side by side from 840 px.",
+   "keywords": [
+    "master detail",
+    "list detail",
+    "two pane"
+   ],
+   "use_cases": "Messages, notes, products, matches, any browse-then-read flow",
+   "inputs": "title, items, idOf, tileBuilder(context, item, selected, open), detailBuilder, detailTitleOf, breakpoint, listWidth",
+   "outputs": "Navigation / selection",
+   "dependencies": "Flutter only",
+   "integration": "Call open() from the tile's onTap",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 2,
+    "files": [
+     "test/06_screen_templates/new_screens_test.dart"
+    ]
+   },
+   "edge_cases": "Empty detail shows \"Select an item\"",
+   "limitations": "The detail page on phones is pushed on the root Navigator (keep ProviderScope above MaterialApp)",
+   "related": [],
+   "example": "ListDetailScaffold(title: 'Notes', items: notes, idOf: (n) => n.id, tileBuilder: (c, n, sel, open) => ListTile(selected: sel, title: Text(n.title), onTap: open), detailBuilder: (c, n) => Text(n.body))",
+   "details": "docs/CATALOG_DETAILED.md#c89"
+  },
+  {
+   "id": 90,
+   "name": "AgendaCalendar",
+   "type": "Screen template",
+   "folder": "06_screen_templates",
+   "paths": [
+    "lib/06_screen_templates/agenda_calendar.dart"
+   ],
+   "symbols": [
+    "AgendaCalendar"
+   ],
+   "description": "Month grid with event dots plus the selected day's events sorted by time.",
+   "keywords": [
+    "agenda",
+    "schedule view",
+    "events calendar"
+   ],
+   "use_cases": "Bookings, schedules, study plans, events",
+   "inputs": "events, dateOf, itemBuilder, initialDay, onDaySelected, firstWeekday, emptyText",
+   "outputs": "Selected day; rendered agenda",
+   "dependencies": "Flutter only",
+   "integration": "Feed events; show placed tasks from scheduleTasks (#117)",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/06_screen_templates/new_screens_test.dart"
+    ]
+   },
+   "edge_cases": "Empty day → emptyText",
+   "limitations": "Month view only (no week/day timeline)",
+   "related": [],
+   "example": "AgendaCalendar(events: events, dateOf: (e) => e.at, itemBuilder: (c, e) => ListTile(title: Text(e.title)))",
+   "details": "docs/CATALOG_DETAILED.md#c90"
+  },
+  {
+   "id": 91,
+   "name": "AnalyticsTemplate",
+   "type": "Screen template",
+   "folder": "06_screen_templates",
+   "paths": [
+    "lib/06_screen_templates/analytics_template.dart"
+   ],
+   "symbols": [
+    "AnalyticsTemplate"
+   ],
+   "description": "Stats screen with a period switcher, KPIs, trend line with comparison, breakdown donut and insight cards.",
+   "keywords": [
+    "analytics",
+    "reports",
+    "statistics screen"
+   ],
+   "use_cases": "Spending, study, fitness, sales analytics",
+   "inputs": "title, periods: Map<String, AnalyticsSnapshot(kpis, trend, trendLabels, comparisonTrend, breakdown, insights)>, initialPeriod",
+   "outputs": "Scaffold",
+   "dependencies": "Flutter only",
+   "integration": "Build snapshots with trends.dart / insights.dart",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/06_screen_templates/new_screens_test.dart"
+    ]
+   },
+   "edge_cases": "Empty period → \"No data for this period yet\"",
+   "limitations": "No custom app-bar actions (compose your own Scaffold for export buttons, as the expense mini-app does)",
+   "related": [],
+   "example": "AnalyticsTemplate(title: 'Spending', periods: {'Week': weekSnapshot, 'Month': monthSnapshot})",
+   "details": "docs/CATALOG_DETAILED.md#c91"
+  },
+  {
+   "id": 92,
+   "name": "ProfileTemplate",
+   "type": "Screen template",
+   "folder": "06_screen_templates",
+   "paths": [
+    "lib/06_screen_templates/profile_template.dart"
+   ],
+   "symbols": [
+    "ProfileTemplate",
+    "initialsOf"
+   ],
+   "description": "Profile screen: avatar (image or initials), stats row, edit button and free sections.",
+   "keywords": [
+    "profile screen",
+    "user profile",
+    "account"
+   ],
+   "use_cases": "User, pet, team or organisation profiles",
+   "inputs": "name, subtitle, image, stats: [ProfileStat(label, value)], sections, onEdit, actions",
+   "outputs": "Scaffold",
+   "dependencies": "Flutter only",
+   "integration": "Put XpProgressBar / BadgeGrid in sections",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 2,
+    "files": [
+     "test/06_screen_templates/new_screens_test.dart"
+    ]
+   },
+   "edge_cases": "No image → initials avatar",
+   "limitations": "Single header layout",
+   "related": [],
+   "example": "ProfileTemplate(name: user.name, stats: [ProfileStat('Streak', '$streak')], onEdit: edit)",
+   "details": "docs/CATALOG_DETAILED.md#c92"
+  },
+  {
+   "id": 93,
+   "name": "SettingsTemplate",
+   "type": "Screen template",
+   "folder": "06_screen_templates",
+   "paths": [
+    "lib/06_screen_templates/settings_template.dart"
+   ],
+   "symbols": [
+    "SettingsTemplate"
+   ],
+   "description": "Settings screen from typed items: toggles, choices (picker sheet), links and destructive actions.",
+   "keywords": [
+    "settings screen",
+    "preferences"
+   ],
+   "use_cases": "Every app's settings",
+   "inputs": "groups: [SettingsGroup(title, footer, items: [SettingsToggle, SettingsChoice<T>, SettingsLink, SettingsAction])]",
+   "outputs": "Callbacks",
+   "dependencies": "Flutter only",
+   "integration": "SettingsChoice<ThemeMode> with themeModeProvider",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/06_screen_templates/new_screens_test.dart"
+    ]
+   },
+   "edge_cases": "Destructive actions styled in the error colour",
+   "limitations": "Flat groups (no nested pages)",
+   "related": [],
+   "example": "SettingsTemplate(groups: [SettingsGroup(title: 'Appearance', items: [SettingsChoice<ThemeMode>(label: 'Theme', value: mode, options: const {ThemeMode.light: 'Light', ThemeMode.dark: 'Dark'}, onChanged: setMode)])])",
+   "details": "docs/CATALOG_DETAILED.md#c93"
+  },
+  {
+   "id": 94,
+   "name": "TabShell navigation rail",
+   "type": "Navigation",
+   "folder": "07_navigation",
+   "paths": [
+    "lib/07_navigation/tab_shell.dart"
+   ],
+   "symbols": [
+    "railBreakpoint",
+    "NavigationRail"
+   ],
+   "description": "TabShell switches its bottom bar to a NavigationRail at 840 px and wider.",
+   "keywords": [
+    "navigation rail",
+    "desktop nav",
+    "tablet nav"
+   ],
+   "use_cases": "Apps run on tablets, desktop or the web",
+   "inputs": "railBreakpoint (default 840)",
+   "outputs": "Adaptive navigation",
+   "dependencies": "Flutter only",
+   "integration": "Nothing extra — on by default",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/06_screen_templates/responsive_layout_test.dart"
+    ]
+   },
+   "edge_cases": "Rotation/resizing switches live",
+   "limitations": "Rail is not extended (icons + labels only)",
+   "related": [],
+   "example": "TabShell(railBreakpoint: 840, destinations: tabs)",
+   "details": "docs/CATALOG_DETAILED.md#c94"
+  },
+  {
+   "id": 95,
+   "name": "CrudController",
+   "type": "State module",
+   "folder": "08_state_management",
+   "paths": [
+    "lib/08_state_management/crud_controller.dart"
+   ],
+   "symbols": [
+    "CrudController"
+   ],
+   "description": "AsyncNotifier for any list over any Repository: load, optimistic save, delete with undo, reload.",
+   "keywords": [
+    "crud state",
+    "list controller",
+    "create update delete"
+   ],
+   "use_cases": "Every CRUD feature",
+   "inputs": "CrudController((ref) => repository, idOf:, sort:); save(item), delete(id), reload()",
+   "outputs": "AsyncValue<List<T>>; delete returns the removed item",
+   "dependencies": "flutter_riverpod",
+   "integration": "AsyncNotifierProvider<CrudController<T>, List<T>>(() => CrudController(...))",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 4,
+    "files": [
+     "test/08_state_management/crud_and_query_test.dart"
+    ]
+   },
+   "edge_cases": "Failed write rolls back; reload re-reads storage",
+   "limitations": "Whole-list state (fine for thousands, not millions)",
+   "related": [],
+   "example": "final tasksProvider = AsyncNotifierProvider<CrudController<Task>, List<Task>>(() => CrudController((ref) => ref.watch(taskRepoProvider), idOf: (t) => t.id));",
+   "details": "docs/CATALOG_DETAILED.md#c95"
+  },
+  {
+   "id": 96,
+   "name": "ListQuery / applyListQuery",
+   "type": "State module",
+   "folder": "08_state_management",
+   "paths": [
+    "lib/08_state_management/list_query.dart"
+   ],
+   "symbols": [
+    "applyListQuery"
+   ],
+   "description": "Search + filter + sort for any list as one immutable value and one pure function.",
+   "keywords": [
+    "search",
+    "filter",
+    "sort",
+    "query"
+   ],
+   "use_cases": "Any searchable/filterable list",
+   "inputs": "ListQuery(text, filterIds, sortId, descending); FilterOption(id, label, test); SortOption(id, label, compare); FilterMode.all/any",
+   "outputs": "Filtered, sorted list",
+   "dependencies": "Pure Dart",
+   "integration": "CrudListScreen uses it; call directly for custom lists",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 4,
+    "files": [
+     "test/08_state_management/crud_and_query_test.dart"
+    ]
+   },
+   "edge_cases": "Re-selecting a sort flips direction",
+   "limitations": "In-memory (server-side search needed for huge data)",
+   "related": [],
+   "example": "final visible = applyListQuery(items, query, searchableText: (t) => t.title, filters: filters, sorts: sorts);",
+   "details": "docs/CATALOG_DETAILED.md#c96"
+  },
+  {
+   "id": 97,
+   "name": "Repository<T> + InMemoryRepository + SqfliteRepository",
+   "type": "Persistence module",
+   "folder": "09_persistence",
+   "paths": [
+    "lib/09_persistence/repository.dart",
+    "lib/09_persistence/sqflite_repository.dart"
+   ],
+   "symbols": [
+    "InMemoryRepository",
+    "SqfliteRepository"
+   ],
+   "description": "One CRUD interface (getAll, getById, watchAll, save = upsert, delete) with in-memory and SQLite implementations.",
+   "keywords": [
+    "repository",
+    "sqlite",
+    "local database",
+    "offline storage"
+   ],
+   "use_cases": "Every feature that stores records",
+   "inputs": "InMemoryRepository(idOf, initial); SqfliteRepository(db, table, idOf, toJson, fromJson) + createTable(db, table)",
+   "outputs": "Futures and a watchAll stream",
+   "dependencies": "repository.dart: none · sqflite_repository.dart: sqflite",
+   "integration": "Choose the implementation in one Provider<Repository<T>>; screens never change",
+   "effort": "Low",
+   "readiness": "partial",
+   "readiness_note": "SQLite tested on desktop via sqflite_common_ffi; sqflite does not support the web",
+   "tests": {
+    "count": 2,
+    "files": [
+     "test/08_state_management/crud_and_query_test.dart"
+    ]
+   },
+   "edge_cases": "watchAll emits immediately and after every write (bug fixed: early writes were missed)",
+   "limitations": "JSON rows are not queryable by field in SQL",
+   "related": [],
+   "example": "final repo = SqfliteRepository<Task>(db, table: 'tasks', idOf: (t) => t.id, toJson: (t) => t.toJson(), fromJson: Task.fromJson);",
+   "details": "docs/CATALOG_DETAILED.md#c97"
+  },
+  {
+   "id": 98,
+   "name": "ApiClient",
+   "type": "Backend integration",
+   "folder": "10_backend",
+   "paths": [
+    "lib/10_backend/api_client.dart"
+   ],
+   "symbols": [
+    "ApiClient"
+   ],
+   "description": "JSON REST client with timeouts, typed errors and safe retries.",
+   "keywords": [
+    "http client",
+    "rest api",
+    "fetch",
+    "retry",
+    "fastapi"
+   ],
+   "use_cases": "Any public or sponsor API (weather, maps data, open data)",
+   "inputs": "ApiClient(baseUrl, client, authToken, headers, timeout, maxRetries); get/post/put/patch/delete(path, query, body)",
+   "outputs": "Decoded JSON or ApiException(kind, message, statusCode, isRetryable)",
+   "dependencies": "http",
+   "integration": "Wrap it in a repository; map JSON to models",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 10,
+    "files": [
+     "test/10_backend/api_client_test.dart"
+    ]
+   },
+   "edge_cases": "Non-JSON 2xx → badResponse; null query values dropped",
+   "limitations": "JSON only; no caching (pair with JsonCache)",
+   "related": [],
+   "example": "final items = await ApiClient(baseUrl: 'https://api.example.com/v1').get('/items', query: {'page': 2});",
+   "details": "docs/CATALOG_DETAILED.md#c98"
+  },
+  {
+   "id": 99,
+   "name": "SupabaseRepository",
+   "type": "Backend integration",
+   "folder": "10_backend",
+   "paths": [
+    "lib/10_backend/supabase_repository.dart"
+   ],
+   "symbols": [
+    "SupabaseRepository"
+   ],
+   "description": "Repository<T> over a Supabase table, with live updates through .stream().",
+   "keywords": [
+    "supabase crud",
+    "supabase table",
+    "postgres"
+   ],
+   "use_cases": "Multi-user or cross-device data",
+   "inputs": "SupabaseRepository(client, table, fromRow, toRow, idOf, idColumn, orderBy, ascending)",
+   "outputs": "Futures; watchAll stream; errors mapped to AppException",
+   "dependencies": "supabase_flutter",
+   "integration": "Table with an id primary key, RLS policies (user_id = auth.uid()), Realtime enabled for watchAll",
+   "effort": "Medium",
+   "readiness": "external",
+   "readiness_note": "not unit-tested; needs a Supabase project, a table and RLS policies",
+   "tests": {
+    "count": 0,
+    "files": []
+   },
+   "edge_cases": "Errors mapped to AppException",
+   "limitations": "No offline support on its own (wrap with OfflineFirstRepository)",
+   "related": [],
+   "example": "SupabaseRepository<Note>(client, table: 'notes', fromRow: Note.fromJson, toRow: (n) => n.toJson(), idOf: (n) => n.id, orderBy: 'updated_at')",
+   "details": "docs/CATALOG_DETAILED.md#c99"
+  },
+  {
+   "id": 100,
+   "name": "FileRules / sniffFileType",
+   "type": "Device feature",
+   "folder": "12_common_features",
+   "paths": [
+    "lib/12_common_features/file_rules.dart"
+   ],
+   "symbols": [
+    "FileRules",
+    "sniffFileType"
+   ],
+   "description": "Checks a file's size, extension and actual content before upload.",
+   "keywords": [
+    "file validation",
+    "file size",
+    "file type",
+    "mime"
+   ],
+   "use_cases": "Avatar uploads, receipts, documents, any user file",
+   "inputs": "FileRules(maxBytes, allowedExtensions, checkContent).check(fileName, bytes); helpers extensionOf, mimeTypeFor, isImageFile, sniffFileType",
+   "outputs": "String? problem (null = OK); MIME type; detected type",
+   "dependencies": "Pure Dart",
+   "integration": "Call before StorageUploader.upload; show the problem with showError",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 2,
+    "files": [
+     "test/12_common_features/device_features_test.dart"
+    ]
+   },
+   "edge_cases": "Empty files rejected; detects JPEG, PNG, GIF, WebP, PDF, ZIP",
+   "limitations": "Not malware scanning; validate again on the server",
+   "related": [],
+   "example": "final problem = const FileRules(maxBytes: 5 * 1024 * 1024, allowedExtensions: {'jpg', 'png', 'pdf'}).check(file.name, file.bytes);",
+   "details": "docs/CATALOG_DETAILED.md#c100"
+  },
+  {
+   "id": 101,
+   "name": "MediaPicker",
+   "type": "Device feature",
+   "folder": "12_common_features",
+   "paths": [
+    "lib/12_common_features/media_picker.dart"
+   ],
+   "symbols": [
+    "MediaPicker",
+    "FakeMediaPicker"
+   ],
+   "description": "Pick a photo (camera or gallery) or files behind one interface, with a labelled fake for tests.",
+   "keywords": [
+    "image picker",
+    "camera",
+    "gallery",
+    "file picker"
+   ],
+   "use_cases": "Profile photos, receipts, attachments, document import",
+   "inputs": "pickImage(source: MediaSource.camera/gallery, maxWidth, imageQuality); pickFiles(allowedExtensions, multiple)",
+   "outputs": "PickedMedia(name, bytes, path) / list; null when cancelled",
+   "dependencies": "image_picker, file_picker, flutter_riverpod",
+   "integration": "ref.read(mediaPickerProvider); override with FakeMediaPicker in tests; iOS needs NSCameraUsageDescription / NSPhotoLibraryUsageDescription",
+   "effort": "Medium",
+   "readiness": "partial+external",
+   "readiness_note": "fake and filtering tested; DeviceMediaPicker needs a device and iOS usage strings",
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/12_common_features/device_features_test.dart"
+    ]
+   },
+   "edge_cases": "Cancel → null; extension filtering on files",
+   "limitations": "Bytes are read into memory (large videos are not a fit)",
+   "related": [],
+   "example": "final photo = await ref.read(mediaPickerProvider).pickImage(source: MediaSource.camera, maxWidth: 1600);",
+   "details": "docs/CATALOG_DETAILED.md#c101"
+  },
+  {
+   "id": 102,
+   "name": "QR codes",
+   "type": "Device feature",
+   "folder": "12_common_features",
+   "paths": [
+    "lib/12_common_features/qr_code.dart"
+   ],
+   "symbols": [
+    "parseQr",
+    "QrCodeView"
+   ],
+   "description": "Typed QR payloads (URL, Wi-Fi, email, phone, SMS, geo, contact, app link, text) with encode/parse, a QR renderer and a scanner view.",
+   "keywords": [
+    "qr code",
+    "qr scanner",
+    "barcode",
+    "ticket check-in"
+   ],
+   "use_cases": "Event check-in, sharing profiles, Wi-Fi, deep links, inventory",
+   "inputs": "QrWifi(ssid, password).encode(); parseQr(raw, appSchemes); QrCodeView(data, size); QrScannerView(onScanned, appSchemes, onManualEntry)",
+   "outputs": "String payloads; QrPayload objects; widgets",
+   "dependencies": "mobile_scanner, pretty_qr_code",
+   "integration": "Show QrCodeView(data: payload.encode()); handle QrScannerView.onScanned by payload type",
+   "effort": "Medium",
+   "readiness": "partial+external",
+   "readiness_note": "payloads and rendering tested; scanning needs a camera (and camera permission)",
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/12_common_features/device_features_test.dart"
+    ]
+   },
+   "edge_cases": "Wi-Fi special characters escaped; unknown formats → QrText",
+   "limitations": "Scanner: Android, iOS, web, macOS only",
+   "related": [],
+   "example": "QrCodeView(data: const QrWifi(ssid: 'Hackathon', password: 'letmein').encode(), size: 200)",
+   "details": "docs/CATALOG_DETAILED.md#c102"
+  },
+  {
+   "id": 103,
+   "name": "OCR (TextRecognizerService + extractFromText)",
+   "type": "Device feature",
+   "folder": "12_common_features",
+   "paths": [
+    "lib/12_common_features/ocr.dart"
+   ],
+   "symbols": [
+    "extractFromText",
+    "FakeTextRecognizer"
+   ],
+   "description": "On-device text recognition (ML Kit) behind an interface, plus rule-based extraction of totals, amounts, dates, emails, phones and URLs.",
+   "keywords": [
+    "ocr",
+    "text recognition",
+    "receipt scan",
+    "scan text"
+   ],
+   "use_cases": "Receipt scanning, business cards, document capture",
+   "inputs": "recognizeFile(path); extractFromText(text, totalKeywords, monthFirst)",
+   "outputs": "String text; ExtractedText(amounts, total, dates, emails, phones, urls)",
+   "dependencies": "google_mlkit_text_recognition",
+   "integration": "Pick a photo (#101) → recognizeFile → extractFromText → prefill a form for the user to confirm",
+   "effort": "Medium",
+   "readiness": "partial+external",
+   "readiness_note": "extraction rules and the fake tested; ML Kit needs Android/iOS (minSdk 21+, iOS 15.5+)",
+   "tests": {
+    "count": 4,
+    "files": [
+     "test/12_common_features/device_features_test.dart"
+    ]
+   },
+   "edge_cases": "Thousands separators; month-first dates; fallback total when no keyword",
+   "limitations": "Common US/EU receipt formats only; not available on web/desktop",
+   "related": [],
+   "example": "final text = await recognizer.recognizeFile(photo.path!);\nfinal total = extractFromText(text).total;",
+   "details": "docs/CATALOG_DETAILED.md#c103"
+  },
+  {
+   "id": 104,
+   "name": "Location (LocationService, Geofence, nearestPlaces)",
+   "type": "Device feature",
+   "folder": "12_common_features",
+   "paths": [
+    "lib/12_common_features/location_service.dart"
+   ],
+   "symbols": [
+    "Geofence",
+    "FakeLocationService"
+   ],
+   "description": "Current position and position stream behind an interface, geofences, and nearest-places ranking.",
+   "keywords": [
+    "gps",
+    "current location",
+    "geofence",
+    "nearby places"
+   ],
+   "use_cases": "Nearby services, check-in at a place, delivery radius, field work",
+   "inputs": "currentPosition(), positions(distanceFilterMeters); Geofence(center, radiusMeters).contains(p); nearestPlaces(items, from, positionOf, maxKm, limit)",
+   "outputs": "GeoPoint; Stream<GeoPoint>; bool; ranked [(item, km)]",
+   "dependencies": "geolocator",
+   "integration": "ref.read(locationServiceProvider); Android ACCESS_FINE_LOCATION, iOS NSLocationWhenInUseUsageDescription",
+   "effort": "Medium",
+   "readiness": "partial+external",
+   "readiness_note": "geofence/nearest and the fake tested; GPS needs a device and permissions",
+   "tests": {
+    "count": 2,
+    "files": [
+     "test/12_common_features/device_features_test.dart"
+    ]
+   },
+   "edge_cases": "Permission denied / service off → typed LocationException",
+   "limitations": "Straight-line distance, not routing",
+   "related": [],
+   "example": "final here = await ref.read(locationServiceProvider).currentPosition();\nfinal near = nearestPlaces(places, here, positionOf: (p) => p.point, maxKm: 5);",
+   "details": "docs/CATALOG_DETAILED.md#c104"
+  },
+  {
+   "id": 105,
+   "name": "ShareService",
+   "type": "Device feature",
+   "folder": "12_common_features",
+   "paths": [
+    "lib/12_common_features/share_service.dart"
+   ],
+   "symbols": [
+    "ShareService",
+    "FakeShareService"
+   ],
+   "description": "Share text or a file through the system share sheet, behind an interface with a recording fake.",
+   "keywords": [
+    "share",
+    "share sheet",
+    "share file"
+   ],
+   "use_cases": "Exporting CSV/PDF, sharing results, inviting friends",
+   "inputs": "shareText(text, subject, origin); shareFile(name, bytes, mimeType, text, origin)",
+   "outputs": "ShareOutcome",
+   "dependencies": "share_plus",
+   "integration": "ref.read(shareServiceProvider).shareFile(name: 'report.csv', bytes: utf8Bytes(csv, bom: true), mimeType: 'text/csv')",
+   "effort": "Low",
+   "readiness": "partial",
+   "readiness_note": "fake tested; the system share sheet needs a device",
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/12_common_features/device_features_test.dart"
+    ]
+   },
+   "edge_cases": "On iPad pass an origin rect",
+   "limitations": "Outcome reporting varies by platform",
+   "related": [],
+   "example": "await ref.read(shareServiceProvider).shareText('My score: 42', subject: 'Results');",
+   "details": "docs/CATALOG_DETAILED.md#c105"
+  },
+  {
+   "id": 106,
+   "name": "Data export (CSV, JSON, PDF)",
+   "type": "Utility",
+   "folder": "12_common_features",
+   "paths": [
+    "lib/12_common_features/data_export.dart"
+   ],
+   "symbols": [
+    "toCsv",
+    "buildPdfReport"
+   ],
+   "description": "RFC 4180 CSV writer/reader, pretty JSON, UTF-8 bytes (with BOM for Excel), and a paginated PDF report.",
+   "keywords": [
+    "export csv",
+    "export pdf",
+    "export json",
+    "report download"
+   ],
+   "use_cases": "\"Export my data\", reports for teachers/managers, backups",
+   "inputs": "toCsv(rows, separator); parseCsv(text); csvToMaps(rows); toPrettyJson(value); utf8Bytes(text, bom); buildPdfReport(title, subtitle, summary, headers, rows, font, pageFormat)",
+   "outputs": "String / List / Uint8List",
+   "dependencies": "pdf",
+   "integration": "Pair with ShareService (#105) to hand the file to the user",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/12_common_features/device_features_test.dart"
+    ]
+   },
+   "edge_cases": "parseCsv handles BOM, LF and semicolons",
+   "limitations": "Built-in PDF font is Latin-only (pass a TTF font otherwise)",
+   "related": [],
+   "example": "final csv = toCsv([['Date', 'Amount'], ['2026-03-01', 12.5]]);",
+   "details": "docs/CATALOG_DETAILED.md#c106"
+  },
+  {
+   "id": 107,
+   "name": "Daily reminders (scheduleDaily / nextDailyOccurrence)",
+   "type": "Device feature",
+   "folder": "12_common_features",
+   "paths": [
+    "lib/12_common_features/reminder_scheduler.dart"
+   ],
+   "symbols": [
+    "nextDailyOccurrence"
+   ],
+   "description": "A reminder that repeats every day at a time, plus the pure \"next occurrence\" calculation.",
+   "keywords": [
+    "daily reminder",
+    "recurring notification"
+   ],
+   "use_cases": "Habit and study reminders, medication times",
+   "inputs": "scheduleDaily(key, title, body, hour, minute, payload); nextDailyOccurrence(hour, minute, now)",
+   "outputs": "bool; DateTime",
+   "dependencies": "flutter_local_notifications, timezone",
+   "integration": "Pick the time from PreferenceProfile.preferredHour() (#121); Android needs core library desugaring",
+   "effort": "Medium",
+   "readiness": "partial+external",
+   "readiness_note": "next-occurrence maths tested; delivery needs a device and notification permission",
+   "tests": {
+    "count": 1,
+    "files": [
+     "test/12_common_features/device_features_test.dart"
+    ]
+   },
+   "edge_cases": "Time already passed today → tomorrow",
+   "limitations": "Inexact on Android without the exact-alarm permission",
+   "related": [],
+   "example": "await reminders.scheduleDaily(key: 'water', title: 'Drink water', body: 'Stay hydrated', hour: 10, minute: 0);",
+   "details": "docs/CATALOG_DETAILED.md#c107"
+  },
+  {
+   "id": 108,
+   "name": "Rule Conditions (JSON rules)",
+   "type": "Algorithm module",
+   "folder": "13_smart_features",
+   "paths": [
+    "lib/13_smart_features/rule_conditions.dart"
+   ],
+   "symbols": [
+    "Condition"
+   ],
+   "description": "A small JSON condition language (all/any/not, 13 operators, dotted paths, dates) shared by every configurable rule.",
+   "keywords": [
+    "rules engine",
+    "json rules",
+    "conditions"
+   ],
+   "use_cases": "Any business rule that should change without a new build — risk rules, automations, badges, suggestions",
+   "inputs": "Condition.fromJson({'all': [{'field': 'age', 'op': '>=', 'value': 65}, …]}); a facts map",
+   "outputs": "evaluate(facts) → bool; describe() → readable text; toJson()",
+   "dependencies": "Pure Dart",
+   "integration": "Load JSON from an asset, a table or remote config → Condition.fromJson → evaluate against your data as a Map",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 7,
+    "files": [
+     "test/13_smart_features/rules_and_scoring_test.dart"
+    ]
+   },
+   "edge_cases": "Missing fact → false except not_exists (Not() inverts this — add exists when it matters); strings compare case-insensitively; ISO strings compare as dates; unknown operator → FormatException at load",
+   "limitations": "No arithmetic between fields (write a derived fact instead)",
+   "related": [],
+   "example": "final rule = Condition.fromJson({'field': 'remaining', 'op': '<', 'value': 3});\nif (rule.evaluate({'remaining': item.qty})) addToShoppingList(item);",
+   "details": "docs/CATALOG_DETAILED.md#c108"
+  },
+  {
+   "id": 109,
+   "name": "Smart Matching",
+   "type": "Algorithm module",
+   "folder": "13_smart_features",
+   "paths": [
+    "lib/13_smart_features/smart_matching.dart"
+   ],
+   "symbols": [
+    "SmartMatcher"
+   ],
+   "description": "Ranks candidates for a seeker by weighted, explainable criteria and can pair two groups one-to-one.",
+   "keywords": [
+    "matching",
+    "match score",
+    "pairing",
+    "compatibility"
+   ],
+   "use_cases": "Mentor/mentee, tutor/student, volunteer/task, roommates, teammates, donor/request",
+   "inputs": "MatchCriterion(name, score(seeker, candidate) 0..1, weight, required); SmartMatcher(criteria, minScore)",
+   "outputs": "rank() → [MatchResult(candidate, score, percent, breakdown, explanation, strengths())]; assignOneToOne()",
+   "dependencies": "Pure Dart",
+   "integration": "Map your two models to criteria lambdas (jaccard, coverage, proximityScore, closeness, rangeOverlap, textSimilarity) → rank → list with percent + \"why\" chips",
+   "effort": "Medium",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 5,
+    "files": [
+     "test/13_smart_features/rules_and_scoring_test.dart"
+    ]
+   },
+   "edge_cases": "Required criterion scoring 0 excludes the candidate; two empty sets → jaccard 0; ties keep input order",
+   "limitations": "Greedy one-to-one is not globally optimal; weights are your judgement; O(n·m)",
+   "related": [],
+   "example": "final ranked = SmartMatcher<Student, Tutor>([MatchCriterion('Subjects', weight: 3, required: true, score: (s, t) => coverage(s.subjects, t.subjects))]).rank(me, tutors);",
+   "details": "docs/CATALOG_DETAILED.md#c109"
+  },
+  {
+   "id": 110,
+   "name": "Recommendations",
+   "type": "Algorithm module",
+   "folder": "13_smart_features",
+   "paths": [
+    "lib/13_smart_features/recommendations.dart"
+   ],
+   "symbols": [
+    "Recommender"
+   ],
+   "description": "\"You might also like…\" from tag similarity, items liked together and popularity, each with a reason.",
+   "keywords": [
+    "recommendations",
+    "suggested items",
+    "for you"
+   ],
+   "use_cases": "Recipes, courses, articles, events, products, exercises",
+   "inputs": "Recommender(idOf, tagsOf, titleOf, weights); recommend(catalog, liked, histories, exclude, limit); similarTo(item, catalog)",
+   "outputs": "[Recommendation(item, score, reason)]",
+   "dependencies": "Pure Dart",
+   "integration": "liked = the user's favourites; histories = everyone's favourites (optional) → carousel with the reason as subtitle",
+   "effort": "Medium",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 4,
+    "files": [
+     "test/13_smart_features/rules_and_scoring_test.dart"
+    ]
+   },
+   "edge_cases": "No likes → popularity fallback; excluded ids never returned",
+   "limitations": "Only as good as the tags; no diversity control; scores are relative within one call",
+   "related": [],
+   "example": "final picks = Recommender<Recipe>(idOf: (r) => r.id, tagsOf: (r) => r.tags).recommend(catalog: recipes, liked: favourites);",
+   "details": "docs/CATALOG_DETAILED.md#c110"
+  },
+  {
+   "id": 111,
+   "name": "Smart Priority Scoring",
+   "type": "Algorithm module",
+   "folder": "13_smart_features",
+   "paths": [
+    "lib/13_smart_features/priority_scoring.dart"
+   ],
+   "symbols": [
+    "scorePriority",
+    "rankByPriority"
+   ],
+   "description": "Ranks items based on urgency, importance, effort and time waiting.",
+   "keywords": [
+    "priority",
+    "urgency",
+    "task ranking",
+    "triage"
+   ],
+   "use_cases": "Task managers, ticketing, appointments, incident reports",
+   "inputs": "Urgency (due date), importance 1–5, effort hours, created date; PriorityRules (weights, thresholds)",
+   "outputs": "Ranked list with scores — PriorityScore(score 0–100, band, reasons); eisenhowerQuadrant",
+   "dependencies": "Pure Dart",
+   "integration": "Import service → map models (PriorityInput) → call scoring function (scorePriority / rankByPriority) → display results (band chip + reasons)",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 4,
+    "files": [
+     "test/13_smart_features/rules_and_scoring_test.dart"
+    ]
+   },
+   "edge_cases": "Overdue + importance ≥ 4 is always critical; no due date → urgency 0; all-zero weights → score 0",
+   "limitations": "Importance is self-reported; no task dependencies; ignores how much free time exists (pair with Smart scheduling)",
+   "related": [],
+   "example": "final ranked = rankByPriority(tasks, (t) => PriorityInput(due: t.due, importance: t.importance), now: DateTime.now());\nfinal (top, score) = ranked.first;   // score.band, score.reasons",
+   "details": "docs/CATALOG_DETAILED.md#c111"
+  },
+  {
+   "id": 112,
+   "name": "Risk Scoring",
+   "type": "Algorithm module",
+   "folder": "13_smart_features",
+   "paths": [
+    "lib/13_smart_features/risk_scoring.dart"
+   ],
+   "symbols": [
+    "RiskModel"
+   ],
+   "description": "Points-based scorecard from JSON rules: matched rules add points, the total maps to a level, and the rules explain why.",
+   "keywords": [
+    "risk score",
+    "health risk",
+    "fraud risk",
+    "alert level"
+   ],
+   "use_cases": "At-risk students, wellbeing check-ins, budget overspend, inspections, plant health",
+   "inputs": "RiskModel.fromJson({'levels': {...}, 'rules': [{id, label, points, when}]}); assess(facts)",
+   "outputs": "RiskAssessment(points, level, matched, reasons, fraction)",
+   "dependencies": "Pure Dart",
+   "integration": "Build facts from your data (attendance, trends) → assess → StatusBanner + reasons; trigger automations on \"high\"",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/13_smart_features/rules_and_scoring_test.dart"
+    ]
+   },
+   "edge_cases": "Missing data scores 0 (add not_exists rules for \"no data\"); malformed JSON fails at load",
+   "limitations": "Not a validated predictive model — present as screening, never diagnosis; additive (no interactions)",
+   "related": [],
+   "example": "final result = RiskModel.fromJson(json).assess({'attendance': 0.7, 'lateSubmissions': 4});",
+   "details": "docs/CATALOG_DETAILED.md#c112"
+  },
+  {
+   "id": 113,
+   "name": "Trends",
+   "type": "Algorithm module",
+   "folder": "13_smart_features",
+   "paths": [
+    "lib/13_smart_features/trends.dart"
+   ],
+   "symbols": [
+    "analyzeTrend",
+    "dailySeries"
+   ],
+   "description": "Direction, change, moving averages, weekday patterns, volatility and unusual values for any daily metric.",
+   "keywords": [
+    "trends",
+    "week over week",
+    "growth",
+    "change"
+   ],
+   "use_cases": "Study minutes, spending, steps, sleep, mood, sales",
+   "inputs": "dailySeries(events, dateOf, valueOf, from, to); analyzeTrend(values, flatThreshold); linearFit, movingAverage, percentChange, anomalies, weekdayAverages",
+   "outputs": "TrendSummary(direction, slope, fit r², average, latest, min, max, volatility, changePercent)",
+   "dependencies": "Pure Dart",
+   "integration": "Log → dailySeries → SimpleLineChart + analyzeTrend label → insights",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 4,
+    "files": [
+     "test/13_smart_features/analytics_and_engagement_test.dart"
+    ]
+   },
+   "edge_cases": "< 3 points → flat; percentChange from 0 → null; anomalies need ≥ 4 points",
+   "limitations": "Straight lines miss seasonality",
+   "related": [],
+   "example": "final summary = analyzeTrend([for (final d in dailySeries(logs, dateOf: (l) => l.at, valueOf: (l) => l.minutes, from: start, to: now)) d.value]);",
+   "details": "docs/CATALOG_DETAILED.md#c113"
+  },
+  {
+   "id": 114,
+   "name": "Predictions",
+   "type": "Algorithm module",
+   "folder": "13_smart_features",
+   "paths": [
+    "lib/13_smart_features/predictions.dart"
+   ],
+   "symbols": [
+    "predictWhenReached",
+    "checkPace",
+    "RulePredictor"
+   ],
+   "description": "Linear forecasts with a band, goal ETAs, on-pace checks and first-match rule predictions.",
+   "keywords": [
+    "prediction",
+    "forecast",
+    "budget forecast",
+    "projection"
+   ],
+   "use_cases": "Goal ETAs, syllabus completion, stock run-out, \"likely to miss the deadline\"",
+   "inputs": "forecastLinear(values, steps); exponentialSmoothing; predictWhenReached(cumulative, target, lastDate); checkPace(done, total, start, due, now); RulePredictor(rules, fallback)",
+   "outputs": "Forecast values; (steps, date)?; PaceCheck(status, expectedDone, projectedFinish); (outcome, confidence, because)",
+   "dependencies": "Pure Dart",
+   "integration": "Show \"at your current pace…\" under progress bars; colour by PaceStatus",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 5,
+    "files": [
+     "test/13_smart_features/analytics_and_engagement_test.dart"
+    ]
+   },
+   "edge_cases": "Flat or falling series → null ETA; nothing done → notStarted",
+   "limitations": "Cannot know about future events; diverges far beyond the data",
+   "related": [],
+   "example": "final eta = predictWhenReached(cumulativeSavings, target: 1000, lastDate: DateTime.now());",
+   "details": "docs/CATALOG_DETAILED.md#c114"
+  },
+  {
+   "id": 115,
+   "name": "Insights",
+   "type": "Algorithm module",
+   "folder": "13_smart_features",
+   "paths": [
+    "lib/13_smart_features/insights.dart"
+   ],
+   "symbols": [
+    "generateInsights",
+    "InsightCard"
+   ],
+   "description": "Short, ranked sentences generated from the user's own numbers (\"23% more than last week\").",
+   "keywords": [
+    "insights",
+    "tips",
+    "observations",
+    "summary cards"
+   ],
+   "use_cases": "Weekly reviews, analytics screens, coaching apps",
+   "inputs": "generateInsights(days, config: InsightConfig(metric, unit, higherIsBetter, goalPerDay, …), now)",
+   "outputs": "[Insight(id, title, message, tone, importance)]; InsightCard widget",
+   "dependencies": "Flutter (InsightCard); logic pure Dart",
+   "integration": "dailySeries → generateInsights → InsightCards (optionally AiAssistant.rephrase with number check)",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 5,
+    "files": [
+     "test/13_smart_features/analytics_and_engagement_test.dart"
+    ]
+   },
+   "edge_cases": "< minDays → one \"Keep logging\"; higherIsBetter false flips tones",
+   "limitations": "English templates; a forgotten log looks like a zero",
+   "related": [],
+   "example": "for (final i in generateInsights(days, config: const InsightConfig(metric: 'study time', unit: 'min'), now: now)) InsightCard(insight: i)",
+   "details": "docs/CATALOG_DETAILED.md#c115"
+  },
+  {
+   "id": 116,
+   "name": "Automation Rules",
+   "type": "Algorithm module",
+   "folder": "13_smart_features",
+   "paths": [
+    "lib/13_smart_features/automation.dart"
+   ],
+   "symbols": [
+    "AutomationEngine"
+   ],
+   "description": "\"When event X and condition Y, do actions Z\" rules (JSON) run by a small engine with cooldowns and a log.",
+   "keywords": [
+    "automation",
+    "triggers",
+    "if this then that"
+   ],
+   "use_cases": "Award XP on completion, budget alerts, restock reminders, flag low grades",
+   "inputs": "AutomationRule(id, name, trigger, when, actions, enabled, cooldown) / fromJson; AutomationEngine(rules, handlers); handle(AppEvent)",
+   "outputs": "[AutomationRun] + engine.log",
+   "dependencies": "Pure Dart",
+   "integration": "Call engine.handle after writes; handlers call your services",
+   "effort": "Medium",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 4,
+    "files": [
+     "test/13_smart_features/analytics_and_engagement_test.dart"
+    ]
+   },
+   "edge_cases": "Cooldown suppresses repeats; missing handler logged as an error",
+   "limitations": "In-process only (runs while the app is open); no loop protection if handlers emit events",
+   "related": [],
+   "example": "await engine.handle(AppEvent('item_used', {'name': 'Milk', 'remaining': 1}));",
+   "details": "docs/CATALOG_DETAILED.md#c116"
+  },
+  {
+   "id": 117,
+   "name": "Smart Scheduling",
+   "type": "Algorithm module",
+   "folder": "13_smart_features",
+   "paths": [
+    "lib/13_smart_features/smart_scheduling.dart"
+   ],
+   "symbols": [
+    "scheduleTasks",
+    "findFreeSlots"
+   ],
+   "description": "Finds free time between events and places tasks by deadline and priority, explaining what didn't fit.",
+   "keywords": [
+    "scheduling",
+    "free slots",
+    "conflicts",
+    "timetable"
+   ],
+   "use_cases": "Study planners, auto-planning to-dos, shift slotting, \"first time we're all free\"",
+   "inputs": "scheduleTasks(tasks: [SchedulableTask(id, duration, deadline, priority, earliestStart)], busy, from, until, hours, buffer); findFreeSlots; findConflicts; firstCommonSlot",
+   "outputs": "ScheduleResult(placed [(task, slot)], unplaced [(task, reason)])",
+   "dependencies": "Pure Dart",
+   "integration": "Busy slots from your events → scheduleTasks → AgendaCalendar",
+   "effort": "Medium",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 4,
+    "files": [
+     "test/13_smart_features/analytics_and_engagement_test.dart"
+    ]
+   },
+   "edge_cases": "Task longer than a working day; deadline already passed; buffer between tasks",
+   "limitations": "No task splitting; local time only",
+   "related": [],
+   "example": "final plan = scheduleTasks(tasks: tasks, busy: events, from: now, until: now.add(const Duration(days: 7)));",
+   "details": "docs/CATALOG_DETAILED.md#c117"
+  },
+  {
+   "id": 118,
+   "name": "Gamification",
+   "type": "Algorithm module",
+   "folder": "13_smart_features",
+   "paths": [
+    "lib/13_smart_features/gamification.dart"
+   ],
+   "symbols": [
+    "LevelCurve",
+    "AchievementBadge",
+    "leaderboard"
+   ],
+   "description": "XP with a level curve, badges unlocked by JSON rules, fair leaderboard ranks, challenges, plus XP bar and badge grid widgets.",
+   "keywords": [
+    "gamification",
+    "points",
+    "badges",
+    "levels",
+    "xp"
+   ],
+   "use_cases": "Habit, study, fitness, volunteering, recycling apps",
+   "inputs": "LevelCurve(baseXp, growth); XpRules(points, streak bonus); AchievementBadge.fromJson; newlyUnlocked(badges, stats, alreadyEarned); leaderboard(entries, scoreOf); Challenge",
+   "outputs": "Level progress, XP, unlocked badges, ranks; XpProgressBar, BadgeGrid",
+   "dependencies": "Flutter (widgets); logic pure Dart",
+   "integration": "Award XP in automation handlers; call newlyUnlocked after stat changes and celebrate",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 4,
+    "files": [
+     "test/13_smart_features/analytics_and_engagement_test.dart"
+    ]
+   },
+   "edge_cases": "Streak bonus capped; expired vs completed challenges",
+   "limitations": "Client-side XP can be cheated — compute server-side for competitive boards",
+   "related": [],
+   "example": "final progress = const LevelCurve().progressFor(totalXp);   // level, xpIntoLevel, xpNeeded",
+   "details": "docs/CATALOG_DETAILED.md#c118"
+  },
+  {
+   "id": 119,
+   "name": "Activity Timeline",
+   "type": "UI component",
+   "folder": "13_smart_features",
+   "paths": [
+    "lib/13_smart_features/activity_timeline.dart"
+   ],
+   "symbols": [
+    "ActivityTimeline",
+    "groupActivityByDay"
+   ],
+   "description": "Chronological feed grouped under Today / Yesterday / weekday / date with a connecting line.",
+   "keywords": [
+    "activity feed",
+    "timeline",
+    "history"
+   ],
+   "use_cases": "History, shared-space feeds, order tracking, notification centres",
+   "inputs": "ActivityTimeline(events: [ActivityEvent(id, title, at, subtitle, icon, color, type)], onTap, now)",
+   "outputs": "Grouped feed",
+   "dependencies": "Flutter only",
+   "integration": "Create events from your writes or AutomationEngine.log",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 2,
+    "files": [
+     "test/13_smart_features/analytics_and_engagement_test.dart"
+    ]
+   },
+   "edge_cases": "Other years show the year",
+   "limitations": "Renders all events (paginate long histories)",
+   "related": [],
+   "example": "ActivityTimeline(events: [ActivityEvent(id: '1', title: 'Completed \"Essay\"', at: now, icon: Icons.check_circle)])",
+   "details": "docs/CATALOG_DETAILED.md#c119"
+  },
+  {
+   "id": 120,
+   "name": "Contextual Actions",
+   "type": "Algorithm module",
+   "folder": "13_smart_features",
+   "paths": [
+    "lib/13_smart_features/contextual_actions.dart"
+   ],
+   "symbols": [
+    "ContextualActionEngine",
+    "contextFacts"
+   ],
+   "description": "Suggests the 1–3 shortcuts that make sense now (time of day plus app facts), with dismissal cooldowns.",
+   "keywords": [
+    "contextual actions",
+    "smart suggestions",
+    "next action"
+   ],
+   "use_cases": "Home screens, quick-add bars, smart reminders",
+   "inputs": "ContextualAction.fromJson({id, label, icon, priority, when}); contextFacts(now, extra); engine.suggest(facts); dismiss(id)",
+   "outputs": "Ordered actions; ContextualActionBar chips",
+   "dependencies": "Flutter (bar); logic pure Dart",
+   "integration": "Add facts from your data (low stock, minutes today); map action ids to navigation",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/13_smart_features/context_and_sync_test.dart"
+    ]
+   },
+   "edge_cases": "Ties keep list order; part of day boundaries at 5/12/17/22",
+   "limitations": "Only as smart as the facts you pass; dismissals in memory unless persisted",
+   "related": [],
+   "example": "ContextualActionBar(actions: engine.suggest(contextFacts(DateTime.now(), {'lowStock': true})), onSelected: run)",
+   "details": "docs/CATALOG_DETAILED.md#c120"
+  },
+  {
+   "id": 121,
+   "name": "Personalization",
+   "type": "Algorithm module",
+   "folder": "13_smart_features",
+   "paths": [
+    "lib/13_smart_features/personalization.dart"
+   ],
+   "symbols": [
+    "PreferenceProfile"
+   ],
+   "description": "Learns preferences from interactions with time decay and reorders content; learns the user's active hour.",
+   "keywords": [
+    "personalization",
+    "preferences",
+    "adaptive ui"
+   ],
+   "use_cases": "Feeds, catalogues, \"your subjects first\", reminder timing",
+   "inputs": "record(key, weight, at); affinity(key); topKeys(); orderByAffinity(items, keysOf); recordActiveAt; preferredHour(minSamples); toJson/fromJson; reset",
+   "outputs": "Ordered items, top keys, preferred hour",
+   "dependencies": "Pure Dart",
+   "integration": "Record on taps/favourites; persist JSON with PrefsStore; show topKeys in settings with Reset",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 4,
+    "files": [
+     "test/13_smart_features/context_and_sync_test.dart"
+    ]
+   },
+   "edge_cases": "Corrupt JSON → empty profile; ties keep order; too few samples → no preferred hour",
+   "limitations": "Filter bubbles; single device unless synced",
+   "related": [],
+   "example": "final feed = profile.orderByAffinity(recipes, (r) => r.tags);",
+   "details": "docs/CATALOG_DETAILED.md#c121"
+  },
+  {
+   "id": 122,
+   "name": "Accessibility",
+   "type": "Accessibility",
+   "folder": "13_smart_features",
+   "paths": [
+    "lib/13_smart_features/accessibility.dart"
+   ],
+   "symbols": [
+    "AccessibilityScope",
+    "meetsWcag"
+   ],
+   "description": "WCAG contrast checks, an in-app accessibility settings scope, screen-reader announcements and 48×48 tap targets.",
+   "keywords": [
+    "accessibility",
+    "a11y",
+    "text scale",
+    "contrast",
+    "screen reader"
+   ],
+   "use_cases": "Every app — especially for older or low-vision users",
+   "inputs": "contrastRatio, meetsWcag(fg, bg, largeText, level), readableOn(bg); AccessibilityPreferences(textScale, boldText, reduceMotion, highContrast); AccessibilityScope; announce(context, message); AccessibleTapTarget(label, onTap, child)",
+   "outputs": "Ratios/bools; MediaQuery/Theme overrides; announcements",
+   "dependencies": "Flutter only",
+   "integration": "Wrap MaterialApp.builder's child in AccessibilityScope; label icon buttons",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 5,
+    "files": [
+     "test/13_smart_features/context_and_sync_test.dart"
+    ]
+   },
+   "edge_cases": "Text scale clamped 0.8–2.5",
+   "limitations": "High contrast regenerates only colorScheme; contrast maths assumes opaque colours",
+   "related": [],
+   "example": "MaterialApp(builder: (context, child) => AccessibilityScope(preferences: prefs, child: child!))",
+   "details": "docs/CATALOG_DETAILED.md#c122"
+  },
+  {
+   "id": 123,
+   "name": "Voice Commands",
+   "type": "Device feature",
+   "folder": "13_smart_features",
+   "paths": [
+    "lib/13_smart_features/voice_input.dart"
+   ],
+   "symbols": [
+    "VoiceCommandParser",
+    "parseNaturalTime",
+    "FakeSpeechInput"
+   ],
+   "description": "Speech-to-text behind an interface (device engine + labelled fake), a rule-based command parser with natural-time understanding, and a mic button.",
+   "keywords": [
+    "voice input",
+    "speech to text",
+    "voice commands",
+    "microphone"
+   ],
+   "use_cases": "Hands-busy apps, quick capture, accessibility, voice search",
+   "inputs": "VoiceCommandParser([VoiceIntent('add_task', ['remind me to {title}'])]).parse(text, now); parseNaturalTime(text, now); VoiceInputButton(speech, onResult, onPartial)",
+   "outputs": "VoiceCommand(intent, slots, at, hasTime) or null",
+   "dependencies": "speech_to_text, flutter_riverpod",
+   "integration": "Android RECORD_AUDIO + RecognitionService query; iOS microphone and speech usage strings",
+   "effort": "Medium",
+   "readiness": "partial+external",
+   "readiness_note": "parser, button and fake tested; the device recogniser needs a microphone and permissions",
+   "tests": {
+    "count": 5,
+    "files": [
+     "test/13_smart_features/context_and_sync_test.dart"
+    ]
+   },
+   "edge_cases": "\"at 1\"–\"at 7\" assumed PM; a time already passed today means tomorrow; unmatched phrases return null",
+   "limitations": "English phrases only; always keep a keyboard path",
+   "related": [],
+   "example": "final cmd = const VoiceCommandParser([VoiceIntent('add', ['add {item}'])]).parse('add milk tomorrow at 5pm', now: DateTime.now());",
+   "details": "docs/CATALOG_DETAILED.md#c123"
+  },
+  {
+   "id": 124,
+   "name": "Offline-First Repository",
+   "type": "Sync module",
+   "folder": "13_smart_features",
+   "paths": [
+    "lib/13_smart_features/offline_first_repository.dart"
+   ],
+   "symbols": [
+    "OfflineFirstRepository"
+   ],
+   "description": "Local-first Repository with a durable write queue and push/pull sync using last-write-wins in both directions.",
+   "keywords": [
+    "offline first",
+    "sync",
+    "conflict resolution"
+   ],
+   "use_cases": "Field work, inspections, clinics, poor connectivity",
+   "inputs": "OfflineFirstRepository(name, local, remote, queue, idOf, updatedAtOf, toJson, fromJson, isOnline, userId, pruneMissing, isPermanentError); sync()",
+   "outputs": "Instant local reads/writes; SyncReport(pushed, pulled, removed, dropped, pending, skippedOffline, error)",
+   "dependencies": "sqflite (via OfflineQueue)",
+   "integration": "local = SqfliteRepository, remote = SupabaseRepository; sync on reconnect/resume/pull-to-refresh",
+   "effort": "High",
+   "readiness": "partial+external",
+   "readiness_note": "sync logic tested with in-memory SQLite and a flaky fake remote; needs a backend and does not run on the web (sqflite)",
+   "tests": {
+    "count": 6,
+    "files": [
+     "test/13_smart_features/context_and_sync_test.dart"
+    ]
+   },
+   "edge_cases": "Permanent errors dropped and reported; pruneMissing deletes items removed elsewhere",
+   "limitations": "Whole-item last-write-wins (field edits can be lost); pulls everything; device clocks can be wrong",
+   "related": [],
+   "example": "final report = await notes.sync();   // report.pushed, report.pending, report.dropped",
+   "details": "docs/CATALOG_DETAILED.md#c124"
+  },
+  {
+   "id": 125,
+   "name": "Real-Time Collaboration",
+   "type": "Real-time module",
+   "folder": "13_smart_features",
+   "paths": [
+    "lib/13_smart_features/realtime_collaboration.dart"
+   ],
+   "symbols": [
+    "CollaborativeDocument",
+    "LwwMap"
+   ],
+   "description": "A shared key → value document that converges on every device despite late, reordered or duplicated messages (LWW-map CRDT).",
+   "keywords": [
+    "realtime collaboration",
+    "crdt",
+    "shared editing",
+    "live updates"
+   ],
+   "use_cases": "Shared shopping/packing lists, family boards, live scoreboards, collaborative checklists",
+   "inputs": "CollaborativeDocument(replicaId, transport); connect(), set(key, value), remove(key), values, changes, exportState/importState; transports SupabaseBroadcastTransport / InMemoryCollabHub",
+   "outputs": "Live map of values; change stream",
+   "dependencies": "supabase_flutter (broadcast transport)",
+   "integration": "One key per item; persist exportState() — broadcast keeps no history",
+   "effort": "High",
+   "readiness": "partial+external",
+   "readiness_note": "CRDT, protocol and in-memory hub tested; the Supabase transport needs a project with Realtime",
+   "tests": {
+    "count": 5,
+    "files": [
+     "test/13_smart_features/context_and_sync_test.dart"
+    ]
+   },
+   "edge_cases": "Late joiners catch up via hello → state; same counter → higher replica id wins",
+   "limitations": "Per-key granularity (not text editing); tombstones never garbage-collected",
+   "related": [],
+   "example": "await doc.set('item:milk', {'title': 'Milk', 'done': false});",
+   "details": "docs/CATALOG_DETAILED.md#c125"
+  },
+  {
+   "id": 126,
+   "name": "AI Text Client",
+   "type": "AI module",
+   "folder": "14_ai",
+   "paths": [
+    "lib/14_ai/ai_text_client.dart",
+    "lib/14_ai/ai_edge_function_client.dart"
+   ],
+   "symbols": [
+    "AiTextClient",
+    "AiRequest",
+    "AiFailure",
+    "FakeAiTextClient",
+    "EdgeFunctionAiClient"
+   ],
+   "description": "The provider-agnostic contract every AI feature uses: AiRequest (prompt, system, chat history, images, JSON mode) in, text out, AiFailure with stable codes; a scripted fake and a demo client; the Supabase edge-function client.",
+   "keywords": [
+    "ai interface",
+    "llm client",
+    "prompt",
+    "completion",
+    "fake ai",
+    "demo mode",
+    "supabase ai",
+    "edge function",
+    "vision request",
+    "ai error handling"
+   ],
+   "use_cases": "Any AI feature (pick the implementation in one place)",
+   "inputs": "complete(AiRequest(prompt, system, history, images, maxTokens, json))",
+   "outputs": "Future<String> or AiFailure(code, message, retryable)",
+   "dependencies": "flutter_riverpod; ai_edge_function_client.dart adds supabase_flutter (via EdgeFunctionClient)",
+   "integration": "Override aiTextClientProvider with aiClientFromEnvironment() (137), EdgeFunctionAiClient(EdgeFunctionClient.supabase(client)) or FakeAiTextClient for tests/demos",
+   "effort": "Low",
+   "readiness": "partial+external",
+   "readiness_note": "contract and edge client tested with fakes; a real model needs a key or a deployed server",
+   "tests": {
+    "count": 4,
+    "files": [
+     "test/14_ai/ai_test.dart",
+     "test/14_ai/ai_providers_test.dart"
+    ]
+   },
+   "edge_cases": "Server error envelopes become AiFailure with the server's code; transport errors → network",
+   "limitations": "No streaming",
+   "related": [
+    "137 AI providers",
+    "127 AI Assistant",
+    "128 ai-complete",
+    "138 AI JSON",
+    "139 AI Chat"
+   ],
+   "example": "final text = await ref.read(aiTextClientProvider).complete(const AiRequest(prompt: 'Summarise: …'));",
+   "details": "docs/CATALOG_DETAILED.md#c126"
+  },
+  {
+   "id": 127,
+   "name": "AI Assistant (with rule-based fallbacks)",
+   "type": "AI module",
+   "folder": "14_ai",
+   "paths": [
+    "lib/14_ai/ai_assistant.dart"
+   ],
+   "symbols": [
+    "AiAssistant",
+    "extractiveSummary",
+    "keywordClassify"
+   ],
+   "description": "Summarise, classify, extract fields and rephrase — each with validated output, an honest source label and a rule-based fallback.",
+   "keywords": [
+    "ai summary",
+    "classify",
+    "extract",
+    "translate",
+    "answer questions",
+    "describe image",
+    "ocr with ai",
+    "suggestions",
+    "fallback"
+   ],
+   "use_cases": "Free-text input the rules can't parse; friendlier wording of rule-based insights",
+   "inputs": "summarize(text, maxSentences); classify(text, labels, fallbackLabel); extractFields(text, fields); rephrase(fact, tone)",
+   "outputs": "AiResult(value, source: ai | fallback, error)",
+   "dependencies": "Pure Dart over AiTextClient",
+   "integration": "AiAssistant(ref.read(aiTextClientProvider), enabled: settings.ai); show an \"AI\" chip only when !usedFallback",
+   "effort": "Medium",
+   "readiness": "full",
+   "readiness_note": "tested with FakeAiTextClient; quality of real model output is not tested",
+   "tests": {
+    "count": 10,
+    "files": [
+     "test/14_ai/ai_test.dart"
+    ]
+   },
+   "edge_cases": "Disabled AI never calls the client; code-fenced JSON accepted",
+   "limitations": "Prompt injection reduced, not prevented — never let model output trigger actions without confirmation",
+   "related": [],
+   "example": "final category = await ai.classify(note, labels: {'food': ['lunch'], 'transport': ['bus']}, fallbackLabel: 'other');",
+   "details": "docs/CATALOG_DETAILED.md#c127"
+  },
+  {
+   "id": 128,
+   "name": "ai-complete Edge Function",
+   "type": "AI module",
+   "folder": "supabase",
+   "paths": [
+    "supabase/functions/ai-complete/index.ts"
+   ],
+   "symbols": [
+    "handle"
+   ],
+   "description": "Server function that verifies the user, validates input, calls Gemini with a server-held key and returns the standard envelope.",
+   "keywords": [
+    "supabase edge function",
+    "deno",
+    "ai backend",
+    "server-side key",
+    "gemini proxy"
+   ],
+   "use_cases": "Behind EdgeFunctionAiClient",
+   "inputs": "POST {prompt, system?, history?, images?, maxTokens?, json?} with the user's JWT",
+   "outputs": "{ok: true, data: {text}} or {ok: false, error: {code, message, retryable}}",
+   "dependencies": "Deno (no imports), Gemini API",
+   "integration": "supabase secrets set GEMINI_API_KEY=…; supabase functions deploy ai-complete",
+   "effort": "Medium",
+   "readiness": "partial+external",
+   "readiness_note": "8 Deno tests with a fake fetch; a live Gemini call is not tested; needs a Supabase project and key",
+   "tests": {
+    "count": 8,
+    "files": [
+     "supabase/functions/ai-complete/index_test.ts"
+    ]
+   },
+   "edge_cases": "Missing secret → not_configured; empty prompt, bad history roles or unsupported images → invalid_request before any model call; token cap 4096; max 24 history turns, 3 images",
+   "limitations": "No per-user usage caps or moderation (add before launch); CORS allows any origin (JWT still required)",
+   "related": [
+    "126 AI Text Client",
+    "142 FastAPI AI proxy"
+   ],
+   "example": "// From Flutter: EdgeFunctionAiClient(EdgeFunctionClient.supabase(client)).complete(const AiRequest(prompt: 'Hi'));",
+   "details": "docs/CATALOG_DETAILED.md#c128"
+  },
+  {
+   "id": 129,
+   "name": "PrefsRepository",
+   "type": "Persistence module",
+   "folder": "09_persistence",
+   "paths": [
+    "lib/09_persistence/prefs_repository.dart"
+   ],
+   "symbols": [
+    "PrefsRepository"
+   ],
+   "description": "Repository<T> stored as one JSON list in shared preferences — real persistence on every platform, including the web, with zero setup.",
+   "keywords": [
+    "local storage",
+    "prefs repository",
+    "simple persistence",
+    "no database"
+   ],
+   "use_cases": "Prototypes and small collections (to-dos, favourites, logs) that must survive restarts, especially on the web",
+   "inputs": "PrefsRepository(key, idOf, toJson, fromJson, prefs?)",
+   "outputs": "Repository<T> (getAll, getById, watchAll, save, delete) + clear()",
+   "dependencies": "shared_preferences",
+   "integration": "Default storage in the starter template; swap to SqfliteRepository/SupabaseRepository in one provider",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/09_persistence/prefs_repository_test.dart"
+    ]
+   },
+   "edge_cases": "Updates keep position; unreadable items skipped and logged; corrupt JSON → empty list",
+   "limitations": "Small data only — rewrites the whole list per save, and shared_preferences \"must not be used for storing critical data\"",
+   "related": [],
+   "example": "final notes = PrefsRepository<Note>(key: 'notes', idOf: (n) => n.id, toJson: (n) => n.toJson(), fromJson: Note.fromJson);",
+   "details": "docs/CATALOG_DETAILED.md#c129"
+  },
+  {
+   "id": 130,
+   "name": "TokenAuthService (REST / JWT auth)",
+   "type": "Backend service",
+   "folder": "10_backend",
+   "paths": [
+    "lib/10_backend/token_auth.dart"
+   ],
+   "symbols": [
+    "TokenAuthService",
+    "parseAuthResponse",
+    "AuthSession"
+   ],
+   "description": "Email/password sign-in, sign-up and sign-out against your own REST backend (FastAPI OAuth2 form login or JSON), with the JWT session persisted, expiry detection, single-flight refresh and 401 → signed out.",
+   "keywords": [
+    "login",
+    "sign in",
+    "register",
+    "signup",
+    "logout",
+    "jwt",
+    "bearer token",
+    "session",
+    "refresh token",
+    "fastapi auth",
+    "oauth2 password",
+    "remember me",
+    "expired session"
+   ],
+   "use_cases": "Any app whose backend is not Supabase (FastAPI, Express, Django, a provided API)",
+   "inputs": "signIn(email, password); signUp(email, password, name?); AuthEndpoints(signIn, signUp, signOut?, refresh?, formLogin)",
+   "outputs": "AuthSession(accessToken, userId, role, expiresAt…); userIds stream for SessionGate; accessToken() for ApiClient",
+   "dependencies": "shared_preferences (PrefsTokenStore; swap for flutter_secure_storage via TokenStore), ApiClient (http)",
+   "integration": "ApiClient(authToken: () => auth.accessToken(), onUnauthorized: auth.handleUnauthorized); await auth.restore() before runApp; SessionSource(userIds: auth.userIds, currentUserId: () => auth.currentUserId)",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 13,
+    "files": [
+     "test/10_backend/token_auth_rest_test.dart"
+    ]
+   },
+   "edge_cases": "Blank credentials fail locally; wrong password shows the server's detail message; expired session without refresh token is discarded at restore; failed refresh signs out; sign-out clears locally even if the server call fails",
+   "limitations": "JWT signature is not verified client-side (server's job); PrefsTokenStore is plain shared preferences",
+   "related": [
+    "98 ApiClient",
+    "40 SessionGate",
+    "37 AuthFormScreen",
+    "131 RestRepository",
+    "132 RolePolicy"
+   ],
+   "example": "final session = await auth.signIn(email: email, password: password); // FastAPI: AuthEndpoints(formLogin: true)",
+   "details": "docs/CATALOG_DETAILED.md#c130"
+  },
+  {
+   "id": 131,
+   "name": "RestRepository",
+   "type": "Backend data",
+   "folder": "10_backend",
+   "paths": [
+    "lib/10_backend/rest_repository.dart"
+   ],
+   "symbols": [
+    "RestRepository",
+    "unwrapList",
+    "unwrapItem"
+   ],
+   "description": "The generic Repository<T> over a REST collection, so CrudController, CrudListScreen and OfflineFirstRepository work unchanged against your own API.",
+   "keywords": [
+    "rest api",
+    "crud",
+    "http repository",
+    "fastapi crud",
+    "list endpoint",
+    "json api",
+    "backend table",
+    "get put post delete"
+   ],
+   "use_cases": "CRUD screens backed by a REST API",
+   "inputs": "RestRepository(api, path: '/bookings', idOf, toJson, fromJson, saveMode, query)",
+   "outputs": "getAll / getById / save / delete / watchAll (Repository<T>)",
+   "dependencies": "ApiClient (http)",
+   "integration": "Provide it where an InMemoryRepository was; CrudController reload() refreshes from the server",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 5,
+    "files": [
+     "test/10_backend/token_auth_rest_test.dart"
+    ]
+   },
+   "edge_cases": "getById 404 → null; delete 404 ignored; unexpected list shape → empty list",
+   "limitations": "No server push (call getAll to refresh); no pagination parameters beyond `query`",
+   "related": [
+    "98 ApiClient",
+    "95 CrudController",
+    "88 CrudListScreen",
+    "97 Repository",
+    "124 Offline-First Repository"
+   ],
+   "example": "final repo = RestRepository<Booking>(api: api, path: '/bookings', idOf: (b) => b.id, toJson: (b) => b.toJson(), fromJson: Booking.fromJson);",
+   "details": "docs/CATALOG_DETAILED.md#c131"
+  },
+  {
+   "id": 132,
+   "name": "RolePolicy / RoleGate / roleRedirect",
+   "type": "Navigation",
+   "folder": "07_navigation",
+   "paths": [
+    "lib/07_navigation/role_access.dart"
+   ],
+   "symbols": [
+    "RolePolicy",
+    "RoleGate",
+    "roleRedirect"
+   ],
+   "description": "Role-based access: a role → permissions map with wildcards, a widget that shows content only to allowed roles, and a go_router redirect by path prefix.",
+   "keywords": [
+    "rbac",
+    "roles",
+    "permissions",
+    "admin panel",
+    "doctor patient",
+    "staff only",
+    "authorization",
+    "access denied",
+    "guard routes"
+   ],
+   "use_cases": "Admin/staff/customer apps, doctor/patient, organiser/attendee",
+   "inputs": "RolePolicy({'admin': {'*'}, 'staff': {'orders.*'}}); RoleGate(role, permission | allowedRoles, child, fallback)",
+   "outputs": "can(role, permission) bool; widget or fallback; redirect path or null",
+   "dependencies": "Flutter only",
+   "integration": "role from AuthSession.role (or a profiles table); combine roleRedirect with guardRedirect in GoRouter.redirect",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 3,
+    "files": [
+     "test/07_navigation/role_access_test.dart"
+    ]
+   },
+   "edge_cases": "Unknown/null role has no permissions; 'orders.*' does not match 'ordersX'; no redirect loop when already on deniedPath",
+   "limitations": "Client-side only; permissions are strings you define",
+   "related": [
+    "130 TokenAuthService (currentRole)",
+    "42 guardRedirect",
+    "40 SessionGate"
+   ],
+   "example": "RoleGate(role: auth.currentRole, allowedRoles: const {'admin'}, child: const AdminPanel())",
+   "details": "docs/CATALOG_DETAILED.md#c132"
+  },
+  {
+   "id": 133,
+   "name": "FavoritesController / FavoriteButton",
+   "type": "Persistence",
+   "folder": "09_persistence",
+   "paths": [
+    "lib/09_persistence/favorites.dart"
+   ],
+   "symbols": [
+    "FavoritesController",
+    "FavoriteButton"
+   ],
+   "description": "A persisted set of favourite ids (bookmarks, saved items) with an instant-update toggle and an accessible heart button.",
+   "keywords": [
+    "favorites",
+    "favourites",
+    "bookmarks",
+    "saved items",
+    "wishlist",
+    "like",
+    "heart",
+    "starred"
+   ],
+   "use_cases": "Saving events, recipes, doctors, products",
+   "inputs": "toggle(id), set(id, favorite:), clear()",
+   "outputs": "Set<String> state (Riverpod)",
+   "dependencies": "flutter_riverpod, shared_preferences",
+   "integration": "final favoritesProvider = NotifierProvider<FavoritesController, Set<String>>(FavoritesController.new);",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 4,
+    "files": [
+     "test/09_persistence/favorites_test.dart"
+    ]
+   },
+   "edge_cases": "Load failure keeps an empty set; per-user lists: pass key: 'favorites_$userId'",
+   "limitations": "Device-local; sync to a backend yourself if needed",
+   "related": [
+    "49 PrefsStore",
+    "129 PrefsRepository"
+   ],
+   "example": "FavoriteButton(isFavorite: favs.contains(id), onToggle: () => ref.read(favoritesProvider.notifier).toggle(id))",
+   "details": "docs/CATALOG_DETAILED.md#c133"
+  },
+  {
+   "id": 134,
+   "name": "Time slots (generateDaySlots / TimeSlotPicker)",
+   "type": "Form component",
+   "folder": "05_forms",
+   "paths": [
+    "lib/05_forms/time_slot_picker.dart"
+   ],
+   "symbols": [
+    "generateDaySlots",
+    "TimeSlotPicker",
+    "BookableSlot"
+   ],
+   "description": "Generates a day's bookable slots (opening hours, slot length, booked ranges, breaks, lead time) and shows them as selectable chips.",
+   "keywords": [
+    "booking",
+    "appointment",
+    "reservation",
+    "schedule",
+    "time slot",
+    "availability",
+    "calendar booking",
+    "clinic",
+    "salon",
+    "double booking"
+   ],
+   "use_cases": "Appointment, reservation and class-booking flows",
+   "inputs": "generateDaySlots(day, openHour, closeHour, slotLength, step, booked, breaks, now, minLeadTime)",
+   "outputs": "List<BookableSlot(start, end, status: available|booked|past|breakTime)>; onSelected(slot)",
+   "dependencies": "Flutter only",
+   "integration": "booked = existing appointments as (start, end) records; after selection re-check on the server (two users can pick the same slot)",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 4,
+    "files": [
+     "test/05_forms/booking_forms_test.dart"
+    ]
+   },
+   "edge_cases": "closeHour <= openHour or zero length → no slots; slots must end by closing time; unavailable chips are disabled with a reason for screen readers",
+   "limitations": "Local time only (no time-zone conversion); server must prevent double booking (unique constraint)",
+   "related": [
+    "31 CalendarGrid / DateField",
+    "117 Smart Scheduling",
+    "135 DateRules",
+    "82 DynamicForm"
+   ],
+   "example": "TimeSlotPicker(slots: generateDaySlots(day: day, booked: taken, now: DateTime.now()), selected: slot, onSelected: (s) => setState(() => slot = s))",
+   "details": "docs/CATALOG_DETAILED.md#c134"
+  },
+  {
+   "id": 135,
+   "name": "DateRules + extra validators",
+   "type": "Validation",
+   "folder": "05_forms",
+   "paths": [
+    "lib/05_forms/validators.dart"
+   ],
+   "symbols": [
+    "DateRules",
+    "strongPassword",
+    "personName",
+    "oneOf",
+    "digits"
+   ],
+   "description": "Date checks (not in past/future, within range, end after start, minimum age, time not passed) and text validators for strong passwords, names, allowed values, OTP digits and conditional rules.",
+   "keywords": [
+    "validation",
+    "date validation",
+    "age check",
+    "date range",
+    "end date",
+    "password strength",
+    "name validation",
+    "otp",
+    "pin",
+    "conditional validation"
+   ],
+   "use_cases": "Sign-up, booking, expense and event forms",
+   "inputs": "DateRules.notInPast(date, now:); Validators.strongPassword(minLength, requireSymbol)",
+   "outputs": "String? error (null = valid)",
+   "dependencies": "Pure Dart",
+   "integration": "DateFieldSpec(validator: DateRules.notInPast); TextFormField(validator: Validators.compose([...]))",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 4,
+    "files": [
+     "test/05_forms/booking_forms_test.dart"
+    ]
+   },
+   "edge_cases": "Null passes except required (combine); personName accepts any script (Unicode letters)",
+   "limitations": "English default messages (pass your own)",
+   "related": [
+    "32 Validators",
+    "83 Validators number/phone/url",
+    "82 DynamicForm",
+    "33 PasswordChecklist"
+   ],
+   "example": "validator: Validators.compose([Validators.required(), Validators.strongPassword(requireSymbol: true)])",
+   "details": "docs/CATALOG_DETAILED.md#c135"
+  },
+  {
+   "id": 136,
+   "name": "AppMapView (OpenStreetMap)",
+   "type": "Device feature",
+   "folder": "12_common_features",
+   "paths": [
+    "lib/12_common_features/map_view.dart"
+   ],
+   "symbols": [
+    "AppMapView",
+    "MapMarker"
+   ],
+   "description": "An interactive map with markers, the user's position and tap callbacks, using OpenStreetMap tiles (no API key).",
+   "keywords": [
+    "map",
+    "maps",
+    "markers",
+    "nearby",
+    "location map",
+    "openstreetmap",
+    "pins",
+    "directions",
+    "store locator",
+    "geolocation"
+   ],
+   "use_cases": "Nearby places, event venues, delivery or clinic locations",
+   "inputs": "AppMapView(center: GeoPoint, markers: [MapMarker(id, point, label)], userLocation, onMarkerTap, onMapTap)",
+   "outputs": "Widget; marker/map tap callbacks",
+   "dependencies": "flutter_map, latlong2 (and location_service.dart for GeoPoint → geolocator)",
+   "integration": "Set userAgentPackageName to your app id (OSM tile policy); get the user position from LocationService",
+   "effort": "Low",
+   "readiness": "partial",
+   "readiness_note": "analyzer-checked only; tiles need network and a device/web view",
+   "tests": {
+    "count": 0,
+    "files": []
+   },
+   "edge_cases": "Empty markers list is fine; marker tap uses the marker id",
+   "limitations": "Public OSM tile servers are for light use only; no routing/directions; not tested by flutter test",
+   "related": [
+    "104 Location",
+    "64 Geo distance"
+   ],
+   "example": "AppMapView(center: GeoPoint(24.86, 67.0), markers: [MapMarker(id: 'c1', point: clinic, label: 'Clinic')], onMarkerTap: (m) => open(m.id))",
+   "details": "docs/CATALOG_DETAILED.md#c136"
+  },
+  {
+   "id": 137,
+   "name": "AI providers (Gemini / OpenAI-compatible / Anthropic / proxy)",
+   "type": "AI module",
+   "folder": "14_ai",
+   "paths": [
+    "lib/14_ai/ai_providers.dart"
+   ],
+   "symbols": [
+    "aiClientFromEnvironment",
+    "GeminiAiClient",
+    "OpenAiCompatibleAiClient",
+    "AnthropicAiClient",
+    "ProxyAiClient",
+    "AiConfig"
+   ],
+   "description": "Real AiTextClient implementations over HTTP — Gemini, OpenAI-compatible (OpenAI, Groq, OpenRouter, Ollama…), Anthropic, or your own server proxy — chosen by --dart-define, with a labelled demo fallback.",
+   "keywords": [
+    "llm",
+    "gemini",
+    "openai",
+    "groq",
+    "openrouter",
+    "claude",
+    "anthropic",
+    "ollama",
+    "api key",
+    "dart-define",
+    "proxy",
+    "ai backend",
+    "vision",
+    "images"
+   ],
+   "use_cases": "Any AI feature; proxy mode for anything distributed",
+   "inputs": "--dart-define=AI_PROVIDER=gemini|openai|groq|openrouter|anthropic|proxy --dart-define=AI_API_KEY=… [AI_MODEL, AI_BASE_URL]",
+   "outputs": "AiTextClient; failures as AiFailure(code: unauthorized|rate_limited|timeout|network|content_blocked|bad_response|…)",
+   "dependencies": "http",
+   "integration": "ProviderScope(overrides: [aiTextClientProvider.overrideWithValue(aiClientFromEnvironment())])",
+   "effort": "Low",
+   "readiness": "partial+external",
+   "readiness_note": "request/response mapping tested with MockClient; no live provider call was made",
+   "tests": {
+    "count": 19,
+    "files": [
+     "test/14_ai/ai_providers_test.dart"
+    ]
+   },
+   "edge_cases": "No key → demo client that says so; refusals/safety → content_blocked; token floor for reasoning models; non-JSON 200 → bad_response",
+   "limitations": "No streaming; a key passed with --dart-define is extractable from the app binary",
+   "related": [
+    "126 AI Text Client",
+    "127 AI Assistant",
+    "139 AI Chat",
+    "142 FastAPI AI proxy",
+    "128 ai-complete"
+   ],
+   "example": "final ai = aiClientFromEnvironment(); // AI_PROVIDER=gemini AI_API_KEY=… (demo) or AI_PROVIDER=proxy AI_BASE_URL=https://api/ai/complete",
+   "details": "docs/CATALOG_DETAILED.md#c137"
+  },
+  {
+   "id": 138,
+   "name": "AI JSON helpers",
+   "type": "AI module",
+   "folder": "14_ai",
+   "paths": [
+    "lib/14_ai/ai_json.dart"
+   ],
+   "symbols": [
+    "generateJsonObject",
+    "generateJsonList",
+    "extractJson",
+    "readString"
+   ],
+   "description": "Structured output from a model: JSON mode, tolerant extraction (fences, prose), required-key/custom validation with one repair round, and null-safe readers.",
+   "keywords": [
+    "structured output",
+    "json mode",
+    "extraction",
+    "parse ai response",
+    "schema",
+    "invalid json",
+    "repair",
+    "function calling alternative"
+   ],
+   "use_cases": "Extracting fields, generating plans/quizzes/lists, classification with reasons",
+   "inputs": "generateJsonObject(client, AiRequest(prompt), requiredKeys, validate); readNum(json, 'amount')",
+   "outputs": "Map / List; AiFailure('bad_response') after repair fails",
+   "dependencies": "Pure Dart (ai_text_client.dart)",
+   "integration": "Ask for an exact shape in the prompt, then read fields with readString/readNum/readDate/readEnum",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": null,
+   "tests": {
+    "count": 7,
+    "files": [
+     "test/14_ai/ai_features_test.dart"
+    ]
+   },
+   "edge_cases": "\"$1,250.50\" → 1250.5; {\"items\": [...]} accepted as a list; empty list rejected (minItems)",
+   "limitations": "Validation is what you write; no JSON-schema engine",
+   "related": [
+    "127 AI Assistant",
+    "137 AI providers"
+   ],
+   "example": "final plan = await generateJsonObject(ai, AiRequest(prompt: 'Study plan as {\"title\",\"days\":[...]}'), requiredKeys: {'title', 'days'});",
+   "details": "docs/CATALOG_DETAILED.md#c138"
+  },
+  {
+   "id": 139,
+   "name": "AI Chat (ChatController + AiChatView)",
+   "type": "AI module",
+   "folder": "14_ai",
+   "paths": [
+    "lib/14_ai/ai_chat.dart"
+   ],
+   "symbols": [
+    "ChatController",
+    "AiChatView",
+    "ChatConfig"
+   ],
+   "description": "A complete chatbot: Riverpod controller (history window, app context injection, retry, offline fallback reply) and a chat UI with suggestions, typing indicator, error banner and an AI label.",
+   "keywords": [
+    "chatbot",
+    "chat",
+    "assistant",
+    "conversation",
+    "ai tutor",
+    "support bot",
+    "context-aware assistant",
+    "faq bot",
+    "messages"
+   ],
+   "use_cases": "AI tutors, support assistants, \"ask about your data\" features",
+   "inputs": "ChatConfig(system, contextBuilder: (ref) => summary of app data, greeting, fallbackReply); send(text)",
+   "outputs": "ChatState(messages, isSending, error); AiChatView widget",
+   "dependencies": "flutter_riverpod, ai_text_client.dart, MarkdownView (02)",
+   "integration": "NotifierProvider<ChatController, ChatState>(() => ChatController(config)); AiChatView(state, onSend, onRetry, suggestions)",
+   "effort": "Low",
+   "readiness": "full",
+   "readiness_note": "tested with FakeAiTextClient; real model quality not tested",
+   "tests": {
+    "count": 7,
+    "files": [
+     "test/14_ai/ai_features_test.dart"
+    ]
+   },
+   "edge_cases": "Blank/too-long input; history trimmed to historyLimit and starts with a user turn; disposed controller ignores late replies",
+   "limitations": "No streaming or persistence of the conversation (save messages yourself)",
+   "related": [
+    "137 AI providers",
+    "127 AI Assistant",
+    "141 Text to speech",
+    "123 Voice Commands",
+    "19 MarkdownView"
+   ],
+   "example": "AiChatView(state: ref.watch(chat), onSend: ref.read(chat.notifier).send, onRetry: ref.read(chat.notifier).retry)",
+   "details": "docs/CATALOG_DETAILED.md#c139"
+  },
+  {
+   "id": 140,
+   "name": "Embeddings + SemanticIndex",
+   "type": "AI module",
+   "folder": "14_ai",
+   "paths": [
+    "lib/14_ai/ai_embeddings.dart"
+   ],
+   "symbols": [
+    "SemanticIndex",
+    "LocalHashEmbedding",
+    "GeminiEmbeddingClient",
+    "OpenAiEmbeddingClient",
+    "vectorCosine"
+   ],
+   "description": "Semantic search and \"similar items\": embed items once, rank by cosine similarity; falls back to an offline lexical embedding when no key or the API fails.",
+   "keywords": [
+    "semantic search",
+    "embeddings",
+    "vector search",
+    "similar items",
+    "rag",
+    "retrieval",
+    "related content",
+    "recommendations",
+    "search by meaning"
+   ],
+   "use_cases": "Search notes/FAQs/courses by meaning, related items, retrieval for grounded answers",
+   "inputs": "SemanticIndex.build(items, textOf, embedder: embeddingClientFromEnvironment()); search(query, limit, minScore)",
+   "outputs": "List<SemanticHit(item, score)>; usedFallback flag",
+   "dependencies": "http (remote embedders)",
+   "integration": "Build once after loading items; feed top hits into AiAssistant.answer(context:)",
+   "effort": "Medium",
+   "readiness": "partial+external",
+   "readiness_note": "ranking, fallback and request/response mapping tested offline; no live embedding call",
+   "tests": {
+    "count": 5,
+    "files": [
+     "test/14_ai/ai_features_test.dart"
+    ]
+   },
+   "edge_cases": "Blank query → []; dimension mismatch → 0 similarity; batches of 100",
+   "limitations": "In-memory, brute force (fine for a few thousand items); LocalHashEmbedding is word overlap, not meaning",
+   "related": [
+    "110 Recommendations",
+    "96 ListQuery",
+    "127 AI Assistant (answer with context)"
+   ],
+   "example": "final hits = await (await SemanticIndex.build(items: faqs, textOf: (f) => f.question, embedder: embeddingClientFromEnvironment())).search('refund');",
+   "details": "docs/CATALOG_DETAILED.md#c140"
+  },
+  {
+   "id": 141,
+   "name": "Text to speech",
+   "type": "AI module",
+   "folder": "14_ai",
+   "paths": [
+    "lib/14_ai/ai_speech.dart"
+   ],
+   "symbols": [
+    "DeviceTextToSpeech",
+    "FakeTextToSpeech",
+    "SpeakButton",
+    "textToSpeechProvider"
+   ],
+   "description": "Reads text aloud with the device engine (flutter_tts) behind a small interface, plus a play/stop button and a fake for tests.",
+   "keywords": [
+    "tts",
+    "text to speech",
+    "read aloud",
+    "speak",
+    "voice output",
+    "accessibility",
+    "voice assistant"
+   ],
+   "use_cases": "Voice assistants, accessibility, language learning",
+   "inputs": "speak(text), stop(); SpeakButton(text)",
+   "outputs": "Future that completes when speech ends",
+   "dependencies": "flutter_tts",
+   "integration": "Android 11+: add the TTS_SERVICE <queries> intent to AndroidManifest (see file header)",
+   "effort": "Low",
+   "readiness": "partial",
+   "readiness_note": "fake and button tested; device speech needs a real device/engine",
+   "tests": {
+    "count": 2,
+    "files": [
+     "test/14_ai/ai_features_test.dart"
+    ]
+   },
+   "edge_cases": "Blank text is ignored; engine failure → StateError",
+   "limitations": "Voice/language availability depends on the device",
+   "related": [
+    "123 Voice Commands (speech to text)",
+    "139 AI Chat",
+    "122 Accessibility"
+   ],
+   "example": "SpeakButton(text: answer)",
+   "details": "docs/CATALOG_DETAILED.md#c141"
+  },
+  {
+   "id": 142,
+   "name": "FastAPI AI proxy",
+   "type": "Backend snippet (Python)",
+   "folder": "backend_snippets",
+   "paths": [
+    "backend_snippets/ai_proxy_fastapi/ai_proxy.py"
+   ],
+   "symbols": [
+    "build_ai_router"
+   ],
+   "description": "The server half of ProxyAiClient for a FastAPI backend: auth via your dependency, validation, per-user rate limit, Gemini call with a server-held key, standard envelope.",
+   "keywords": [
+    "fastapi",
+    "python backend",
+    "ai proxy",
+    "server-side key",
+    "secure api key",
+    "gemini proxy",
+    "rate limit"
+   ],
+   "use_cases": "Any AI feature in a FastAPI + Postgres stack",
+   "inputs": "POST /ai/complete {prompt, system?, history?, images?, maxTokens?, json?} with Bearer token",
+   "outputs": "{ok: true, data: {text}} | {ok: false, error: {code, message, retryable}}",
+   "dependencies": "fastapi, httpx (Python); GEMINI_API_KEY env",
+   "integration": "app.include_router(build_ai_router(require_user=get_current_user)); Flutter: ProxyAiClient(url: '$api/ai/complete', authToken: auth.accessToken)",
+   "effort": "Low",
+   "readiness": "partial+external",
+   "readiness_note": "5 pytest tests (python -m pytest backend_snippets/ai_proxy_fastapi) with a mocked Gemini; no live call",
+   "tests": {
+    "count": 0,
+    "files": []
+   },
+   "edge_cases": "Invalid body → 400 invalid_request; 429 per user; provider 429/5xx/timeout → stable codes",
+   "limitations": "Rate limit is in-memory (one process); no moderation beyond Gemini's filters",
+   "related": [
+    "137 AI providers (ProxyAiClient)",
+    "128 ai-complete Edge Function",
+    "130 TokenAuthService"
+   ],
+   "example": "// Flutter: ProxyAiClient(url: '$apiUrl/ai/complete', authToken: () => auth.accessToken())",
+   "details": "docs/CATALOG_DETAILED.md#c142"
+  }
+ ]
+}

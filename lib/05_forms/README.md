@@ -110,3 +110,22 @@ DynamicForm(
 
 ### CalendarGrid — event markers
 `markerCount: (day) => eventsOn(day).length` draws 0–3 dots under a day, and the day's spoken label gains ", has events". Tested in `test/06_screen_templates/responsive_layout_test.dart`.
+
+## Round 3 additions
+
+### Booking time slots (`time_slot_picker.dart`)
+`generateDaySlots(day:, openHour:, closeHour:, slotLength:, step:, booked:, breaks:, now:, minLeadTime:)` returns `BookableSlot(start, end, status)` with status `available | booked | past | breakTime` (overlap rule: `start < otherEnd && otherStart < end`; past wins, then breaks, then booked). `TimeSlotPicker(slots:, selected:, onSelected:)` shows them as chips; unavailable ones are disabled with the reason for screen readers, and `emptyText` shows when nothing is free.
+```dart
+final slots = generateDaySlots(day: day, booked: [for (final a in appts) (a.start, a.end)], now: DateTime.now(), minLeadTime: const Duration(hours: 1));
+TimeSlotPicker(slots: slots, selected: picked, onSelected: (s) => setState(() => picked = s));
+```
+**Double booking:** two users can pick the same free slot at once — enforce it on the server (unique constraint on `(resource_id, start)`) and show the conflict error. Local time only.
+
+### `DateRules` and more validators (`validators.dart`)
+`DateRules.required / notInPast / notInFuture / within(min, max) / endAfterStart / minimumAge(years) / notPastMoment` — calendar-day comparisons (today is not "past"); all take `now` for tests. Text: `Validators.strongPassword(minLength, requireSymbol)`, `personName` (any script), `oneOf(values)`, `digits(n)` (OTP/PIN), `when(condition, validator)`.
+
+### DynamicForm changes
+* `TimeFieldSpec` (value `"HH:mm"`, JSON type `time`), `DateFieldSpec.validator`.
+* **Behaviour change:** if `onSubmit` throws, the form now shows the error above the button (`errorMessage: (e) => AppException.from(e).message`) and `submit()` returns `false` instead of rethrowing. A second submit while one runs is ignored.
+
+Tests: `test/05_forms/booking_forms_test.dart`.

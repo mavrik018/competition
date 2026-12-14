@@ -3,6 +3,7 @@ src: lib/13_smart_features/rule_conditions.dart
 symbol: Condition
 origin: NEW
 desc: A small JSON condition language (all/any/not, 13 operators, dotted paths, dates) shared by every configurable rule.
+keywords: rules engine, json rules, conditions
 use: Any business rule that should change without a new build — risk rules, automations, badges, suggestions
 in: Condition.fromJson({'all': [{'field': 'age', 'op': '>=', 'value': 65}, …]}); a facts map
 out: evaluate(facts) → bool; describe() → readable text; toJson()
@@ -23,6 +24,7 @@ src: lib/13_smart_features/smart_matching.dart
 symbol: SmartMatcher
 origin: NEW
 desc: Ranks candidates for a seeker by weighted, explainable criteria and can pair two groups one-to-one.
+keywords: matching, match score, pairing, compatibility
 use: Mentor/mentee, tutor/student, volunteer/task, roommates, teammates, donor/request
 in: MatchCriterion(name, score(seeker, candidate) 0..1, weight, required); SmartMatcher(criteria, minScore)
 out: rank() → [MatchResult(candidate, score, percent, breakdown, explanation, strengths())]; assignOneToOne()
@@ -42,6 +44,7 @@ src: lib/13_smart_features/recommendations.dart
 symbol: Recommender
 origin: NEW
 desc: "You might also like…" from tag similarity, items liked together and popularity, each with a reason.
+keywords: recommendations, suggested items, for you
 use: Recipes, courses, articles, events, products, exercises
 in: Recommender(idOf, tagsOf, titleOf, weights); recommend(catalog, liked, histories, exclude, limit); similarTo(item, catalog)
 out: [Recommendation(item, score, reason)]
@@ -61,6 +64,7 @@ src: lib/13_smart_features/priority_scoring.dart
 symbol: scorePriority, rankByPriority
 origin: NEW
 desc: Ranks items based on urgency, importance, effort and time waiting.
+keywords: priority, urgency, task ranking, triage
 use: Task managers, ticketing, appointments, incident reports
 in: Urgency (due date), importance 1–5, effort hours, created date; PriorityRules (weights, thresholds)
 out: Ranked list with scores — PriorityScore(score 0–100, band, reasons); eisenhowerQuadrant
@@ -81,6 +85,7 @@ src: lib/13_smart_features/risk_scoring.dart
 symbol: RiskModel
 origin: NEW
 desc: Points-based scorecard from JSON rules: matched rules add points, the total maps to a level, and the rules explain why.
+keywords: risk score, health risk, fraud risk, alert level
 use: At-risk students, wellbeing check-ins, budget overspend, inspections, plant health
 in: RiskModel.fromJson({'levels': {...}, 'rules': [{id, label, points, when}]}); assess(facts)
 out: RiskAssessment(points, level, matched, reasons, fraction)
@@ -100,6 +105,7 @@ src: lib/13_smart_features/trends.dart
 symbol: analyzeTrend, dailySeries
 origin: NEW
 desc: Direction, change, moving averages, weekday patterns, volatility and unusual values for any daily metric.
+keywords: trends, week over week, growth, change
 use: Study minutes, spending, steps, sleep, mood, sales
 in: dailySeries(events, dateOf, valueOf, from, to); analyzeTrend(values, flatThreshold); linearFit, movingAverage, percentChange, anomalies, weekdayAverages
 out: TrendSummary(direction, slope, fit r², average, latest, min, max, volatility, changePercent)
@@ -119,6 +125,7 @@ src: lib/13_smart_features/predictions.dart
 symbol: predictWhenReached, checkPace, RulePredictor
 origin: NEW
 desc: Linear forecasts with a band, goal ETAs, on-pace checks and first-match rule predictions.
+keywords: prediction, forecast, budget forecast, projection
 use: Goal ETAs, syllabus completion, stock run-out, "likely to miss the deadline"
 in: forecastLinear(values, steps); exponentialSmoothing; predictWhenReached(cumulative, target, lastDate); checkPace(done, total, start, due, now); RulePredictor(rules, fallback)
 out: Forecast values; (steps, date)?; PaceCheck(status, expectedDone, projectedFinish); (outcome, confidence, because)
@@ -138,6 +145,7 @@ src: lib/13_smart_features/insights.dart
 symbol: generateInsights, InsightCard
 origin: NEW
 desc: Short, ranked sentences generated from the user's own numbers ("23% more than last week").
+keywords: insights, tips, observations, summary cards
 use: Weekly reviews, analytics screens, coaching apps
 in: generateInsights(days, config: InsightConfig(metric, unit, higherIsBetter, goalPerDay, …), now)
 out: [Insight(id, title, message, tone, importance)]; InsightCard widget
@@ -157,6 +165,7 @@ src: lib/13_smart_features/automation.dart
 symbol: AutomationEngine
 origin: NEW
 desc: "When event X and condition Y, do actions Z" rules (JSON) run by a small engine with cooldowns and a log.
+keywords: automation, triggers, if this then that
 use: Award XP on completion, budget alerts, restock reminders, flag low grades
 in: AutomationRule(id, name, trigger, when, actions, enabled, cooldown) / fromJson; AutomationEngine(rules, handlers); handle(AppEvent)
 out: [AutomationRun] + engine.log
@@ -176,6 +185,7 @@ src: lib/13_smart_features/smart_scheduling.dart
 symbol: scheduleTasks, findFreeSlots
 origin: NEW
 desc: Finds free time between events and places tasks by deadline and priority, explaining what didn't fit.
+keywords: scheduling, free slots, conflicts, timetable
 use: Study planners, auto-planning to-dos, shift slotting, "first time we're all free"
 in: scheduleTasks(tasks: [SchedulableTask(id, duration, deadline, priority, earliestStart)], busy, from, until, hours, buffer); findFreeSlots; findConflicts; firstCommonSlot
 out: ScheduleResult(placed [(task, slot)], unplaced [(task, reason)])
@@ -195,6 +205,7 @@ src: lib/13_smart_features/gamification.dart
 symbol: LevelCurve, AchievementBadge, leaderboard
 origin: NEW
 desc: XP with a level curve, badges unlocked by JSON rules, fair leaderboard ranks, challenges, plus XP bar and badge grid widgets.
+keywords: gamification, points, badges, levels, xp
 use: Habit, study, fitness, volunteering, recycling apps
 in: LevelCurve(baseXp, growth); XpRules(points, streak bonus); AchievementBadge.fromJson; newlyUnlocked(badges, stats, alreadyEarned); leaderboard(entries, scoreOf); Challenge
 out: Level progress, XP, unlocked badges, ranks; XpProgressBar, BadgeGrid
@@ -214,6 +225,7 @@ src: lib/13_smart_features/activity_timeline.dart
 symbol: ActivityTimeline, groupActivityByDay
 origin: NEW
 desc: Chronological feed grouped under Today / Yesterday / weekday / date with a connecting line.
+keywords: activity feed, timeline, history
 use: History, shared-space feeds, order tracking, notification centres
 in: ActivityTimeline(events: [ActivityEvent(id, title, at, subtitle, icon, color, type)], onTap, now)
 out: Grouped feed
@@ -233,6 +245,7 @@ src: lib/13_smart_features/contextual_actions.dart
 symbol: ContextualActionEngine, contextFacts
 origin: NEW
 desc: Suggests the 1–3 shortcuts that make sense now (time of day plus app facts), with dismissal cooldowns.
+keywords: contextual actions, smart suggestions, next action
 use: Home screens, quick-add bars, smart reminders
 in: ContextualAction.fromJson({id, label, icon, priority, when}); contextFacts(now, extra); engine.suggest(facts); dismiss(id)
 out: Ordered actions; ContextualActionBar chips
@@ -252,6 +265,7 @@ src: lib/13_smart_features/personalization.dart
 symbol: PreferenceProfile
 origin: NEW
 desc: Learns preferences from interactions with time decay and reorders content; learns the user's active hour.
+keywords: personalization, preferences, adaptive ui
 use: Feeds, catalogues, "your subjects first", reminder timing
 in: record(key, weight, at); affinity(key); topKeys(); orderByAffinity(items, keysOf); recordActiveAt; preferredHour(minSamples); toJson/fromJson; reset
 out: Ordered items, top keys, preferred hour
@@ -271,6 +285,7 @@ src: lib/13_smart_features/accessibility.dart
 symbol: AccessibilityScope, meetsWcag
 origin: NEW
 desc: WCAG contrast checks, an in-app accessibility settings scope, screen-reader announcements and 48×48 tap targets.
+keywords: accessibility, a11y, text scale, contrast, screen reader
 use: Every app — especially for older or low-vision users
 in: contrastRatio, meetsWcag(fg, bg, largeText, level), readableOn(bg); AccessibilityPreferences(textScale, boldText, reduceMotion, highContrast); AccessibilityScope; announce(context, message); AccessibleTapTarget(label, onTap, child)
 out: Ratios/bools; MediaQuery/Theme overrides; announcements
@@ -290,6 +305,7 @@ src: lib/13_smart_features/voice_input.dart
 symbol: VoiceCommandParser, parseNaturalTime, FakeSpeechInput
 origin: NEW
 desc: Speech-to-text behind an interface (device engine + labelled fake), a rule-based command parser with natural-time understanding, and a mic button.
+keywords: voice input, speech to text, voice commands, microphone
 use: Hands-busy apps, quick capture, accessibility, voice search
 in: VoiceCommandParser([VoiceIntent('add_task', ['remind me to {title}'])]).parse(text, now); parseNaturalTime(text, now); VoiceInputButton(speech, onResult, onPartial)
 out: VoiceCommand(intent, slots, at, hasTime) or null
@@ -309,6 +325,7 @@ src: lib/13_smart_features/offline_first_repository.dart
 symbol: OfflineFirstRepository
 origin: NEW
 desc: Local-first Repository with a durable write queue and push/pull sync using last-write-wins in both directions.
+keywords: offline first, sync, conflict resolution
 use: Field work, inspections, clinics, poor connectivity
 in: OfflineFirstRepository(name, local, remote, queue, idOf, updatedAtOf, toJson, fromJson, isOnline, userId, pruneMissing, isPermanentError); sync()
 out: Instant local reads/writes; SyncReport(pushed, pulled, removed, dropped, pending, skippedOffline, error)
@@ -328,6 +345,7 @@ src: lib/13_smart_features/realtime_collaboration.dart
 symbol: CollaborativeDocument, LwwMap
 origin: NEW
 desc: A shared key → value document that converges on every device despite late, reordered or duplicated messages (LWW-map CRDT).
+keywords: realtime collaboration, crdt, shared editing, live updates
 use: Shared shopping/packing lists, family boards, live scoreboards, collaborative checklists
 in: CollaborativeDocument(replicaId, transport); connect(), set(key, value), remove(key), values, changes, exportState/importState; transports SupabaseBroadcastTransport / InMemoryCollabHub
 out: Live map of values; change stream
@@ -343,20 +361,22 @@ example:
 await doc.set('item:milk', {'title': 'Milk', 'done': false});
 ---
 ### 126 | AI Text Client | AI module
-src: lib/14_ai/ai_text_client.dart
-symbol: EdgeFunctionAiClient, FakeAiTextClient
+src: lib/14_ai/ai_text_client.dart, lib/14_ai/ai_edge_function_client.dart
+symbol: AiTextClient, AiRequest, AiFailure, FakeAiTextClient, EdgeFunctionAiClient
 origin: NEW
-desc: One interface for "prompt in, text out", calling your own server function (key stays server-side), with a scripted fake.
-use: Any AI text feature
-in: complete(AiRequest(prompt, system, maxTokens, json))
-out: Future<String> or EdgeFunctionFailure
-deps: supabase_flutter (via EdgeFunctionClient), flutter_riverpod
-integ: Override aiTextClientProvider with EdgeFunctionAiClient(EdgeFunctionClient.supabase(client)); FakeAiTextClient for tests/demos
-cx: Medium
-defend: The model API key never ships in the app; errors arrive as stable codes; the fake is labelled as scripted, not a model
-tests: test/14_ai/ai_test.dart :: group:EdgeFunctionAiClient
-status: partial+external | request/envelope tested with a fake invoker; needs the deployed ai-complete function and a Gemini key
-edge: Server error envelopes become EdgeFunctionFailure
+desc: The provider-agnostic contract every AI feature uses: AiRequest (prompt, system, chat history, images, JSON mode) in, text out, AiFailure with stable codes; a scripted fake and a demo client; the Supabase edge-function client.
+keywords: ai interface, llm client, prompt, completion, fake ai, demo mode, supabase ai, edge function, vision request, ai error handling
+related: 137 AI providers, 127 AI Assistant, 128 ai-complete, 138 AI JSON, 139 AI Chat
+use: Any AI feature (pick the implementation in one place)
+in: complete(AiRequest(prompt, system, history, images, maxTokens, json))
+out: Future<String> or AiFailure(code, message, retryable)
+deps: flutter_riverpod; ai_edge_function_client.dart adds supabase_flutter (via EdgeFunctionClient)
+integ: Override aiTextClientProvider with aiClientFromEnvironment() (137), EdgeFunctionAiClient(EdgeFunctionClient.supabase(client)) or FakeAiTextClient for tests/demos
+cx: Low
+defend: The interface has no backend dependency; the model API key never ships in a distributed app (proxy or edge function); the fake/demo is labelled, never passed off as a model
+tests: test/14_ai/ai_test.dart :: group:EdgeFunctionAiClient ; test/14_ai/ai_providers_test.dart :: name:AiRequest
+status: partial+external | contract and edge client tested with fakes; a real model needs a key or a deployed server
+edge: Server error envelopes become AiFailure with the server's code; transport errors → network
 limits: No streaming
 example:
 final text = await ref.read(aiTextClientProvider).complete(const AiRequest(prompt: 'Summarise: …'));
@@ -366,6 +386,7 @@ src: lib/14_ai/ai_assistant.dart
 symbol: AiAssistant, extractiveSummary, keywordClassify
 origin: NEW
 desc: Summarise, classify, extract fields and rephrase — each with validated output, an honest source label and a rule-based fallback.
+keywords: ai summary, classify, extract, translate, answer questions, describe image, ocr with ai, suggestions, fallback
 use: Free-text input the rules can't parse; friendlier wording of rule-based insights
 in: summarize(text, maxSentences); classify(text, labels, fallbackLabel); extractFields(text, fields); rephrase(fact, tone)
 out: AiResult(value, source: ai | fallback, error)
@@ -386,15 +407,17 @@ symbol: handle
 origin: NEW
 desc: Server function that verifies the user, validates input, calls Gemini with a server-held key and returns the standard envelope.
 use: Behind EdgeFunctionAiClient
-in: POST {prompt, system?, maxTokens?, json?} with the user's JWT
+keywords: supabase edge function, deno, ai backend, server-side key, gemini proxy
+related: 126 AI Text Client, 142 FastAPI AI proxy
+in: POST {prompt, system?, history?, images?, maxTokens?, json?} with the user's JWT
 out: {ok: true, data: {text}} or {ok: false, error: {code, message, retryable}}
 deps: Deno (no imports), Gemini API
 integ: supabase secrets set GEMINI_API_KEY=…; supabase functions deploy ai-complete
 cx: Medium
 defend: Dependency-free and injectable (fetch, env), so it is tested offline with Deno; maps 429/5xx/safety blocks to stable codes
 tests: supabase/functions/ai-complete/index_test.ts :: all
-status: partial+external | 6 Deno tests with a fake fetch; a live Gemini call is not tested; needs a Supabase project and key
-edge: Missing secret → not_configured; empty prompt → invalid_request before any model call; token cap 1024
+status: partial+external | 8 Deno tests with a fake fetch; a live Gemini call is not tested; needs a Supabase project and key
+edge: Missing secret → not_configured; empty prompt, bad history roles or unsupported images → invalid_request before any model call; token cap 4096; max 24 history turns, 3 images
 limits: No per-user usage caps or moderation (add before launch); CORS allows any origin (JWT still required)
 example:
 // From Flutter: EdgeFunctionAiClient(EdgeFunctionClient.supabase(client)).complete(const AiRequest(prompt: 'Hi'));
@@ -404,6 +427,7 @@ src: lib/09_persistence/prefs_repository.dart
 symbol: PrefsRepository
 origin: NEW
 desc: Repository<T> stored as one JSON list in shared preferences — real persistence on every platform, including the web, with zero setup.
+keywords: local storage, prefs repository, simple persistence, no database
 use: Prototypes and small collections (to-dos, favourites, logs) that must survive restarts, especially on the web
 in: PrefsRepository(key, idOf, toJson, fromJson, prefs?)
 out: Repository<T> (getAll, getById, watchAll, save, delete) + clear()

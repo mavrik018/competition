@@ -91,3 +91,10 @@ The fade-through route transition: the outgoing page fades out over the first 35
 ## Phase 2 addition — adaptive `TabShell`
 
 `TabShell` now switches from a bottom `NavigationBar` to a `NavigationRail` (with a divider) when the window is at least `railBreakpoint` wide (default 840, the Material 3 "expanded" size), so the same app works on phones, tablets and the web without a second layout. Tested in `test/06_screen_templates/responsive_layout_test.dart`.
+
+## Round 3 addition — role-based access (`role_access.dart`)
+* `RolePolicy({'admin': {'*'}, 'staff': {'orders.*', 'reports.view'}})` (or `RolePolicy.fromJson`) → `can(role, permission)`, `canAll`.
+* `RoleGate(role:, permission: + policy: | allowedRoles:, child:, fallback:)` hides UI; `AccessDeniedView` is a ready fallback page.
+* `roleRedirect(location:, role:, routeRoles: {'/admin': {'admin'}})` for `GoRouter.redirect` (combine with `guardRedirect`).
+
+The role usually comes from `TokenAuthService.currentRole` (10) or a `profiles` row. **Hiding UI is not security** — the server must check the same permission. Tests: `test/07_navigation/role_access_test.dart`.

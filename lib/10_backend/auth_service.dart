@@ -233,7 +233,7 @@ class AuthService {
 /// A random string for the Apple / OIDC nonce, from a URL-safe alphabet.
 String generateNonce([int length = 32, Random? random]) {
   const charset =
-      '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
+      '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-._';
   final rng = random ?? Random.secure();
   return List.generate(
     length,

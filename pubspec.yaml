@@ -54,6 +54,11 @@ dependencies:
   speech_to_text: ^7.5.0
   # 12 data export (PDF)
   pdf: ^3.13.1
+  # 14 text to speech (ai_speech.dart)
+  flutter_tts: ^4.2.5
+  # 12 maps (map_view.dart, OpenStreetMap tiles, no API key)
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
 
 dev_dependencies:
   flutter_test:

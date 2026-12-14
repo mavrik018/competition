@@ -48,12 +48,33 @@ class PrefsRepository<T> implements Repository<T> {
   final _changes = StreamController<List<T>>.broadcast();
 
   /// Loaded once, then kept in memory: this repository is the only writer
-  /// of its key.
+  /// of its key. The load is shared, so two saves issued together at
+  /// startup cannot each load their own copy and overwrite each other.
   Map<String, T>? _items;
+  Future<Map<String, T>>? _loading;
 
   Future<Map<String, T>> _load() async {
     final cached = _items;
     if (cached != null) return cached;
+    return _loading ??= _read().whenComplete(() => _loading = null);
+  }
+
+  /// Writes run one after another, each on the latest state.
+  Future<void> _queue = Future.value();
+
+  Future<void> _mutate(void Function(Map<String, T> items) change) {
+    final next = _queue.then((_) async {
+      final current = await _load();
+      final updated = Map<String, T>.of(current);
+      change(updated);
+      await _write(updated);
+      _items = updated; // only after the write succeeded
+    });
+    _queue = next.catchError((Object _) {});
+    return next;
+  }
+
+  Future<Map<String, T>> _read() async {
     final items = <String, T>{};
     final raw = await _prefs.getString(key);
     if (raw != null) {
@@ -92,17 +113,10 @@ class PrefsRepository<T> implements Repository<T> {
 
   /// Updates keep the item's position; new items are appended.
   @override
-  Future<void> save(T item) async {
-    final items = await _load();
-    items[idOf(item)] = item;
-    await _write(items);
-  }
+  Future<void> save(T item) => _mutate((items) => items[idOf(item)] = item);
 
   @override
-  Future<void> delete(String id) async {
-    final items = await _load();
-    if (items.remove(id) != null) await _write(items);
-  }
+  Future<void> delete(String id) => _mutate((items) => items.remove(id));
 
   /// Removes the whole collection (e.g. on sign-out).
   Future<void> clear() async {

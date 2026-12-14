@@ -36,6 +36,7 @@ class SupabaseRepository<T> implements Repository<T> {
     this.idColumn = 'id',
     this.orderBy,
     this.ascending = false,
+    this.timeout = const Duration(seconds: 15),
   });
 
   final SupabaseClient _client;
@@ -46,6 +47,9 @@ class SupabaseRepository<T> implements Repository<T> {
   final String idColumn;
   final String? orderBy;
   final bool ascending;
+
+  /// A hung request becomes an "offline" error instead of a spinner forever.
+  final Duration timeout;
 
   @override
   Future<List<T>> getAll() => _guard(() async {
@@ -83,7 +87,7 @@ class SupabaseRepository<T> implements Repository<T> {
   /// Every failure leaves as an [AppException] with a user-safe message.
   Future<R> _guard<R>(Future<R> Function() action) async {
     try {
-      return await action();
+      return await action().timeout(timeout);
     } catch (error) {
       throw supabaseFailure(error);
     }

@@ -93,8 +93,9 @@ class CrudController<T> extends AsyncNotifier<List<T>> {
   /// Re-reads everything from the repository (pull to refresh). Keeps the
   /// current list visible while loading.
   Future<void> reload() async {
-    state = await AsyncValue.guard(
+    final next = await AsyncValue.guard(
       () async => _sorted(await _repository.getAll()),
     );
+    if (ref.mounted) state = next;
   }
 }

@@ -1,150 +1,74 @@
 # Competition Toolkit
 
-A Flutter package of 129 reusable components for competition apps, a one-command starter (`tool/create_app.dart`), a showcase with three mini-apps, and the playbook to use them under time pressure.
+A library of **142 tested Flutter building blocks** (Flutter 3.47 / Dart 3.13, Riverpod 3, Material 3), a one-command app generator, an AI toolkit with secure server proxies, and short docs written so an AI agent (Gemini, Claude) can assemble a competition app without exploring the repo.
 
-- **Phase 1** extracted 74 components (UI, screen templates, navigation, state, persistence, backend integrations, utilities and common features) from four production apps: StudyBuddies, Cookly, Couple and TaskFlow. The source projects were not modified.
-- **Phase 2** added 54 components for problems those apps never faced: CRUD, search, analytics and settings screens; REST, files, QR, OCR, location, sharing and export; a layer of **smart features** (matching, recommendations, scoring, predictions, insights, automation, scheduling, gamification, personalization, accessibility, voice, offline sync, real-time collaboration); and an optional **AI** layer with rule-based fallbacks.
+**AI agents: start with [AGENTS.md](AGENTS.md).** Humans: [QUICK_START.md](QUICK_START.md).
 
-- **422 automated tests, all passing:** 400 package tests, 11 showcase tests (gallery + 3 mini-apps), 5 starter-template tests (run in a freshly generated app) and 6 Deno tests for the sample Edge Function. `flutter analyze` reports no issues.
-- **Built** for the web, Android (debug APK) and Windows; iOS/macOS could not be built on this Windows machine. Full results: [VERIFICATION_REPORT.md](VERIFICATION_REPORT.md).
-- **Every component has a status** — ✅ fully tested, 🟡 partially tested, or 🔌 requires external configuration — on its card in [CATALOG.md](CATALOG.md).
-- **Rule-based first.** Everything in `13_smart_features` is deterministic, offline and explainable. Only `14_ai` calls a model, through your own server function, and every AI feature falls back to a rule-based result. Device and backend pieces come with clearly labelled fakes, and the docs never present a fake as production behaviour.
-- Flutter 3.44 / Dart 3.12, Riverpod 3, Material 3, light and dark themes.
-- Components are theme-driven and use plain logical pixels (no `flutter_screenutil`), so they drop into any app.
-
-| Document | What's in it |
+| Doc | Use it for |
 |---|---|
-| [QUICK_START.md](QUICK_START.md) | **Start here.** Generate an app in one command, then add screens, modules and a differentiator |
-| [COMPETITION_PLAYBOOK.md](COMPETITION_PLAYBOOK.md) | Problem analysis, prioritisation, starter selection, component checklist, differentiation matrix, 4- and 5-hour schedules, testing, demo and interview checklists |
-| [CATALOG.md](CATALOG.md) | One card per component (use when, inputs, output, dependencies, integration, complexity, interview defence, source, tests, status, edge cases, limitations, example) — generated and verified by `tool/build_catalog.py` |
-| [VERIFICATION_REPORT.md](VERIFICATION_REPORT.md) | What was verified and how: analyze, tests, builds, integration combinations, audits, untested scenarios, external requirements |
-| [INTERVIEW_PREP.md](INTERVIEW_PREP.md) | A simulated senior interview on the toolkit's decisions, likely weak spots, and concise study notes |
-| [ARCHITECTURE_HANDBOOK.md](ARCHITECTURE_HANDBOOK.md) | Decision trees, 18 decision records (default, alternatives, tradeoffs, toolkit example, interview Q&A, failure scenarios), architecture diagrams and a rapid-fire interview drill for a 4–5 hour competition |
-| [INVENTORY_AND_PLAN.md](INVENTORY_AND_PLAN.md) | The survey of the four apps, what was picked, rewritten or skipped, and why |
-| `lib/NN_*/README.md` | Per folder: usage, how each component works inside, limitations, edge cases, tests |
-| [lib/13_smart_features/README.md](lib/13_smart_features/README.md) | The 8-point write-up per smart feature: problems it suits, rule-based vs AI, configurable rules, data/UI wiring, example, difficulty and services, limitations |
-| [example/README.md](example/README.md) | A runnable gallery of the components on fakes and in-memory data |
+| [AGENTS.md](AGENTS.md) | Rules + reading order for AI agents (REUSE → ADAPT → COMBINE → CREATE) |
+| [QUICK_START.md](QUICK_START.md) | Competition-day procedure (generate → map → rename → storage → features → verify) |
+| [RECIPES.md](RECIPES.md) | 16 ready feature recipes (auth, CRUD, dashboard, booking, expenses, chatbot, context assistant, voice, OCR, search, roles, offline, QR, maps, Supabase, profile) |
+| [CATALOG.md](CATALOG.md) | Compact searchable cards for all components (path, keywords, deps, wiring, limits, readiness) |
+| [COMPONENT_INDEX.json](COMPONENT_INDEX.json) | The same, machine-readable |
+| [INTEGRATION_GUIDE.md](INTEGRATION_GUIDE.md) | How blocks connect: `main.dart` bootstraps (local / REST-FastAPI / Supabase), state, errors, AI, replacing the UI |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | The (small) recommended architecture and app folder layout |
+| [DEPENDENCIES.md](DEPENDENCIES.md) | Package → files, platform setup, web support |
+| `lib/NN_*/README.md` | Per-folder details; every source file starts with a usage example |
+| [docs/](docs/) | Background: full catalog cards, verification report, starter walkthrough, architecture handbook, playbook, interview prep |
+
+## Status
+
+* `flutter analyze`: no issues. `flutter test`: **484 tests pass** (no network). Deno: 8 edge-function tests. pytest: 5 FastAPI-proxy tests. A freshly generated app with a booking feature built from the blocks: analyze clean, 493 tests pass. Details and what was **not** verified: [docs/VERIFICATION_REPORT.md](docs/VERIFICATION_REPORT.md).
+* Each component has a readiness label: ✅ tested, no setup · 🟡 logic tested, part needs a device · 🔌 needs a backend/keys.
+* No secrets in the repo. AI keys stay on a server (`backend_snippets/ai_proxy_fastapi`, `supabase/functions/ai-complete`); `--dart-define` keys are for local demos only.
 
 ## Structure
 
 ```
 lib/
-  01_design_system/       tokens · palette (+ semantic colours) · typography · AppTheme.build · theme-mode controller
-  02_ui_elements/         Pressable · PrimaryButton · AppButton (+ social sign-in) · AppChip · SectionHeader · SearchField
-                          text inputs (field, password, PIN, tags) · cards (stat, action, image) · RadialGauge · skeletons
-                          FadeSlideIn/Stagger · AnimatedCounter · SuccessCheckmark · Shake · FlipCard · SwipeActionTile
-                          ActivityHeatmap · SimpleBarChart · SimpleLineChart · Sparkline · DonutChart · SpinWheel · MarkdownView
-  03_feedback/            snackbars · Loading/Empty/ErrorView · AsyncValueView · OfflineBanner · PendingSyncBanner
-                          StepProgressView · runWithLoading · LoadingOverlay · StatusBanner
-  04_dialogs_and_sheets/  alert / confirm / message / text prompt · picker sheet · general bottom sheet
-  05_forms/               grouped form rows · segmented control · stepper · calendar (+ event dots) & date picker
-                          validators (+ number, phone, url, pattern) · DynamicForm (JSON forms) · password checklist
-                          consent checkbox · live Markdown editing controller
-  06_screen_templates/    OnboardingPager · AuthFormScreen · OTP · dashboard · CRUD list · search/filter bar · list/detail
-                          agenda calendar · analytics · profile · settings · responsive builder & grid · MaxWidthFrame
-  07_navigation/          TabShell (+ rail on wide screens) · SessionGate · DeepLinkQueue · route guard · transitions
-                          per-user ProviderScope
-  08_state_management/    ActionController · CrudController · ListQuery · PaginationController · CountdownController · Debouncer
-  09_persistence/         Repository<T> (in-memory, SQLite) · PrefsStore · local UUIDs · OfflineQueue · JsonCache
-  10_backend/             Supabase bootstrap · AppException · AuthService · EdgeFunctionClient · ApiClient (REST)
-                          SupabaseRepository · Storage upload & signed URLs · Realtime presence · connectivity · RevenueCat
-  11_utilities/           dates · numbers · Markdown parser · geo · SM-2 · streaks · quantity scaling · health · collections · logger
-  12_common_features/     reminders (+ daily) · permissions · Pomodoro · quiz session · file rules · media picker · QR
-                          OCR · location & geofences · sharing · CSV/JSON/PDF export
-  13_smart_features/      rule conditions · matching · recommendations · priority · risk · trends · predictions · insights
-                          automation · scheduling · gamification · activity timeline · contextual actions · personalization
-                          accessibility · voice commands · offline-first repository · real-time collaboration (CRDT)
-  14_ai/                  AiTextClient (Edge Function or fake) · AiAssistant with validated output and rule-based fallbacks
-supabase/functions/ai-complete/   sample Edge Function (Gemini, server-held key) + Deno tests
-example/                  showcase: 28 component demos + 3 mini-apps (lib/mini_apps) + widget tests
-templates/starter/        the app tool/create_app.dart generates (3 tabs, persisted CRUD, dashboard, settings, 5 tests)
-tool/                     create_app.dart · add_component.dart (+ src/vendor.dart: copying code into apps)
-                          build_catalog.py (+ catalog/ data) · check_docs.py · module_graph.py
+  01_design_system/       tokens · palette · typography · AppTheme.build · theme-mode controller
+  02_ui_elements/         buttons · chips · inputs · cards · charts (bar, line, donut, sparkline, heatmap) · gauges · animations · MarkdownView
+  03_feedback/            snackbars · Loading/Empty/ErrorView · AsyncValueView · offline/pending banners · loading overlay
+  04_dialogs_and_sheets/  confirm/alert/prompt dialogs · picker sheet · bottom sheet
+  05_forms/               validators + DateRules · DynamicForm (JSON forms, date/time fields) · booking time slots · calendar/date field
+  06_screen_templates/    onboarding · auth · OTP · dashboard · CRUD list + search/filter · list/detail · agenda · analytics · profile · settings
+  07_navigation/          TabShell · SessionGate · route guard · role-based access · deep links · per-user scope
+  08_state_management/    ActionController · CrudController · ListQuery · pagination · countdown · debouncer
+  09_persistence/         Repository<T> (in-memory, prefs, SQLite) · PrefsStore · favourites · offline queue · JSON cache
+  10_backend/             ApiClient · TokenAuthService (REST/JWT) · RestRepository · AppException · Supabase (auth, repo, storage, realtime, functions)
+  11_utilities/           dates · numbers · geo · markdown · streaks · SM-2 · collections · logger
+  12_common_features/     media picker · OCR · QR · location · maps · reminders · permissions · sharing · CSV/JSON/PDF export
+  13_smart_features/      rule-based: matching · recommendations · priority/risk scoring · trends · predictions · insights · automation · scheduling · gamification · voice commands · offline-first sync · realtime CRDT
+  14_ai/                  provider-agnostic AI client · Gemini/OpenAI-compatible/Anthropic/proxy clients · JSON output · assistant features · chat · embeddings · text to speech
+backend_snippets/ai_proxy_fastapi/  FastAPI AI proxy (server-held key) + tests
+supabase/functions/ai-complete/     Supabase Edge Function AI proxy + Deno tests
+templates/starter/        the app tool/create_app.dart generates (3 tabs, persisted CRUD, dashboard, settings, tests)
+tool/                     create_app.dart · add_component.dart · build_catalog.py (+ catalog/ data) · check_docs.py · module_graph.py
+example/                  runnable gallery of components + 3 mini-apps
 test/                     mirrors lib/
 ```
 
 ## Using it
 
-**Option A (recommended): generate a self-contained app.** `dart run tool/create_app.dart my_app` copies the starter plus the toolkit's source into the app's `lib/toolkit/` folder (and the matching toolkit tests into the app's tests) and adds only the packages that code imports. The app does not depend on this folder; its imports are its own:
-```dart
-import 'package:my_app/toolkit/01_design_system/app_theme.dart';
-import 'package:my_app/toolkit/02_ui_elements/primary_button.dart';
+**Recommended: generate a self-contained app** (the toolkit's code is copied into the app's `lib/toolkit/`; the app does not depend on this folder):
+```bash
+dart run tool/create_app.dart my_app --dir .. --title "My App"
+dart run tool/add_component.dart --app ../my_app 14_ai time_slot_picker   # copy more later (+ their imports, tests, packages)
 ```
-`--minimal` copies only what the starter uses; `dart run tool/add_component.dart --app ../my_app <folder|file>...` copies more later, with everything those files import. See [QUICK_START.md §1](QUICK_START.md#1-create-the-app-one-command).
-
-**Option B: depend on the package** (how `example/` uses it).
-```yaml
-dependencies:
-  competition_toolkit:
-    path: ../competition
-```
-```dart
-import 'package:competition_toolkit/01_design_system/app_theme.dart';
-```
-
-## A minimal app built from the toolkit
-
-```dart
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  final startupError = await initializeSupabase();                           // 10
-  final prefs = await SharedPreferences.getInstance();
-  final client = Supabase.instance.client;
-
-  runApp(UserProviderScope(                                                   // 07: fresh state per account
-    initialUserId: client.auth.currentUser?.id,
-    userIds: userIdChanges(client),
-    overrides: [
-      prefsStoreProvider.overrideWithValue(PrefsStore(prefs)),               // 09
-      sessionSourceProvider.overrideWithValue(SessionSource(                 // 07
-        userIds: userIdChanges(client),
-        currentUserId: () => client.auth.currentUser?.id,
-      )),
-    ],
-    child: const App(),
-  ));
-}
-
-class App extends ConsumerWidget {
-  const App({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => MaterialApp(
-    theme: AppTheme.build(AppPalette.studyBlue, Brightness.light, pageTransitionsTheme: fadeThroughTransitions),
-    darkTheme: AppTheme.build(AppPalette.studyBlue, Brightness.dark, pageTransitionsTheme: fadeThroughTransitions),
-    themeMode: ref.watch(themeModeProvider),                                  // 01
-    navigatorObservers: [UnfocusOnNavigate()],                                // 07
-    home: SessionGate(                                                        // 07
-      state: ref.watch(sessionProvider),
-      loading: (_) => const Scaffold(body: LoadingView()),                   // 03
-      signedOut: (_) => const SignInPage(),                                   // wraps AuthFormScreen (06)
-      ready: (_, uid) => TabShell(destinations: [                            // 07
-        TabDestination(label: 'Home', icon: Icons.home_outlined, builder: (_) => const HomePage()),
-        TabDestination(label: 'Profile', icon: Icons.person_outline, builder: (_) => const ProfilePage()),
-      ]),
-    ),
-  );
-}
-```
+Or depend on it by path (how `example/` does): `competition_toolkit: {path: ../competition}`.
 
 ## Commands
 
 ```bash
-flutter pub get
-```
-```bash
 flutter analyze
-```
-```bash
 flutter test
-```
-```bash
 deno test supabase/functions/ai-complete/
+python -m pytest backend_snippets/ai_proxy_fastapi
+python tool/build_catalog.py        # regenerate CATALOG.md, COMPONENT_INDEX.json, docs/CATALOG_DETAILED.md (and verify)
+python tool/check_docs.py           # every path/type mentioned in the docs exists
 ```
-
-The showcase app has its own tests: run `flutter test` inside `example/`, or start the gallery with `flutter run` there.
-
-The persistence and offline-sync tests run against real SQLite through `sqflite_common_ffi`. Timer tests use `fake_async`. HTTP tests use `http/testing`'s `MockClient`. Nothing in the test suite touches the network.
+`example/` has its own tests (`flutter test` inside it). Tests use in-memory SQLite (`sqflite_common_ffi`), `fake_async`, `MockClient` and fakes — nothing touches the network or a paid API.
 
 ## Bugs fixed while extracting
 
@@ -174,11 +98,27 @@ Found by the phase-2 tests, in new code:
 | Docs vs code | The forms README said single-choice fields render as chips (they are dropdowns); showcase cards passed `delta: 12` (shows +1200%) instead of `0.12` | Fixed; `tool/check_docs.py` and `tool/build_catalog.py` now verify docs against code |
 | `Matcher`, `Badge` | Names clashed with `package:matcher` (exported by `flutter_test`) and Material's `Badge` | Renamed `SmartMatcher` and `AchievementBadge` |
 
+Found in the round-3 audit:
+
+| Component | Problem | Fix |
+|---|---|---|
+| `PrefsRepository` | Two saves at startup both loaded the empty list; the second write dropped the first item | Shared first load, serialised writes; regression test |
+| `TokenAuthService` (new) | Refresh request re-entered `accessToken()` for its own header; injected clock ignored for `expires_in` | Refresh runs in a marked zone without the expired token; parser uses the service clock |
+| AI layer | Hard-wired to Supabase; text-only; invalid JSON just failed | Provider-agnostic `AiTextClient`, real HTTP providers + proxy, history/images, JSON repair round |
+| `DynamicForm` | An exception in `onSubmit` escaped to the zone; no time field | Error shown above the button, `submit()` returns false; `TimeFieldSpec`, date validators |
+| `ApiClient` / `AppException` | `ApiException` was not translated (generic message); FastAPI `detail` lists not read | Translator registered; `"field: msg"` from 422 details; `postForm`, `onUnauthorized` |
+| `EdgeFunctionClient`, `SupabaseRepository` | No timeouts — a hung request spun forever | 60 s / 15 s timeouts |
+| `VoiceInputButton`, `CrudController.reload` | `setState`/state set after dispose | `mounted` / `ref.mounted` checks |
+| `AuthService` nonce | Alphabet missing a letter | Fixed |
+| `ai-complete` function | Ignored chat history and images; returned "thought" parts | Accepts and validates both; skips thoughts |
+| `create_app.dart` | Newer Flutter adds `build/**` to `analysis_options.yaml`; the rewrite left invalid YAML in generated apps | Line-based rewrite that keeps other excludes |
+| Catalog #104 example | `nearestPlaces(…, from: here)` — `from` is positional | Fixed |
+| `LocalHashEmbedding` | 31-bit hash + stop-words caused false matches | 32-bit FNV, stop-words, 2048 buckets |
+
 ## Conventions
 
-- **Riverpod 3:** `Notifier`/`AsyncNotifier` only. `state` is never set inside `build()`, and async work checks `ref.mounted`.
-- **Errors:** repositories throw, UI maps with `AppException.from(e).message`, and raw exception text never reaches the screen.
-- **I/O behind seams:** clocks, uploaders, invokers and databases are constructor arguments, so logic is tested without devices.
-- **Accessibility:** semantic labels on custom controls, custom semantics actions for swipe gestures, reduce-motion respected, live regions for loading and errors, spoken summaries for charts.
-- **Honest intelligence:** rule-based and statistical features are labelled as such. AI output is validated, labelled and always has a fallback.
-- **Plugins behind interfaces:** each device feature has an interface, a device implementation and a labelled fake, overridable through a Riverpod provider.
+* **Riverpod 3:** `Notifier`/`AsyncNotifier` only; never set `state` in `build()`; check `ref.mounted` after `await` (widgets: `mounted`).
+* **Errors:** repositories/clients throw; UI shows `AppException.from(e).message`; raw exception text never reaches the screen (5xx server text is hidden too).
+* **I/O behind seams:** clocks, HTTP clients, databases, plugins and AI are constructor arguments or providers with labelled fakes.
+* **Accessibility:** semantic labels on custom controls, live regions for loading/errors, reduce-motion respected, chart summaries.
+* **Honest intelligence:** rule-based features are labelled as such; AI output is validated, labelled and has a fallback; demo mode says so.

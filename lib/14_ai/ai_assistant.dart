@@ -12,6 +12,11 @@
 /// | classify       | picks one of *your* labels      | keyword match per label              |
 /// | extractFields  | JSON with *your* field names    | none — returns {} and the error      |
 /// | rephrase       | friendlier wording of a fact    | the original rule-based sentence     |
+/// | translate      | translation, numbers preserved  | the original text                    |
+/// | answer         | Q&A grounded in *your* context  | best-matching context sentence       |
+/// | describeImage  | vision: describe / identify     | your fallback text                   |
+/// | extractFieldsFromImage | vision → JSON fields    | none — returns {} (show a form)      |
+/// | suggest        | list of ideas / next steps      | your rule-based list                 |
 ///
 /// ```dart
 /// final ai = AiAssistant(ref.read(aiTextClientProvider));
@@ -30,11 +35,11 @@
 /// (payments, deletes, messages) without the user confirming.
 library;
 
-import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
+import 'ai_json.dart';
 import 'ai_text_client.dart';
 
 enum AiSource { ai, fallback }
@@ -81,7 +86,7 @@ class AiAssistant {
               'Summarize the text in at most $maxSentences sentences. Plain '
               'text, no lists, no preamble. $_dataRule',
           prompt: _wrap(text),
-          maxTokens: 60 * maxSentences + 40,
+          maxTokens: 80 * maxSentences + 200,
         ),
       )).trim();
       if (reply.isEmpty || reply.length > text.length) {
@@ -113,7 +118,7 @@ class AiAssistant {
               '${labels.keys.join(', ')}. Reply with the label only. '
               '$_dataRule',
           prompt: _wrap(text),
-          maxTokens: 10,
+          maxTokens: 50,
         ),
       );
       final label = matchLabel(reply, labels.keys);
@@ -134,21 +139,50 @@ class AiAssistant {
     if (!enabled || text.trim().isEmpty) {
       return const AiResult({}, AiSource.fallback, error: 'AI disabled');
     }
+    return _extract(
+      AiRequest(
+        system: '${_fieldsInstruction(fields)} $_dataRule',
+        prompt: _wrap(text),
+        maxTokens: 600,
+      ),
+      fields,
+    );
+  }
+
+  /// Like [extractFields] but from a photo (receipt, ID-free form, label,
+  /// business card, whiteboard). Needs a vision-capable model.
+  Future<AiResult<Map<String, Object?>>> extractFieldsFromImage(
+    AiImage image, {
+    required Map<String, String> fields,
+    String? hint,
+  }) async {
+    if (!enabled) {
+      return const AiResult({}, AiSource.fallback, error: 'AI disabled');
+    }
+    return _extract(
+      AiRequest(
+        system:
+            '${_fieldsInstruction(fields)} Read only what is visible in the '
+            'image; never guess.',
+        prompt: hint ?? 'Extract the fields from this image.',
+        images: [image],
+        maxTokens: 800,
+      ),
+      fields,
+    );
+  }
+
+  static String _fieldsInstruction(Map<String, String> fields) =>
+      'Extract these fields and reply with one JSON object using exactly '
+      'these keys (null when absent): '
+      '${fields.entries.map((e) => '"${e.key}": ${e.value}').join('; ')}.';
+
+  Future<AiResult<Map<String, Object?>>> _extract(
+    AiRequest request,
+    Map<String, String> fields,
+  ) async {
     try {
-      final reply = await client.complete(
-        AiRequest(
-          system:
-              'Extract these fields from the text and reply with one JSON '
-              'object using exactly these keys (null when absent): '
-              '${fields.entries.map((e) => '"${e.key}": ${e.value}').join('; ')}. '
-              '$_dataRule',
-          prompt: _wrap(text),
-          json: true,
-          maxTokens: 400,
-        ),
-      );
-      final decoded = jsonDecode(_stripCodeFence(reply));
-      if (decoded is! Map) throw FormatException('Not a JSON object', reply);
+      final decoded = await generateJsonObject(client, request);
       return AiResult({
         for (final name in fields.keys) name: decoded[name],
       }, AiSource.ai);
@@ -174,7 +208,7 @@ class AiAssistant {
               'Rewrite the text in a $tone tone, one or two sentences. Keep '
               'every number exactly as written. Add no new facts. $_dataRule',
           prompt: _wrap(fact),
-          maxTokens: 120,
+          maxTokens: 250,
         ),
       )).trim();
       final missing = numbersIn(fact).difference(numbersIn(reply));
@@ -184,6 +218,129 @@ class AiAssistant {
       return AiResult(reply, AiSource.ai);
     } catch (e) {
       return AiResult(fact, AiSource.fallback, error: e);
+    }
+  }
+
+  /// Translates [text] into [targetLanguage] (e.g. 'Urdu', 'French').
+  /// Fallback: the original text. Numbers must survive the translation.
+  Future<AiResult<String>> translate(
+    String text, {
+    required String targetLanguage,
+  }) async {
+    if (!enabled || text.trim().isEmpty) {
+      return AiResult(text, AiSource.fallback, error: 'AI disabled');
+    }
+    try {
+      final reply = (await client.complete(
+        AiRequest(
+          system:
+              'Translate the text into $targetLanguage. Reply with the '
+              'translation only. Keep numbers, names and formatting. '
+              '$_dataRule',
+          prompt: _wrap(text),
+          maxTokens: 200 + text.length,
+        ),
+      )).trim();
+      final missing = numbersIn(text).difference(numbersIn(reply));
+      if (reply.isEmpty || missing.isNotEmpty) {
+        throw FormatException('Unusable translation: $missing', reply);
+      }
+      return AiResult(reply, AiSource.ai);
+    } catch (e) {
+      return AiResult(text, AiSource.fallback, error: e);
+    }
+  }
+
+  /// Answers [question] **only from [context]** (the app's own data: the
+  /// user's records, an FAQ, a document). When the context does not
+  /// contain the answer the model must say [unknownAnswer]. Fallback: the
+  /// context sentence that best matches the question, or [unknownAnswer].
+  Future<AiResult<String>> answer(
+    String question, {
+    required String context,
+    String unknownAnswer = "I don't know based on the available data.",
+  }) async {
+    final fallback = bestMatchingSentence(question, context) ?? unknownAnswer;
+    if (!enabled || question.trim().isEmpty) {
+      return AiResult(fallback, AiSource.fallback, error: 'AI disabled');
+    }
+    try {
+      final reply = (await client.complete(
+        AiRequest(
+          system:
+              'Answer the question using only the context between <<< and '
+              '>>>. If the context does not contain the answer, reply '
+              'exactly: $unknownAnswer Be concise. $_dataRule',
+          prompt: '${_wrap(context)}\nQuestion: $question',
+          maxTokens: 500,
+        ),
+      )).trim();
+      if (reply.isEmpty) throw FormatException('Empty answer', reply);
+      return AiResult(reply, AiSource.ai);
+    } catch (e) {
+      return AiResult(fallback, AiSource.fallback, error: e);
+    }
+  }
+
+  /// Describes an image for [purpose] (e.g. 'alt text', 'identify the
+  /// plant', 'list the visible food items'). Fallback: [fallbackText].
+  Future<AiResult<String>> describeImage(
+    AiImage image, {
+    String purpose = 'Describe the image in two sentences.',
+    String fallbackText = 'Image description unavailable.',
+  }) async {
+    if (!enabled) {
+      return AiResult(fallbackText, AiSource.fallback, error: 'AI disabled');
+    }
+    try {
+      final reply = (await client.complete(
+        AiRequest(
+          system: 'You analyse images. Plain text, no preamble.',
+          prompt: purpose,
+          images: [image],
+          maxTokens: 400,
+        ),
+      )).trim();
+      if (reply.isEmpty) throw FormatException('Empty description', reply);
+      return AiResult(reply, AiSource.ai);
+    } catch (e) {
+      return AiResult(fallbackText, AiSource.fallback, error: e);
+    }
+  }
+
+  /// Up to [count] short suggestions (ideas, next steps, tags, meal ideas)
+  /// for [request], optionally grounded in [context]. Fallback: [fallback]
+  /// (e.g. rule-based recommendations).
+  Future<AiResult<List<String>>> suggest(
+    String request, {
+    int count = 5,
+    String? context,
+    List<String> fallback = const [],
+  }) async {
+    if (!enabled || request.trim().isEmpty) {
+      return AiResult(fallback, AiSource.fallback, error: 'AI disabled');
+    }
+    try {
+      final items = await generateJsonList(
+        client,
+        AiRequest(
+          system:
+              'Reply with a JSON object {"items": [...]} holding at most '
+              '$count short strings. $_dataRule',
+          prompt: context == null
+              ? _wrap(request)
+              : '${_wrap(context)}\nRequest: $request',
+          maxTokens: 600,
+        ),
+      );
+      final strings = [
+        for (final item in items)
+          if (item != null && '$item'.trim().isNotEmpty) '$item'.trim(),
+      ].take(count).toList();
+      if (strings.isEmpty) throw const FormatException('No suggestions');
+      return AiResult(strings, AiSource.ai);
+    } catch (e) {
+      return AiResult(fallback, AiSource.fallback, error: e);
     }
   }
 }
@@ -272,7 +429,25 @@ Set<String> numbersIn(String text) => RegExp(
   r'\d[\d,]*(?:\.\d+)?',
 ).allMatches(text).map((m) => m[0]!.replaceAll(',', '')).toSet();
 
-String _stripCodeFence(String reply) => reply
-    .trim()
-    .replaceFirst(RegExp(r'^```(?:json)?\s*'), '')
-    .replaceFirst(RegExp(r'\s*```$'), '');
+/// The sentence of [context] sharing the most meaningful words with
+/// [question], or null when none share any. The offline fallback for
+/// [AiAssistant.answer] — it only ever quotes the context.
+String? bestMatchingSentence(String question, String context) {
+  Set<String> words(String s) => RegExp(r"[a-zA-ZÀ-ɏ0-9']+")
+      .allMatches(s.toLowerCase())
+      .map((m) => m[0]!)
+      .where((w) => w.length > 2 && !_stopWords.contains(w))
+      .toSet();
+  final asked = words(question);
+  if (asked.isEmpty) return null;
+  String? best;
+  var bestHits = 0;
+  for (final sentence in context.split(RegExp(r'(?<=[.!?])\s+|\n+'))) {
+    final hits = words(sentence).intersection(asked).length;
+    if (hits > bestHits) {
+      best = sentence.trim();
+      bestHits = hits;
+    }
+  }
+  return best;
+}

@@ -3,6 +3,7 @@ src: lib/02_ui_elements/app_buttons.dart
 symbol: AppButton, SocialSignInButton
 origin: NEW
 desc: One button for every case — filled, tonal, outlined, text, destructive — in three sizes, with loading; plus "Continue with Apple/Google/email/phone".
+keywords: buttons, google button, social sign in button
 use: Every screen's actions
 in: label, onPressed, variant (ButtonVariant), size (ButtonSize small 36 / medium 44 / large 52), icon, isLoading, expand; SocialSignInButton(provider, onPressed, isLoading)
 out: onPressed (ignored while loading)
@@ -22,6 +23,7 @@ src: lib/02_ui_elements/text_inputs.dart
 symbol: PinCodeField, AppTextField, TagInputField
 origin: NEW
 desc: AppTextField (required marker, clear button), PasswordField (show/hide), PinCodeField (OTP boxes), TagInputField (chips with suggestions).
+keywords: text field, input, password field, inputs
 use: Forms, OTP entry, tagging
 in: AppTextField(label, isRequired, clearable, validator, …); PinCodeField(length, onCompleted); TagInputField(tags, onChanged, suggestions, maxTags)
 out: Text / code / tag list callbacks
@@ -41,6 +43,7 @@ src: lib/02_ui_elements/cards.dart
 symbol: StatCard
 origin: NEW
 desc: KPI card with a coloured change indicator, a call-to-action card and an image card with a placeholder.
+keywords: cards, stat card, kpi card, image card
 use: Dashboards, analytics, menus, catalogues
 in: StatCard(label, value, icon, delta as a fraction (0.12 = +12%), higherIsBetter, caption, onTap); ActionCard(title, subtitle, icon, onTap); ImageCard(title, image, badge)
 out: Cards; StatCard reads as one sentence to screen readers
@@ -60,6 +63,7 @@ src: lib/02_ui_elements/animations.dart
 symbol: AnimatedCounter, SuccessCheckmark, ShakeController
 origin: NEW
 desc: AnimatedCounter (numbers count), SuccessCheckmark (drawn tick), Shake (wrong-input shake + haptic).
+keywords: animations, animated counter, shake
 use: Totals changing, success confirmations, wrong PIN/answer
 in: AnimatedCounter(value); SuccessCheckmark(size, onCompleted); Shake(controller, child) + ShakeController.shake()
 out: Animated widgets
@@ -79,6 +83,7 @@ src: lib/02_ui_elements/line_chart.dart, lib/02_ui_elements/donut_chart.dart
 symbol: SimpleLineChart, DonutChart, plotPoints, donutSweeps
 origin: NEW
 desc: Dependency-free line chart (with comparison series), sparkline and donut chart with legend.
+keywords: line chart, sparkline, donut chart, pie chart, charts
 use: Trends, this-week-vs-last-week, category breakdowns
 in: SimpleLineChart(values, labels, comparison, …); Sparkline(values); DonutChart(segments: [ChartSegment(label, value)], centerLabel)
 out: Painted charts with spoken summaries
@@ -98,6 +103,7 @@ src: lib/03_feedback/loading_overlay.dart
 symbol: runWithLoading, LoadingOverlay, StatusBanner
 origin: NEW
 desc: A blocking progress dialog that always closes, a local overlay, and inline info/success/warning/error banners.
+keywords: loading overlay, blocking loader, status banner
 use: Long saves, imports, persistent warnings (over budget, offline)
 in: runWithLoading(context, task, message:); LoadingOverlay(isLoading, child); StatusBanner(kind, message, title, actionLabel, onAction, onDismiss)
 out: Task result (or rethrown error); widgets
@@ -117,6 +123,7 @@ src: lib/04_dialogs_and_sheets/bottom_sheets.dart
 symbol: showAppBottomSheet
 origin: NEW
 desc: General bottom sheet with title, scrollable body, pinned actions, keyboard insets and a tablet max width.
+keywords: bottom sheet, modal sheet
 use: Forms (add/edit), filters, previews
 in: builder(sheetContext), title, actions(sheetContext), maxHeightFraction, isDismissible
 out: Future<T?> (pop the sheet with a value)
@@ -136,6 +143,7 @@ src: lib/05_forms/dynamic_form.dart
 symbol: DynamicForm
 origin: NEW
 desc: A whole validated form from a list of field specs or JSON.
+keywords: dynamic form, form builder, json form, crud form
 use: Surveys, registrations, intake and inspection forms, "report an issue"
 in: fields: [TextFieldSpec, NumberFieldSpec, ChoiceFieldSpec (dropdown, or chips when multiple), SwitchFieldSpec, DateFieldSpec, SliderFieldSpec] or FieldSpec.fromJson; initialValues; onSubmit(Map)
 out: Typed values map (String, num, String/List<String>, bool, DateTime, double)
@@ -155,6 +163,7 @@ src: lib/05_forms/validators.dart
 symbol: Validators
 origin: NEW
 desc: Additional validators for numbers with bounds, phone numbers, web addresses and whole-input patterns.
+keywords: phone validation, number validation, url validation
 use: Forms with amounts, contacts, links, codes
 in: Validators.number(min:, max:), phone(), url(), pattern(regex, message)
 out: String? Function(String?)
@@ -174,6 +183,7 @@ src: lib/05_forms/calendar_grid.dart
 symbol: markerCount
 origin: NEW (extends #31)
 desc: 0–3 dots under days that have events, announced as "has events".
+keywords: calendar markers, event dots
 use: Agendas, booking availability, habit calendars
 in: markerCount: (day) => int
 out: Dots + semantics
@@ -193,6 +203,7 @@ src: lib/06_screen_templates/responsive_layout.dart
 symbol: ResponsiveBuilder, ResponsiveGrid, gridColumnsFor, windowSizeFor
 origin: NEW
 desc: Width classes (compact < 600, medium < 840, expanded), a builder that picks a layout, and an equal-width grid.
+keywords: responsive layout, breakpoints, adaptive
 use: Apps judged on tablets, desktop or the web
 in: ResponsiveBuilder(compact, medium?, expanded?); ResponsiveGrid(children, minItemWidth, spacing, maxColumns)
 out: The right layout for the available width
@@ -212,6 +223,7 @@ src: lib/06_screen_templates/otp_screen.dart
 symbol: OtpVerificationScreen
 origin: NEW
 desc: Enter a code sent by email/SMS, with shake on error and a resend cooldown.
+keywords: otp screen, verification code, pin entry
 use: Sign-up verification, 2FA, passwordless sign-in
 in: destination, onVerify(code) (throw on wrong), onResend, length, resendCooldown, errorMessage, title
 out: Calls onVerify / onResend
@@ -231,6 +243,7 @@ src: lib/06_screen_templates/dashboard_template.dart
 symbol: DashboardTemplate
 origin: NEW
 desc: Home screen: greeting, responsive stats grid, highlight card, sections and pull-to-refresh.
+keywords: dashboard, home screen, kpis, overview
 use: The first tab of most apps
 in: greeting, subtitle, avatar, actions, stats, highlight, sections: [DashboardSection(title, child, actionLabel, onAction, icon)], onRefresh
 out: Scaffold
@@ -250,6 +263,7 @@ src: lib/06_screen_templates/crud_list_screen.dart, lib/06_screen_templates/sear
 symbol: CrudListScreen, SearchFilterBar
 origin: NEW
 desc: A full "list of my things": search, filter chips, sort sheet, add button, swipe-delete with Undo, and loading/empty/no-match/error states.
+keywords: crud list, search filter, list screen, admin list
 use: Tasks, expenses, inventory, contacts, bookings — most CRUD screens
 in: title, items (AsyncValue<List<T>>), idOf, titleOf, subtitleOf, leadingOf, trailingOf, searchableText, filters, sorts, onAdd, onTap, onDelete, onRestore, onRefresh, empty texts
 out: Callbacks
@@ -269,6 +283,7 @@ src: lib/06_screen_templates/list_detail_scaffold.dart
 symbol: ListDetailScaffold
 origin: NEW
 desc: Master–detail: pushes a detail page on phones, shows both panes side by side from 840 px.
+keywords: master detail, list detail, two pane
 use: Messages, notes, products, matches, any browse-then-read flow
 in: title, items, idOf, tileBuilder(context, item, selected, open), detailBuilder, detailTitleOf, breakpoint, listWidth
 out: Navigation / selection
@@ -288,6 +303,7 @@ src: lib/06_screen_templates/agenda_calendar.dart
 symbol: AgendaCalendar
 origin: NEW
 desc: Month grid with event dots plus the selected day's events sorted by time.
+keywords: agenda, schedule view, events calendar
 use: Bookings, schedules, study plans, events
 in: events, dateOf, itemBuilder, initialDay, onDaySelected, firstWeekday, emptyText
 out: Selected day; rendered agenda
@@ -307,6 +323,7 @@ src: lib/06_screen_templates/analytics_template.dart
 symbol: AnalyticsTemplate
 origin: NEW
 desc: Stats screen with a period switcher, KPIs, trend line with comparison, breakdown donut and insight cards.
+keywords: analytics, reports, statistics screen
 use: Spending, study, fitness, sales analytics
 in: title, periods: Map<String, AnalyticsSnapshot(kpis, trend, trendLabels, comparisonTrend, breakdown, insights)>, initialPeriod
 out: Scaffold
@@ -326,6 +343,7 @@ src: lib/06_screen_templates/profile_template.dart
 symbol: ProfileTemplate, initialsOf
 origin: NEW
 desc: Profile screen: avatar (image or initials), stats row, edit button and free sections.
+keywords: profile screen, user profile, account
 use: User, pet, team or organisation profiles
 in: name, subtitle, image, stats: [ProfileStat(label, value)], sections, onEdit, actions
 out: Scaffold
@@ -345,6 +363,7 @@ src: lib/06_screen_templates/settings_template.dart
 symbol: SettingsTemplate
 origin: NEW
 desc: Settings screen from typed items: toggles, choices (picker sheet), links and destructive actions.
+keywords: settings screen, preferences
 use: Every app's settings
 in: groups: [SettingsGroup(title, footer, items: [SettingsToggle, SettingsChoice<T>, SettingsLink, SettingsAction])]
 out: Callbacks
@@ -364,6 +383,7 @@ src: lib/07_navigation/tab_shell.dart
 symbol: railBreakpoint, NavigationRail
 origin: NEW (extends #39)
 desc: TabShell switches its bottom bar to a NavigationRail at 840 px and wider.
+keywords: navigation rail, desktop nav, tablet nav
 use: Apps run on tablets, desktop or the web
 in: railBreakpoint (default 840)
 out: Adaptive navigation
@@ -383,6 +403,7 @@ src: lib/08_state_management/crud_controller.dart
 symbol: CrudController
 origin: NEW
 desc: AsyncNotifier for any list over any Repository: load, optimistic save, delete with undo, reload.
+keywords: crud state, list controller, create update delete
 use: Every CRUD feature
 in: CrudController((ref) => repository, idOf:, sort:); save(item), delete(id), reload()
 out: AsyncValue<List<T>>; delete returns the removed item
@@ -402,6 +423,7 @@ src: lib/08_state_management/list_query.dart
 symbol: applyListQuery
 origin: NEW
 desc: Search + filter + sort for any list as one immutable value and one pure function.
+keywords: search, filter, sort, query
 use: Any searchable/filterable list
 in: ListQuery(text, filterIds, sortId, descending); FilterOption(id, label, test); SortOption(id, label, compare); FilterMode.all/any
 out: Filtered, sorted list
@@ -421,6 +443,7 @@ src: lib/09_persistence/repository.dart, lib/09_persistence/sqflite_repository.d
 symbol: InMemoryRepository, SqfliteRepository
 origin: NEW
 desc: One CRUD interface (getAll, getById, watchAll, save = upsert, delete) with in-memory and SQLite implementations.
+keywords: repository, sqlite, local database, offline storage
 use: Every feature that stores records
 in: InMemoryRepository(idOf, initial); SqfliteRepository(db, table, idOf, toJson, fromJson) + createTable(db, table)
 out: Futures and a watchAll stream
@@ -440,6 +463,7 @@ src: lib/10_backend/api_client.dart
 symbol: ApiClient
 origin: NEW
 desc: JSON REST client with timeouts, typed errors and safe retries.
+keywords: http client, rest api, fetch, retry, fastapi
 use: Any public or sponsor API (weather, maps data, open data)
 in: ApiClient(baseUrl, client, authToken, headers, timeout, maxRetries); get/post/put/patch/delete(path, query, body)
 out: Decoded JSON or ApiException(kind, message, statusCode, isRetryable)
@@ -459,6 +483,7 @@ src: lib/10_backend/supabase_repository.dart
 symbol: SupabaseRepository
 origin: NEW
 desc: Repository<T> over a Supabase table, with live updates through .stream().
+keywords: supabase crud, supabase table, postgres
 use: Multi-user or cross-device data
 in: SupabaseRepository(client, table, fromRow, toRow, idOf, idColumn, orderBy, ascending)
 out: Futures; watchAll stream; errors mapped to AppException

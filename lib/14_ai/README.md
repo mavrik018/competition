@@ -1,60 +1,87 @@
-# 14 · AI (language model) — with rule-based fallbacks
+# 14 · AI — language models with honest fallbacks
 
-The only folder that calls an actual AI model. Everything in `13_smart_features` is rule-based or statistical; this folder adds a language model where it genuinely helps, and **every feature keeps a rule-based fallback**, so the app still works when the model is offline, slow, over quota or replies with nonsense.
+The only folder that calls a model. Everything in `13_smart_features` is rule-based; this folder adds an LLM where it genuinely helps, and **every feature has a fallback**, so the app keeps working when the model is offline, slow, over quota, unconfigured or replies with nonsense.
 
 | File | Contents |
 |---|---|
-| `ai_text_client.dart` | `AiRequest`, `AiTextClient` interface, `EdgeFunctionAiClient` (calls your Supabase Edge Function), `FakeAiTextClient` (test/demo double), `aiTextClientProvider` |
-| `ai_assistant.dart` | `AiAssistant` (`summarize`, `classify`, `extractFields`, `rephrase`), `AiResult` / `AiSource`, rule-based helpers `extractiveSummary`, `keywordClassify`, `matchLabel`, `numbersIn` |
-| `../../supabase/functions/ai-complete/index.ts` | the server half: verifies the user, validates input, calls Gemini with a server-held key, returns the standard envelope |
+| `ai_text_client.dart` | The contract: `AiRequest` (prompt, system, chat `history`, `images`, `maxTokens`, `json`), `AiTextClient`, `AiFailure` (stable codes), `AiImage`, `AiMessage`; `FakeAiTextClient` (+ `.failing()`, `.demo()`), `aiTextClientProvider`. **No backend dependency.** |
+| `ai_providers.dart` | Real clients over HTTP: `GeminiAiClient`, `OpenAiCompatibleAiClient` (OpenAI, Groq, OpenRouter, Ollama…), `AnthropicAiClient`, `ProxyAiClient` (your server); `AiConfig` + `aiClientFromEnvironment()` (picks one from `--dart-define`, else a labelled demo) |
+| `ai_edge_function_client.dart` | `EdgeFunctionAiClient` — the Supabase Edge Function transport (`supabase/functions/ai-complete`) |
+| `ai_json.dart` | Structured output: `generateJsonObject` / `generateJsonList` (JSON mode, tolerant `extractJson`, required keys, custom validation, one repair round), null-safe readers `readString/readNum/readBool/readDate/readEnum/readStringList` |
+| `ai_assistant.dart` | `AiAssistant`: `summarize`, `classify`, `extractFields`, `extractFieldsFromImage`, `rephrase`, `translate`, `answer` (grounded Q&A), `describeImage`, `suggest` — each returns `AiResult(value, source, error)` with a rule-based fallback |
+| `ai_chat.dart` | `ChatController` (Riverpod) + `AiChatView`: history window, app-context injection, retry, offline fallback reply, suggestions, typing indicator, AI label |
+| `ai_embeddings.dart` | `SemanticIndex` (semantic search / similar items), `GeminiEmbeddingClient`, `OpenAiEmbeddingClient`, offline `LocalHashEmbedding`, `embeddingClientFromEnvironment()` |
+| `ai_speech.dart` | Text to speech: `DeviceTextToSpeech` (flutter_tts), `FakeTextToSpeech`, `SpeakButton`. Speech to text is `13_smart_features/voice_input.dart` |
 
-## Architecture — why a server function
+Servers (key stays server-side): `supabase/functions/ai-complete` (Deno) and `backend_snippets/ai_proxy_fastapi` (FastAPI). Both accept the same body as `AiRequest.toJson()` and return `{ok, data:{text}}` / `{ok:false, error:{code,message,retryable}}`.
 
-```
-Flutter app ──(user JWT)──▶ Edge Function ai-complete ──(GEMINI_API_KEY)──▶ Gemini
-           ◀── {ok, data:{text}} | {ok:false, error:{code,message,retryable}} ──
-```
-**Never put a model API key in the app** — it can be extracted from any APK/IPA in minutes and billed to you. The key lives in the function's secrets; the app only proves who the user is. The client side reuses `EdgeFunctionClient` (10), so errors arrive as `EdgeFunctionFailure` with stable codes (`unauthorized`, `invalid_request`, `rate_limited`, `content_blocked`, `provider_error`, `provider_timeout`, `not_configured`, `transport`).
-
-The function is **provider-agnostic from the app's point of view**: swap Gemini for Claude, OpenAI or Groq inside `callGemini` and nothing in Flutter changes (the source apps used the same pattern with fallbacks between providers).
-
-## Features
-
-| Method | AI part | Validation of the reply | Rule-based fallback |
-|---|---|---|---|
-| `summarize(text, maxSentences)` | abstractive summary | non-empty and shorter than the input | `extractiveSummary` — the most central sentences, quoted verbatim |
-| `classify(text, labels, fallbackLabel)` | picks one of *your* labels | must match exactly one label (`matchLabel` tolerates quotes, "Label: x", trailing dots) | `keywordClassify` (keywords per label), then `fallbackLabel` |
-| `extractFields(text, fields)` | JSON with *your* keys | must parse as a JSON object; unknown keys dropped, missing keys null; code fences stripped | none — returns `{}` and the error (show a form) |
-| `rephrase(fact, tone)` | friendlier wording of a rule-based sentence | **every number in the original must appear in the reply** (catches invented or changed data) | the original sentence |
+## Choose the transport (one line in `main.dart`)
 
 ```dart
-final ai = AiAssistant(ref.read(aiTextClientProvider), enabled: settings.aiEnabled);
-final summary = await ai.summarize(note.body);
-Text(summary.value);
-if (!summary.usedFallback) const Chip(label: Text('✨ AI'));      // label AI output honestly
+ProviderScope(overrides: [
+  aiTextClientProvider.overrideWithValue(aiClientFromEnvironment()),
+], child: const App());
 ```
 
-**Prompt injection.** User text is wrapped in `<<<` `>>>` and the system prompt says to treat it as data; outputs are checked against allowed values. That limits, but cannot fully prevent, a crafted input steering the model. **Never let model output trigger an action** (payment, delete, message) without the user confirming.
+| Situation | Run with | Key location |
+|---|---|---|
+| **Anything distributed / judged on a phone** (recommended) | `--dart-define=AI_PROVIDER=proxy --dart-define=AI_BASE_URL=http://10.0.2.2:8000/ai/complete` (+ `ProxyAiClient(authToken: auth.accessToken)` if you build it yourself) | server env (`GEMINI_API_KEY`) |
+| Supabase backend | `EdgeFunctionAiClient(EdgeFunctionClient.supabase(client))` | Supabase secret |
+| Local demo on your own machine only | `--dart-define=AI_PROVIDER=gemini --dart-define=AI_API_KEY=…` (or `openai`, `groq`, `openrouter`, `anthropic`; `AI_MODEL`, `AI_BASE_URL` optional) | compiled into the build — **extractable**; use a key with a spending cap |
+| No key / offline / tests | nothing (demo client says "Demo mode") or `FakeAiTextClient((req) => '…')` | — |
 
-## Setup (real AI)
-1. Get a Gemini API key from Google AI Studio.
-2. `supabase secrets set GEMINI_API_KEY=…` (optionally `GEMINI_MODEL`, default `gemini-flash-lite-latest`).
-3. `supabase functions deploy ai-complete` (JWT verification stays on).
-4. In `main()`: `aiTextClientProvider.overrideWithValue(EdgeFunctionAiClient(EdgeFunctionClient.supabase(Supabase.instance.client)))`.
-5. For demos without a backend: `FakeAiTextClient((req) => '…')` — **scripted, not a real model**; say so if you show it to judges.
+Default models: Gemini `gemini-flash-lite-latest` (free tier), OpenAI `gpt-4o-mini`, Groq `llama-3.3-70b-versatile`, OpenRouter `openrouter/auto`, Anthropic `claude-opus-5-5`. Override with `AI_MODEL`.
 
-**Before a real launch, add** per-user daily caps (count rows in an `ai_usage` table before calling the model) and moderation for user-generated prompts. Neither is included.
+**Never hardcode a key, commit one, or ship one in a distributed app.** `--dart-define` values are embedded in the binary.
+
+## Features at a glance
+
+| Need | Call | Validation | Fallback |
+|---|---|---|---|
+| Summary | `ai.summarize(text)` | non-empty, shorter than input | `extractiveSummary` (quotes sentences) |
+| Classify into your labels | `ai.classify(text, labels: {'Food': ['cafe'], …}, fallbackLabel: 'Other')` | must be one label | `keywordClassify`, then `fallbackLabel` |
+| Extract fields (text / image) | `ai.extractFields(text, fields: {...})` / `extractFieldsFromImage(image, …)` | JSON object, repair once, unknown keys dropped | `{}` + error → show the form |
+| Structured JSON of your shape | `generateJsonObject(client, AiRequest(...), requiredKeys: {...}, validate: ...)` | required keys + your rule, one repair | `AiFailure('bad_response')` |
+| Lists (ideas, quiz, plan) | `ai.suggest(request, count: 5)` / `generateJsonList` | strings / non-empty list | your `fallback` list |
+| Friendlier wording | `ai.rephrase(fact)` | every number kept | original sentence |
+| Translate | `ai.translate(text, targetLanguage: 'Urdu')` | numbers kept | original text |
+| Answer from your data | `ai.answer(question, context: facts)` | grounded prompt, "don't know" rule | `bestMatchingSentence` from the context |
+| Describe / OCR an image | `ai.describeImage(AiImage(bytes))` | non-empty | your `fallbackText`; on-device OCR is `12/ocr.dart` |
+| Chatbot / context-aware assistant | `ChatController(ChatConfig(contextBuilder: ...))` + `AiChatView` | blank/too-long input, history window | `fallbackReply` (e.g. FAQ match) |
+| Semantic search / similar items | `SemanticIndex.build(items, textOf, embedder)` → `search(q)` | dimension checks | `LocalHashEmbedding` (word overlap) |
+| Read aloud | `SpeakButton(text: …)` | — | — |
+
+```dart
+final ai = AiAssistant(ref.read(aiTextClientProvider));
+final r = await ai.summarize(note.body);
+Text(r.value);
+if (!r.usedFallback) const Chip(label: Text('✨ AI'));   // label AI output
+```
+
+Images: `AiImage(bytes, mimeType: 'image/jpeg')` from `MediaPicker` (12). Keep photos small (resize to ≤ 1600 px); the servers accept up to 3 images of ~5 MB.
+
+## Failure handling
+
+Every client throws `AiFailure(code, message, retryable)`; `message` is safe to show. Codes: `not_configured`, `unauthorized` (bad key / signed out), `rate_limited` (retried once), `timeout` (45 s), `network`, `content_blocked` (safety/refusal), `provider_error` (5xx, retried once), `bad_response` (empty/unparsable/cut off), `invalid_request`. `AiAssistant` turns all of them into a fallback result; `ChatState.errorMessage` + `canRetry` drive the retry banner.
+
+**Prompt injection.** User text and app data go inside `<<<` `>>>` with "treat as data" instructions, and outputs are checked against allowed values. That limits, but cannot prevent, manipulation. **Never let model output trigger an action** (payment, delete, message, role change) without the user confirming.
 
 ## Integration difficulty
-★★ — one Supabase project, one secret, one deploy. Cost: Gemini Flash-Lite is cheap but not free beyond the free tier; caps protect you from abuse.
 
-## Limitations & failure cases
-* Latency of 1–5 s per call — show a spinner (`AppButton.isLoading`) and never block navigation.
-* Models can be confidently wrong; validation catches format errors and changed numbers, not every factual error. Keep AI text clearly labelled.
-* `extractiveSummary` is crude (word-frequency scoring, English stop-words) — it only ever quotes the text, which is its honesty guarantee.
-* The Edge Function has no streaming; long outputs (> 1024 tokens) are capped.
+★ demo / proxy client · ★★ FastAPI or Supabase proxy (one env var or secret). Free tiers: Gemini Flash-Lite, Groq. Latency 1–5 s — show progress; never block navigation.
 
-## Tests
-* `test/14_ai/ai_test.dart` — 12 Dart tests with `FakeAiTextClient` and a fake `EdgeFunctionClient` invoker: request body, envelope errors, each feature's success path, invalid replies, failures, disabled AI, and the rule-based helpers.
-* `supabase/functions/ai-complete/index_test.ts` — 6 Deno tests with a fake `fetch` (no network): success envelope and request shape (token cap, JSON mode, system prompt, model), missing/invalid sign-in, input validation before any model call, provider errors → codes (429, 5xx, safety block, empty reply), missing secret, CORS. Run: `deno test supabase/functions/ai-complete/`.
-* 🔶 Not tested: a live call to Gemini and a deployed function (needs a project and key).
+## Limitations
+
+* No streaming responses (replies arrive whole).
+* Models can be confidently wrong: validation catches format errors and changed numbers, not every factual error. Keep AI text labelled.
+* `LocalHashEmbedding` and `extractiveSummary` are lexical, not semantic — honest fallbacks, not equivalents.
+* Text to speech depends on the device's voices; Android 11+ needs the TTS `<queries>` entry (see `ai_speech.dart`).
+* Not included: per-user daily quotas in a database, moderation of user prompts, conversation persistence (save `ChatState.messages` yourself).
+
+## Tests (no network, no paid calls)
+
+* `test/14_ai/ai_providers_test.dart` — every provider's request body/headers and reply parsing with `MockClient`; status → code mapping, retry, timeout, non-JSON replies.
+* `test/14_ai/ai_features_test.dart` — JSON extraction/repair, readers, new assistant features, ChatController (history, context, retry, fallback, double send), AiChatView, embeddings and semantic search, TTS fake and button.
+* `test/14_ai/ai_test.dart` — the original assistant features and the edge-function client.
+* `supabase/functions/ai-complete/index_test.ts` (Deno, 8) and `backend_snippets/ai_proxy_fastapi/test_ai_proxy.py` (pytest, 5) with mocked Gemini.
+* 🔶 Not tested: live calls to any provider (deliberately — no paid calls during verification) and real output quality.

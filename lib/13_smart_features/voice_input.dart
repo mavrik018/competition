@@ -404,6 +404,7 @@ class _VoiceInputButtonState extends State<VoiceInputButton> {
       }
       return;
     }
+    if (!mounted) return;
     setState(() => _listening = true);
     try {
       await widget.speech.listen(

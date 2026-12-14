@@ -17,12 +17,14 @@ import sys
 
 DOCS = sorted(
     set(glob.glob('*.md'))
+    | set(glob.glob('docs/*.md'))
     | set(glob.glob('lib/*/README.md'))
+    | set(glob.glob('backend_snippets/*/README.md'))
     | {'example/README.md'}
 )
 CODE_GLOBS = ['lib/**/*.dart', 'example/lib/**/*.dart', 'templates/**/*.dart',
               'tool/*.dart', 'supabase/functions/**/*.ts', 'test/**/*.dart',
-              'example/test/**/*.dart']
+              'example/test/**/*.dart', 'backend_snippets/**/*.py']
 
 # Names that come from Flutter, Dart, platforms or third-party packages.
 EXTERNAL = set('''
@@ -105,7 +107,7 @@ setMockDecodedMessageHandler of maybeOf sizeOf textScalerOf
 disableAnimationsOf boldTextOf highContrastOf Isolate.run toPlainText
 '''.split())
 
-PATH_RE = re.compile(r'`((?:lib|test|example|supabase|tool|templates)/[^`*\s]+?)`')
+PATH_RE = re.compile(r'`((?:lib|test|example|supabase|tool|templates|docs|backend_snippets)/[^`*\s]+?)`')
 LINK_RE = re.compile(r'\]\((?!https?://|#|mailto:)([^)\s]+)\)')
 TYPE_RE = re.compile(r'`([A-Z][A-Za-z0-9]+)(?:<[^`]*>)?`|`([A-Z][A-Za-z0-9]+)[.(]')
 FUNC_RE = re.compile(r'`([a-z][A-Za-z0-9]+)\(')

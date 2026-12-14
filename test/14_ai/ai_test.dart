@@ -1,5 +1,6 @@
 import 'package:competition_toolkit/10_backend/edge_function_client.dart';
 import 'package:competition_toolkit/14_ai/ai_assistant.dart';
+import 'package:competition_toolkit/14_ai/ai_edge_function_client.dart';
 import 'package:competition_toolkit/14_ai/ai_text_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -31,12 +32,12 @@ void main() {
       expect(sent, {
         'prompt': 'Hello',
         'system': 'Be brief',
-        'maxTokens': 512,
+        'maxTokens': 1024,
         'json': true,
       });
     });
 
-    test('server errors arrive as EdgeFunctionFailure', () {
+    test('server errors arrive as AiFailure with the same code', () {
       final client = EdgeFunctionAiClient(
         EdgeFunctionClient(
           invoke: (_, _) async => {
@@ -52,7 +53,7 @@ void main() {
       expect(
         client.complete(const AiRequest(prompt: 'x')),
         throwsA(
-          isA<EdgeFunctionFailure>()
+          isA<AiFailure>()
               .having((f) => f.code, 'code', 'rate_limited')
               .having((f) => f.retryable, 'retryable', true),
         ),
@@ -80,7 +81,7 @@ void main() {
         FakeAiTextClient.failing(),
       ).summarize(text, maxSentences: 2);
       expect(result.usedFallback, isTrue);
-      expect(result.error, isA<EdgeFunctionFailure>());
+      expect(result.error, isA<AiFailure>());
       expect(result.value, isNot(contains('weather')));
     });
 
@@ -129,13 +130,23 @@ void main() {
       expect(result.value, {'title': 'Barista', 'pay': 12, 'city': null});
     });
 
-    test('invalid JSON gives an empty map', () async {
-      final result = await AiAssistant(
-        FakeAiTextClient((_) => 'Sure! The title is Barista.'),
-      ).extractFields('x', fields: {'title': 'job title'});
-      expect(result.value, isEmpty);
-      expect(result.error, isA<FormatException>());
-    });
+    test(
+      'invalid JSON is retried once with the error, then gives an empty map',
+      () async {
+        final fake = FakeAiTextClient((_) => 'Sure! The title is Barista.');
+        final result = await AiAssistant(
+          fake,
+        ).extractFields('x', fields: {'title': 'job title'});
+        expect(result.value, isEmpty);
+        expect(result.error, isA<AiFailure>());
+        expect(fake.requests, hasLength(2));
+        expect(fake.requests.last.prompt, contains('not valid JSON'));
+        expect(
+          fake.requests.last.history.last.text,
+          'Sure! The title is Barista.',
+        );
+      },
+    );
   });
 
   group('AiAssistant.rephrase', () {

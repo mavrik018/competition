@@ -1,6 +1,6 @@
 # Competition playbook
 
-How to turn an unknown problem statement into a finished, defensible Flutter app in 4–5 hours with this toolkit. Component numbers (#) refer to [CATALOG.md](CATALOG.md); architecture reasoning lives in [ARCHITECTURE_HANDBOOK.md](ARCHITECTURE_HANDBOOK.md); the mechanics of assembling an app are in [QUICK_START.md](QUICK_START.md).
+How to turn an unknown problem statement into a finished, defensible Flutter app in 4–5 hours with this toolkit. Component numbers (#) refer to [CATALOG.md](../CATALOG.md); architecture reasoning lives in [ARCHITECTURE_HANDBOOK.md](ARCHITECTURE_HANDBOOK.md); the mechanics of assembling an app are in [QUICK_START.md](../QUICK_START.md).
 
 **The one rule:** a small app that works end to end, handles its unhappy paths and that you can explain beats a large app that half-works. Every section below protects that.
 

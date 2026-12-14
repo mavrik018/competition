@@ -125,3 +125,14 @@ final itemRepositoryProvider = Provider<Repository<Item>>((ref) => PrefsReposito
 - Writes made by other code paths (raw SQL, another `PrefsRepository` on the same key) are not observed.
 
 **Tests.** `test/08_state_management/crud_and_query_test.dart` (in-memory and SQLite via `sqflite_common_ffi`), `test/09_persistence/prefs_repository_test.dart` (CRUD, restart, watch, corrupt data — with `InMemorySharedPreferencesAsync`). The starter template and the expense mini-app also test persistence across a simulated restart.
+
+## Round 3
+
+### Favourites (`favorites.dart`)
+`FavoritesController` (a `Notifier<Set<String>>` persisted in shared preferences) with `toggle(id)`, `set(id, favorite:)`, `clear()`, and `FavoriteButton(isFavorite:, onToggle:)` (labelled for screen readers). The UI updates instantly; a failed write rolls back; a toggle made during the initial load wins. Per-user lists: `FavoritesController(key: 'favorites_$uid')`.
+```dart
+final favoritesProvider = NotifierProvider<FavoritesController, Set<String>>(FavoritesController.new);
+```
+
+### Fix: `PrefsRepository` concurrent writes
+Two saves issued together at startup could both load the empty list and the second write dropped the first item. Loading is now shared and writes are serialised. Regression test in `test/09_persistence/favorites_test.dart`.

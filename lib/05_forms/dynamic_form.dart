@@ -13,7 +13,8 @@
 ///     NumberFieldSpec(key: 'age', label: 'Age', min: 0, max: 120),
 ///     ChoiceFieldSpec(key: 'role', label: 'Role', options: [FieldOption('student', 'Student'), FieldOption('staff', 'Staff')]),
 ///     ChoiceFieldSpec(key: 'interests', label: 'Interests', multiple: true, options: [...]),
-///     DateFieldSpec(key: 'start', label: 'Start date'),
+///     DateFieldSpec(key: 'start', label: 'Start date', validator: DateRules.notInPast),
+///     TimeFieldSpec(key: 'at', label: 'Time'),
 ///     SwitchFieldSpec(key: 'newsletter', label: 'Send me updates'),
 ///     SliderFieldSpec(key: 'rating', label: 'Rating', min: 1, max: 5, divisions: 4),
 ///   ],
@@ -28,7 +29,12 @@
 ///
 /// Value types: text → `String` (trimmed), number → `num`, single choice →
 /// `String`, multiple choice → `List<String>`, switch → `bool`, date →
-/// `DateTime`, slider → `double`. Empty optional fields are `null`.
+/// `DateTime`, time → `String` "HH:mm", slider → `double`. Empty optional
+/// fields are `null`.
+///
+/// If `onSubmit` throws, the form stays open, shows [DynamicForm.errorMessage]
+/// (default: a generic sentence) above the button, and `submit()` returns
+/// false — wire `AppException.from(e).message` (10) for backend errors.
 library;
 
 import 'dart:async';
@@ -99,6 +105,12 @@ sealed class FieldSpec {
       ),
       'switch' => SwitchFieldSpec(key: key, label: label, helper: helper),
       'date' => DateFieldSpec(
+        key: key,
+        label: label,
+        required: required,
+        helper: helper,
+      ),
+      'time' => TimeFieldSpec(
         key: key,
         label: label,
         required: required,
@@ -196,10 +208,38 @@ class DateFieldSpec extends FieldSpec {
     super.helper,
     this.firstDate,
     this.lastDate,
+    this.validator,
   });
 
   final DateTime? firstDate;
   final DateTime? lastDate;
+
+  /// Extra check, e.g. `DateRules.notInPast` (validators.dart).
+  final String? Function(DateTime? value)? validator;
+}
+
+/// A time of day, submitted as "HH:mm" (24-hour) so it stores as JSON.
+class TimeFieldSpec extends FieldSpec {
+  const TimeFieldSpec({
+    required super.key,
+    required super.label,
+    super.required,
+    super.helper,
+  });
+}
+
+/// "HH:mm" for [time].
+String formatTimeOfDay(TimeOfDay time) =>
+    '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+
+/// Parses "HH:mm" (or "H:mm"); null when invalid.
+TimeOfDay? parseTimeOfDay(Object? value) {
+  if (value is TimeOfDay) return value;
+  if (value is! String) return null;
+  final match = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(value.trim());
+  if (match == null) return null;
+  final h = int.parse(match[1]!), m = int.parse(match[2]!);
+  return h < 24 && m < 60 ? TimeOfDay(hour: h, minute: m) : null;
 }
 
 class SliderFieldSpec extends FieldSpec {
@@ -226,6 +266,7 @@ class DynamicForm extends StatefulWidget {
     this.submitLabel = 'Submit',
     this.showSubmitButton = true,
     this.onChanged,
+    this.errorMessage,
   });
 
   final List<FieldSpec> fields;
@@ -241,6 +282,10 @@ class DynamicForm extends StatefulWidget {
   final bool showSubmitButton;
   final ValueChanged<Map<String, Object?>>? onChanged;
 
+  /// Turns an error thrown by [onSubmit] into the text shown above the
+  /// button.
+  final String Function(Object error)? errorMessage;
+
   @override
   State<DynamicForm> createState() => DynamicFormState();
 }
@@ -250,6 +295,7 @@ class DynamicFormState extends State<DynamicForm> {
   final Map<String, TextEditingController> _controllers = {};
   late final Map<String, Object?> _values = {...widget.initialValues};
   bool _submitting = false;
+  String? _submitError;
 
   /// Current values (unvalidated).
   Map<String, Object?> get values => Map.unmodifiable(_collect());
@@ -290,6 +336,9 @@ class DynamicFormState extends State<DynamicForm> {
             ? null
             : num.tryParse(text.replaceAll(',', '.'));
       }
+      if (field is DateFieldSpec && out[field.key] is String) {
+        out[field.key] = DateTime.tryParse(out[field.key]! as String);
+      }
     }
     return out;
   }
@@ -299,17 +348,31 @@ class DynamicFormState extends State<DynamicForm> {
     widget.onChanged?.call(_collect());
   }
 
-  /// Validates and, if valid, calls `onSubmit`. Returns whether it was valid.
+  /// Validates and, if valid, calls `onSubmit`. Returns true when the
+  /// values were valid and `onSubmit` completed without throwing. A second
+  /// call while one is running is ignored (no duplicate submissions).
   Future<bool> submit() async {
     if (_submitting) return false;
     if (!(_formKey.currentState?.validate() ?? false)) return false;
-    setState(() => _submitting = true);
+    setState(() {
+      _submitting = true;
+      _submitError = null;
+    });
     try {
       await widget.onSubmit(_collect());
+      return true;
+    } catch (error) {
+      if (mounted) {
+        setState(
+          () => _submitError =
+              widget.errorMessage?.call(error) ??
+              "Couldn't save. Please try again.",
+        );
+      }
+      return false;
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
-    return true;
   }
 
   @override
@@ -324,6 +387,17 @@ class DynamicFormState extends State<DynamicForm> {
             _buildField(context, field),
             const SizedBox(height: Gap.md),
           ],
+          if (_submitError != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Gap.sm),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  _submitError!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+            ),
           if (widget.showSubmitButton)
             FilledButton(
               onPressed: _submitting ? null : submit,
@@ -469,7 +543,9 @@ class DynamicFormState extends State<DynamicForm> {
             ? value
             : (value is String ? DateTime.tryParse(value) : null);
         return FormField<DateTime>(
-          validator: (_) => _requiredCheck(field, _values[field.key]),
+          validator: (_) =>
+              _requiredCheck(field, _values[field.key]) ??
+              field.validator?.call(date),
           builder: (state) => InkWell(
             onTap: () async {
               final picked = await showDatePickerSheet(
@@ -479,7 +555,7 @@ class DynamicFormState extends State<DynamicForm> {
                 lastDate: field.lastDate,
                 title: field.label,
               );
-              if (picked != null) _set(field.key, picked);
+              if (picked != null && mounted) _set(field.key, picked);
             },
             child: InputDecorator(
               decoration: InputDecoration(
@@ -493,6 +569,31 @@ class DynamicFormState extends State<DynamicForm> {
                     ? ''
                     : '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
               ),
+            ),
+          ),
+        );
+      case TimeFieldSpec():
+        final time = parseTimeOfDay(_values[field.key]);
+        return FormField<String>(
+          validator: (_) => _requiredCheck(field, _values[field.key]),
+          builder: (state) => InkWell(
+            onTap: () async {
+              final picked = await showTimePicker(
+                context: context,
+                initialTime: time ?? TimeOfDay.now(),
+              );
+              if (picked != null && mounted) {
+                _set(field.key, formatTimeOfDay(picked));
+              }
+            },
+            child: InputDecorator(
+              decoration: InputDecoration(
+                labelText: _label(field),
+                helperText: field.helper,
+                errorText: state.errorText,
+                suffixIcon: const Icon(Icons.schedule_outlined),
+              ),
+              child: Text(time == null ? '' : time.format(context)),
             ),
           ),
         );

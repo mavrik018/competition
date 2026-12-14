@@ -102,3 +102,8 @@ Pattern for everything that needs hardware, permissions or a platform SDK: an **
 
 **Limitations.** `extractFromText` handles common US/EU receipt formats only; `QrScannerView` needs a real camera; `buildPdfReport` uses the built-in Helvetica (Latin only) unless you pass a font.
 **Tests.** `test/12_common_features/device_features_test.dart` (file sniffing, QR encode↔parse round trips, `QrCodeView` renders, OCR extraction on sample receipts, geofences, fakes, CSV round trips, a multi-page PDF, `nextDailyOccurrence`). The device implementations themselves are 🔶 — not unit-testable without a camera, GPS or share sheet.
+
+## Round 3 addition — maps (`map_view.dart`)
+`AppMapView(center: GeoPoint, markers: [MapMarker(id:, point:, label:)], userLocation:, onMarkerTap:, onMapTap:)` on OpenStreetMap tiles via `flutter_map` — **no API key or billing**. Set `userAgentPackageName` to your app id (OSM tile policy); the attribution required by the licence is shown. Get `userLocation` from `LocationService` (above) and distances from `11_utilities/geo.dart`.
+
+Limits: public OSM tiles are for light use (demos, small apps); no routing. 🔶 Analyzer-checked only — tiles need a network and are not exercised by `flutter test`.

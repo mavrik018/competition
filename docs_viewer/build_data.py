@@ -11,7 +11,7 @@ PRIMARY_DOCS = [
         "category": "Core Guide",
         "badge": "Start Here",
         "icon": "book-open",
-        "desc": "129 reusable Flutter components, starter template, mini-apps, and full architecture overview."
+        "desc": "142 reusable Flutter components, starter template, AI toolkit and architecture overview."
     },
     {
         "file": "QUICK_START.md",
@@ -22,7 +22,47 @@ PRIMARY_DOCS = [
         "desc": "Generate a competition-ready app in one command, wire screens, and integrate differentiators."
     },
     {
-        "file": "COMPETITION_PLAYBOOK.md",
+        "file": "RECIPES.md",
+        "title": "Recipes",
+        "category": "Getting Started",
+        "badge": "16 Recipes",
+        "icon": "zap",
+        "desc": "Auth, CRUD, dashboard, booking, expenses, chatbot, assistant, voice, OCR, search, roles, offline, QR, maps, Supabase, profile."
+    },
+    {
+        "file": "AGENTS.md",
+        "title": "Rules for AI Agents",
+        "category": "Core Guide",
+        "badge": "Gemini / Claude",
+        "icon": "book-open",
+        "desc": "Reading order, hard rules (reuse first, no secrets, all UI states), conventions and verification commands."
+    },
+    {
+        "file": "INTEGRATION_GUIDE.md",
+        "title": "Integration Guide",
+        "category": "System Architecture",
+        "badge": "Wiring",
+        "icon": "compass",
+        "desc": "main.dart bootstraps (local, REST/FastAPI, Supabase), state and errors, AI wiring, replacing the UI."
+    },
+    {
+        "file": "ARCHITECTURE.md",
+        "title": "Architecture",
+        "category": "System Architecture",
+        "badge": "Lightweight",
+        "icon": "layers",
+        "desc": "Layers, app folder layout, data flow, folder dependency rules, security model."
+    },
+    {
+        "file": "DEPENDENCIES.md",
+        "title": "Dependencies",
+        "category": "Component Reference",
+        "badge": "Packages",
+        "icon": "clipboard-list",
+        "desc": "Package to file map, platform setup (permissions, desugaring), web support."
+    },
+    {
+        "file": "docs/COMPETITION_PLAYBOOK.md",
         "title": "Competition Playbook",
         "category": "Strategy & Execution",
         "badge": "4-5h Schedule",
@@ -33,12 +73,12 @@ PRIMARY_DOCS = [
         "file": "CATALOG.md",
         "title": "Component Catalog",
         "category": "Component Reference",
-        "badge": "129 Components",
+        "badge": "142 Components",
         "icon": "layers",
-        "desc": "Comprehensive specs for all 129 components: inputs, outputs, complexity, test status, and code."
+        "desc": "Compact searchable cards for all 142 components (full cards: docs/CATALOG_DETAILED.md)."
     },
     {
-        "file": "ARCHITECTURE_HANDBOOK.md",
+        "file": "docs/ARCHITECTURE_HANDBOOK.md",
         "title": "Architecture Handbook",
         "category": "System Architecture",
         "badge": "Decision Trees",
@@ -46,7 +86,7 @@ PRIMARY_DOCS = [
         "desc": "8 decision trees, 18 decision records, layer diagrams, unidirectional data flow, and trade-offs."
     },
     {
-        "file": "INTERVIEW_PREP.md",
+        "file": "docs/INTERVIEW_PREP.md",
         "title": "Interview Defense Prep",
         "category": "Technical Defense",
         "badge": "Senior Q&A",
@@ -54,7 +94,7 @@ PRIMARY_DOCS = [
         "desc": "Simulated senior Flutter interview with model answers, probes, failure scenarios, and risk ratings."
     },
     {
-        "file": "INVENTORY_AND_PLAN.md",
+        "file": "docs/INVENTORY_AND_PLAN.md",
         "title": "Inventory & Plan",
         "category": "Origins & Design",
         "badge": "Source Analysis",
@@ -62,10 +102,10 @@ PRIMARY_DOCS = [
         "desc": "Survey of the 4 source apps (StudyBuddies, Cookly, Couple, TaskFlow) and extraction decisions."
     },
     {
-        "file": "VERIFICATION_REPORT.md",
+        "file": "docs/VERIFICATION_REPORT.md",
         "title": "Verification Report",
         "category": "Testing & QA",
-        "badge": "419 Passing Tests",
+        "badge": "484 Passing Tests",
         "icon": "check-circle",
         "desc": "Proof of verification: automated test suite results, build status across platforms, and edge cases."
     }

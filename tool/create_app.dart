@@ -113,14 +113,9 @@ Future<void> main(List<String> args) async {
   final lints = File(
     '${toolkitRoot.path}/analysis_options.yaml',
   ).readAsStringSync();
-  File('${appDir.path}/analysis_options.yaml').writeAsStringSync(
-    lints.replaceFirst(
-      RegExp(
-        r'analyzer:\r?\n  exclude:\r?\n(    #.*\r?\n)*    - templates/\*\*\r?\n',
-      ),
-      'analyzer:\n',
-    ),
-  );
+  File(
+    '${appDir.path}/analysis_options.yaml',
+  ).writeAsStringSync(appAnalysisOptions(lints));
 
   stdout.writeln('5/7 adding packages to pubspec.yaml');
   useToolkitSdk(toolkitRoot, appDir);
@@ -154,3 +149,30 @@ String _titleCase(String snake) => snake
     .where((w) => w.isNotEmpty)
     .map((w) => w[0].toUpperCase() + w.substring(1))
     .join(' ');
+
+/// The toolkit's lint rules for a generated app: drops the toolkit-only
+/// `templates/**` exclusion (and its comment) but keeps any other excludes
+/// (newer Flutter versions add `build/**` on their own). Removes the
+/// `exclude:` key entirely when nothing is left, so the YAML stays valid.
+String appAnalysisOptions(String lints) {
+  final lines = lints.split(RegExp(r'\r?\n'));
+  final out = <String>[];
+  for (var i = 0; i < lines.length; i++) {
+    final line = lines[i];
+    if (line.trim() == '- templates/**') {
+      while (out.isNotEmpty && out.last.trimLeft().startsWith('#')) {
+        out.removeLast();
+      }
+      continue;
+    }
+    out.add(line);
+  }
+  // An `exclude:` with no list items under it is invalid: drop it.
+  for (var i = 0; i < out.length; i++) {
+    if (out[i].trim() != 'exclude:') continue;
+    final next = i + 1 < out.length ? out[i + 1].trim() : '';
+    if (!next.startsWith('- ')) out.removeAt(i);
+    break;
+  }
+  return '${out.join('\n').trimRight()}\n';
+}

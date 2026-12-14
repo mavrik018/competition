@@ -1,7 +1,9 @@
 /**
  * ai-complete — the server half of `lib/14_ai/ai_text_client.dart`.
  *
- * POST { prompt, system?, maxTokens?, json? }   (with the user's JWT)
+ * POST { prompt, system?, history?, images?, maxTokens?, json? }  (user's JWT)
+ *   history: [{ role: "user" | "assistant", text }]   (chat, oldest first)
+ *   images:  [{ mimeType: "image/jpeg", data: "<base64>" }]   (vision/OCR)
  *  → 200 { ok: true,  data: { text } }
  *  → 4xx/5xx { ok: false, error: { code, message, retryable } }
  *
@@ -49,16 +51,33 @@ class AiError extends Error {
   }
 }
 
+interface AiTurn {
+  role: "user" | "assistant";
+  text: string;
+}
+
+interface AiImageInput {
+  mimeType: string;
+  data: string;
+}
+
 interface AiInput {
   prompt: string;
   system?: string;
+  history: AiTurn[];
+  images: AiImageInput[];
   maxTokens: number;
   json: boolean;
 }
 
 const MAX_PROMPT_CHARS = 12_000;
 const MAX_SYSTEM_CHARS = 4_000;
-const MAX_TOKENS_CAP = 1_024;
+const MAX_TOKENS_CAP = 4_096;
+const MAX_HISTORY = 24;
+const MAX_HISTORY_CHARS = 24_000;
+const MAX_IMAGES = 3;
+const MAX_IMAGE_BASE64_CHARS = 7_000_000; // ≈ 5 MB decoded
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic"];
 const TIMEOUT_MS = 30_000;
 
 const CORS = {
@@ -139,13 +158,83 @@ function parseInput(body: unknown): AiInput {
   if (typeof b.system === "string" && b.system.length > MAX_SYSTEM_CHARS) {
     throw invalid("system is too long.");
   }
+  const history = parseHistory(b.history, invalid);
+  const images = parseImages(b.images, invalid);
   const maxTokens = typeof b.maxTokens === "number" ? b.maxTokens : 512;
   return {
     prompt: b.prompt,
     system: b.system as string | undefined,
+    history,
+    images,
     maxTokens: Math.max(1, Math.min(MAX_TOKENS_CAP, Math.round(maxTokens))),
     json: b.json === true,
   };
+}
+
+function parseHistory(
+  value: unknown,
+  invalid: (message: string) => AiError,
+): AiTurn[] {
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value)) throw invalid("history must be a list.");
+  const turns = value.slice(-MAX_HISTORY).map((t) => {
+    const turn = (t ?? {}) as Record<string, unknown>;
+    if (
+      (turn.role !== "user" && turn.role !== "assistant") ||
+      typeof turn.text !== "string"
+    ) {
+      throw invalid("history items need role (user|assistant) and text.");
+    }
+    return { role: turn.role, text: turn.text } as AiTurn;
+  });
+  const chars = turns.reduce((n, t) => n + t.text.length, 0);
+  if (chars > MAX_HISTORY_CHARS) throw invalid("history is too long.");
+  return turns;
+}
+
+function parseImages(
+  value: unknown,
+  invalid: (message: string) => AiError,
+): AiImageInput[] {
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value)) throw invalid("images must be a list.");
+  if (value.length > MAX_IMAGES) throw invalid("Too many images.");
+  return value.map((i) => {
+    const image = (i ?? {}) as Record<string, unknown>;
+    if (
+      typeof image.mimeType !== "string" ||
+      !IMAGE_TYPES.includes(image.mimeType) ||
+      typeof image.data !== "string" || image.data === ""
+    ) {
+      throw invalid("Unsupported image.");
+    }
+    if (image.data.length > MAX_IMAGE_BASE64_CHARS) {
+      throw invalid("Image is too large.");
+    }
+    return { mimeType: image.mimeType, data: image.data };
+  });
+}
+
+/** Gemini `contents`: history turns, then the prompt (+ images). */
+export function geminiContents(input: AiInput): unknown[] {
+  const contents: { role: string; parts: unknown[] }[] = [];
+  for (const turn of input.history) {
+    const role = turn.role === "assistant" ? "model" : "user";
+    const last = contents[contents.length - 1];
+    // Gemini wants alternating roles: merge consecutive same-role turns.
+    if (last?.role === role) last.parts.push({ text: turn.text });
+    else contents.push({ role, parts: [{ text: turn.text }] });
+  }
+  const parts: unknown[] = [
+    ...input.images.map((i) => ({
+      inlineData: { mimeType: i.mimeType, data: i.data },
+    })),
+    { text: input.prompt },
+  ];
+  const last = contents[contents.length - 1];
+  if (last?.role === "user") last.parts.push(...parts);
+  else contents.push({ role: "user", parts });
+  return contents;
 }
 
 async function callGemini(input: AiInput, deps: Deps): Promise<string> {
@@ -164,7 +253,7 @@ async function callGemini(input: AiInput, deps: Deps): Promise<string> {
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       signal: AbortSignal.timeout(TIMEOUT_MS),
       body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: input.prompt }] }],
+        contents: geminiContents(input),
         ...(input.system
           ? { systemInstruction: { parts: [{ text: input.system }] } }
           : {}),
@@ -195,6 +284,8 @@ async function callGemini(input: AiInput, deps: Deps): Promise<string> {
     throw new AiError("content_blocked", "That request can't be answered.", 422);
   }
   const text = (candidate?.content?.parts ?? [])
+    // Skip "thought" parts some models return before the answer.
+    .filter((p: { thought?: boolean }) => !p.thought)
     .map((p: { text?: string }) => p.text ?? "")
     .join("")
     .trim();

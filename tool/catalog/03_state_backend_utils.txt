@@ -3,6 +3,7 @@ src: lib/08_state_management/action_controller.dart
 symbol: ActionController
 origin: KA, SM
 desc: Runs one user-triggered async action and exposes loading / error state, ignoring double taps.
+keywords: submit action, loading state, double tap prevention, async action
 use: Sign in, save, delete, submit — any button that calls the network
 in: run(() async {...})
 out: Future<bool> success; state AsyncValue<void>; reset()
@@ -23,6 +24,7 @@ src: lib/08_state_management/pagination_controller.dart
 symbol: PaginationController
 origin: CP (+controller)
 desc: Cursor-based infinite list state with load-more, refresh and error retry.
+keywords: pagination, infinite scroll, load more
 use: Feeds, search results, long server lists
 in: PaginationController((ref, cursor) => Future<PageResult<T>>)
 out: PaginatedState<T>(items, isLoadingFirstPage, isLoadingMore, hasMore, cursor, error); loadMore(), refresh()
@@ -42,6 +44,7 @@ src: lib/08_state_management/countdown_controller.dart
 symbol: CountdownController
 origin: SM
 desc: Suspend-proof countdown based on a deadline, not on counting ticks.
+keywords: countdown, timer, otp resend timer
 use: Timers, OTP resend cooldowns, quizzes, workouts
 in: CountdownController(duration, onFinished, clock?, tick); start/pause/toggle/reset/resync
 out: remaining, progress, formatted, isRunning (ChangeNotifier)
@@ -61,6 +64,7 @@ src: lib/08_state_management/debouncer.dart
 symbol: Debouncer
 origin: TD (pattern fixed)
 desc: Delays an action until input has been quiet for a moment.
+keywords: debounce, throttle, search delay
 use: Search-as-you-type, autosave
 in: Debouncer(delay); run(action), cancel(), flush(action), isPending
 out: The last action runs once
@@ -80,6 +84,7 @@ src: lib/09_persistence/prefs_store.dart
 symbol: PrefsStore
 origin: NEW
 desc: Typed SharedPreferences keys with defaults, plus JSON values.
+keywords: shared preferences, key value storage, settings storage
 use: Settings, flags, small JSON blobs (onboarding done, profile cache)
 in: PrefKey<T>(name, default); get, set, remove, contains, getJson, setJson
 out: Typed values
@@ -100,6 +105,7 @@ src: lib/09_persistence/local_id.dart
 symbol: generateLocalId
 origin: KA
 desc: Client-side UUID v4.
+keywords: uuid, local id, unique id
 use: Creating records offline; ids before the server sees them
 in: generateLocalId([Random])
 out: String UUID
@@ -119,6 +125,7 @@ src: lib/09_persistence/offline_queue.dart
 symbol: OfflineQueue
 origin: CP, SM, KA
 desc: Durable SQLite queue of writes made offline, replayed in order with backoff.
+keywords: offline queue, retry later, sync queue
 use: Offline-first apps; any write that must eventually reach a server
 in: enqueue(type, payload, userId); drain(handlers: {type: (payload) → OpOutcome}, userId); pendingCount, retryNow, remove, clearUser, createTable
 out: DrainResult(done, dropped, stoppedEarly)
@@ -139,6 +146,7 @@ src: lib/09_persistence/json_cache.dart
 symbol: JsonCache
 origin: KA
 desc: Offline read cache of JSON collections and items, with the time of the last sync.
+keywords: cache, json cache, offline cache, ttl
 use: Showing the last known data when offline
 in: saveCollection / loadCollection (null = never synced), saveItem / loadItem, syncedAt, clearUser, createTables
 out: Cached JSON
@@ -158,6 +166,7 @@ src: lib/10_backend/supabase_bootstrap.dart
 symbol: initializeSupabase
 origin: KA
 desc: Initialises Supabase from --dart-define values and exposes client, auth-state and current-user providers.
+keywords: supabase setup, supabase init, dart-define
 use: Any app using Supabase
 in: --dart-define=SUPABASE_URL=… --dart-define=SUPABASE_PUBLISHABLE_KEY=…
 out: initializeSupabase() → String? error; supabaseClientProvider, authStateProvider, currentUserProvider, userIdChanges(client)
@@ -178,10 +187,11 @@ src: lib/10_backend/app_exception.dart
 symbol: AppException
 origin: KA, SM, TD
 desc: Turns any backend error into a user-safe message plus a kind (offline, auth, validation, permission, quota…).
+keywords: error handling, user-friendly errors, exception mapping
 use: Every catch block that shows something to the user
 in: AppException.from(Object error)
 out: AppException(message, kind, cause); isOffline, isAuth, isRetryable
-deps: supabase_flutter (for its error types)
+deps: None (Supabase and ApiClient errors are mapped by translators registered from their own files)
 integ: catch (e) { context.showError(AppException.from(e).message); }
 cx: Low
 defend: One mapper means consistent wording, and raw exception text never reaches the screen; web-safe (no dart:io)
@@ -197,6 +207,7 @@ src: lib/10_backend/auth_service.dart
 symbol: AuthService, generateNonce, sha256Hex
 origin: SM, KA
 desc: Email/password, OAuth, native Sign in with Apple, OTP, password reset, sign-out and account deletion over Supabase Auth.
+keywords: supabase auth, google sign in, apple sign in, magic link, oauth
 use: Apps with real accounts
 in: AuthService(client, redirectUrl:); signIn, signUp, signInWithApple, sendOtp/verifyOtp, resetPassword, signOut, deleteAccount
 out: Futures that throw AppException
@@ -217,6 +228,7 @@ src: lib/10_backend/edge_function_client.dart
 symbol: EdgeFunctionClient
 origin: SM
 desc: Typed calls to Supabase Edge Functions that return an {ok, data} / {ok:false, error} envelope.
+keywords: edge function, supabase function, server call
 use: AI calls, payments, anything with a server-held secret
 in: call(name, body:, parse:)
 out: T, or throws EdgeFunctionFailure(code, message, retryable, details)
@@ -236,6 +248,7 @@ src: lib/10_backend/storage_uploader.dart
 symbol: StorageUploader
 origin: CP
 desc: Retried, cancellable uploads to Supabase Storage and cached signed URLs.
+keywords: file upload, image upload, storage, signed url, avatar upload
 use: Profile photos, attachments, receipts
 in: upload(bytes, path, contentType, handle, onProgress); storagePath(ownerId, folder, extension); SignedUrlCache.get(path)
 out: Stored path; signed URL
@@ -255,6 +268,7 @@ src: lib/10_backend/realtime_presence.dart
 symbol: PresenceRoom, onlineIdsFrom
 origin: CP
 desc: Who is online in a room, via Supabase Realtime presence.
+keywords: presence, who is online, realtime users
 use: "Partner is online", live classrooms, multiplayer lobbies
 in: PresenceRoom(client, room, userId); join(), rejoin(), leave()
 out: Stream<Set<String>> onlineUserIds
@@ -274,6 +288,7 @@ src: lib/10_backend/connectivity.dart
 symbol: hasConnection
 origin: CP, KA
 desc: Online / offline state as Riverpod providers.
+keywords: connectivity, network status, online offline
 use: Offline banners, triggering sync on reconnect
 in: (platform stream)
 out: connectivityProvider (Stream<bool>), isOnlineProvider (bool), hasConnection(results)
@@ -293,6 +308,7 @@ src: lib/10_backend/purchases_gateway.dart
 symbol: PurchasesGateway, planForProduct, baseProductId
 origin: KA
 desc: RevenueCat in-app purchases behind a testable interface.
+keywords: in-app purchase, subscription, revenuecat, paywall
 use: Subscriptions and paywalls
 in: configure(apiKey, appUserId), logIn, getOfferings, purchasePackage, restorePurchases; baseProductId, planForProduct
 out: Futures over the RevenueCat SDK
@@ -312,6 +328,7 @@ src: lib/11_utilities/date_utils.dart
 symbol: relativeDayLabel
 origin: KA, TD, CP
 desc: DST-safe date maths and human labels without intl.
+keywords: date formatting, relative time, time ago, date helpers
 use: Due dates, agendas, "2 hours ago", week numbers
 in: dateOnly, isSameDay, addDays, daysBetween, daysInMonth, startOfWeek, isoWeekNumber, addYears, formatShortDate, formatTime, relativeDayLabel, timeAgo
 out: DateTimes, ints, Strings
@@ -331,6 +348,7 @@ src: lib/11_utilities/number_format.dart
 symbol: formatCompact
 origin: KA + NEW
 desc: Display helpers for quantities, compact numbers, bytes and durations.
+keywords: currency, number format, compact numbers, money
 use: Stats, file sizes, timers
 in: formatQuantity, formatCompact, formatBytes, formatDuration
 out: String
@@ -350,6 +368,7 @@ src: lib/11_utilities/markdown_parser.dart
 symbol: parseMarkdown
 origin: SM (+TD)
 desc: Parses the Markdown subset AI and notes use into blocks and inline spans.
+keywords: markdown parser
 use: Rendering, exporting or editing Markdown
 in: parseMarkdown(text), parseInline(text)
 out: List<MarkdownBlock>, List<InlineSpanData>
@@ -369,6 +388,7 @@ src: lib/11_utilities/geo.dart
 symbol: distanceKm
 origin: CP
 desc: Haversine distance and friendly distance labels.
+keywords: distance, haversine, km, nearby
 use: Nearby places, delivery radius, matching by distance
 in: distanceKm(lat1, lng1, lat2, lng2), formatDistance(km)
 out: double km, String
@@ -388,6 +408,7 @@ src: lib/11_utilities/spaced_repetition.dart
 symbol: ReviewState
 origin: SM
 desc: SM-2 scheduling for flashcards.
+keywords: spaced repetition, flashcards, sm-2, study
 use: Language learning, revision, any memorisation app
 in: ReviewState.review(grade, now:); dueCards(map, now, limit)
 out: Next ReviewState (interval, ease, due); due card ids
@@ -407,6 +428,7 @@ src: lib/11_utilities/streak.dart
 symbol: currentStreak
 origin: TD
 desc: Daily streak rules separated from storage.
+keywords: streak, daily streak, habit
 use: Habits, study, fitness apps
 in: recordActivity(lastActiveDay, count, today); currentStreak(days, today); longestStreak(days)
 out: Streak counts
@@ -426,6 +448,7 @@ src: lib/11_utilities/quantity_scaler.dart
 symbol: scaleQuantity
 origin: KA (bug fixed)
 desc: Scales free-text recipe amounts ("1 1/2 cups") by a factor.
+keywords: recipe scaling, servings, quantity
 use: Recipe servings, ingredient lists
 in: scaleQuantity(amount, factor, measuredUnits:)
 out: String
@@ -445,6 +468,7 @@ src: lib/11_utilities/health_calc.dart
 symbol: bmi
 origin: KA (+BMI)
 desc: BMR (Mifflin-St Jeor), daily energy target, macros and BMI.
+keywords: bmi, health, calories, bmr
 use: Fitness and nutrition apps
 in: Typed enums (sex, activity level, goal), weight, height, age
 out: ints, macro record, BMI value and category
@@ -464,6 +488,7 @@ src: lib/11_utilities/collection_utils.dart
 symbol: groupBy
 origin: CP + NEW
 desc: reorder (ReorderableListView-aware), groupBy, distinctBy.
+keywords: group by, sum by, collection helpers
 use: Drag-to-reorder lists, grouping by date or category
 in: reorder(list, oldIndex, newIndex), groupBy(items, key), distinctBy(items, key)
 out: New lists / maps
@@ -483,6 +508,7 @@ src: lib/11_utilities/app_logger.dart
 symbol: AppLogger
 origin: CP
 desc: Levelled, tagged logging with an optional sink.
+keywords: logging, debug log, logger
 use: Debugging, sending errors to a crash reporter
 in: debug / info / warning / error
 out: dart:developer log + optional sink
@@ -503,6 +529,7 @@ src: lib/12_common_features/reminder_scheduler.dart
 symbol: ReminderScheduler, notificationIdFor, nextDailyOccurrence
 origin: CP (improved)
 desc: Local notifications: one-off and daily reminders with tap routing.
+keywords: reminders, local notifications, scheduled notification
 use: Habit, medication, study and deadline reminders
 in: initialize(), requestPermission(), schedule(Reminder(key, title, body, at, payload)), scheduleDaily(key, title, body, hour, minute), cancel(key), syncAll(reminders)
 out: bool / counts; taps → payload
@@ -522,6 +549,7 @@ src: lib/12_common_features/permission_helper.dart
 symbol: outcomeFor
 origin: CP
 desc: Permission request with a three-way outcome: granted, denied, blocked.
+keywords: permissions, camera permission, location permission, settings redirect
 use: Camera, location, notifications, microphone
 in: requestPermission(Permission), checkPermission(Permission)
 out: PermissionOutcome {granted, denied, blocked}; openAppSettings
@@ -541,6 +569,7 @@ src: lib/12_common_features/pomodoro_controller.dart
 symbol: PomodoroController
 origin: SM
 desc: Focus / short break / long break cycles on top of the suspend-proof countdown.
+keywords: pomodoro, focus timer, study timer
 use: Study and productivity apps
 in: focus/break minutes, roundsBeforeLongBreak, autoStartNext, onPhaseComplete(phase, minutes); start/pause/toggle/reset/skip/switchTo/setFocusMinutes
 out: phase, timer, completedFocusRounds
@@ -560,6 +589,7 @@ src: lib/12_common_features/quiz_session.dart
 symbol: QuizSession
 origin: SM
 desc: Resumable multiple-choice quiz state with stable shuffling and scoring.
+keywords: quiz, mcq, score, questions
 use: Quizzes, trivia, exam practice
 in: QuizSession(questions, seed); answer, next, previous, tick
 out: score, mistakes, progress, isComplete, optionsFor(i), JSON

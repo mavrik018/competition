@@ -32,6 +32,8 @@ import 'dart:math' as math;
 
 import 'package:http/http.dart' as http;
 
+import 'app_exception.dart';
+
 enum ApiErrorKind {
   network,
   timeout,
@@ -75,9 +77,13 @@ class ApiClient {
     this.headers = const {},
     this.timeout = const Duration(seconds: 15),
     this.maxRetries = 2,
+    this.onUnauthorized,
     Future<void> Function(Duration delay)? wait,
   }) : _client = client ?? http.Client(),
-       _wait = wait ?? Future<void>.delayed;
+       _wait = wait ?? Future<void>.delayed {
+    // `AppException.from(apiException)` keeps the kind and the message.
+    AppException.registerTranslator(translateApiException);
+  }
 
   final String baseUrl;
   final http.Client _client;
@@ -89,6 +95,11 @@ class ApiClient {
 
   /// Extra attempts for retryable failures on idempotent requests.
   final int maxRetries;
+
+  /// Called on a 401 for a request that carried a token — the session
+  /// expired or was revoked. Typically `auth.handleUnauthorized` (signs the
+  /// user out locally so `SessionGate` shows the sign-in screen).
+  final void Function()? onUnauthorized;
   final Future<void> Function(Duration delay) _wait;
 
   Future<Object?> get(String path, {Map<String, Object?>? query}) =>
@@ -103,6 +114,14 @@ class ApiClient {
     Map<String, Object?>? query,
     bool retry = false,
   }) => _send('POST', path, body: body, query: query, retry: retry);
+
+  /// POST as `application/x-www-form-urlencoded` (OAuth2 password login,
+  /// e.g. FastAPI's `OAuth2PasswordRequestForm`). Not retried.
+  Future<Object?> postForm(
+    String path, {
+    required Map<String, String> fields,
+    Map<String, Object?>? query,
+  }) => _send('POST', path, form: fields, query: query, retry: false);
 
   Future<Object?> put(
     String path, {
@@ -141,6 +160,7 @@ class ApiClient {
     String path, {
     Object? body,
     Map<String, Object?>? query,
+    Map<String, String>? form,
     bool? retry,
   }) async {
     final idempotent = method == 'GET' || method == 'PUT' || method == 'DELETE';
@@ -149,7 +169,7 @@ class ApiClient {
 
     for (var attempt = 0; attempt < attempts; attempt++) {
       try {
-        return await _once(method, path, body: body, query: query);
+        return await _once(method, path, body: body, query: query, form: form);
       } on ApiException catch (error) {
         last = error;
         final canRetry = error.isRetryable && attempt < attempts - 1;
@@ -176,12 +196,15 @@ class ApiClient {
     String path, {
     Object? body,
     Map<String, Object?>? query,
+    Map<String, String>? form,
   }) async {
     final request = http.Request(method, buildUri(path, query))
       ..headers.addAll({'Accept': 'application/json', ...headers});
     final token = await authToken?.call();
     if (token != null) request.headers['Authorization'] = 'Bearer $token';
-    if (body != null) {
+    if (form != null) {
+      request.bodyFields = form; // sets the form content type
+    } else if (body != null) {
       request.headers['Content-Type'] = 'application/json';
       request.body = jsonEncode(body);
     }
@@ -215,6 +238,7 @@ class ApiClient {
       }
       return decoded;
     }
+    if (response.statusCode == 401 && token != null) onUnauthorized?.call();
     throw _errorFor(
       response,
       decoded is _Undecodable ? response.body : decoded,
@@ -276,6 +300,17 @@ String? errorMessageFrom(Object? body) {
   for (final key in ['message', 'detail', 'error_description']) {
     if (body[key] is String) return body[key] as String;
   }
+  // FastAPI / Pydantic validation: {"detail": [{"loc": [...], "msg": "..."}]}
+  final detail = body['detail'];
+  if (detail is List && detail.isNotEmpty && detail.first is Map) {
+    final first = detail.first as Map;
+    final field = first['loc'] is List && (first['loc'] as List).isNotEmpty
+        ? (first['loc'] as List).last
+        : null;
+    if (first['msg'] is String) {
+      return field is String ? '$field: ${first['msg']}' : first['msg'] as String;
+    }
+  }
   final error = body['error'];
   if (error is String) return error;
   if (error is Map && error['message'] is String) {
@@ -290,6 +325,21 @@ String? errorMessageFrom(Object? body) {
     }
   }
   return null;
+}
+
+/// Maps an [ApiException] onto an [AppException] (registered by every
+/// [ApiClient]), so UI code can use `AppException.from(e)` for all errors.
+AppException? translateApiException(Object error) {
+  if (error is! ApiException) return null;
+  final kind = switch (error.kind) {
+    ApiErrorKind.network || ApiErrorKind.timeout => AppErrorKind.offline,
+    ApiErrorKind.unauthorized => AppErrorKind.auth,
+    ApiErrorKind.forbidden => AppErrorKind.permission,
+    ApiErrorKind.validation || ApiErrorKind.notFound => AppErrorKind.validation,
+    ApiErrorKind.rateLimited => AppErrorKind.rateLimited,
+    ApiErrorKind.server || ApiErrorKind.badResponse => AppErrorKind.server,
+  };
+  return AppException(error.message, kind: kind, cause: error);
 }
 
 class _Undecodable {

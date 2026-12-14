@@ -1,5 +1,33 @@
 # Verification report
 
+## Round 3 — audit, REST/AI expansion, agent docs (December 2026)
+
+Environment: Windows 11 · Flutter 3.47.2 · Dart 3.13.2 · Deno 2.8.3 · Python 3.13 (fastapi 0.115, httpx, pytest). No emulator or physical device was used. **No live AI provider, Supabase project or production backend was called** (deliberately: no paid calls, no credentials).
+
+| Check | How | Result |
+|---|---|---|
+| Static analysis, package | `flutter analyze` | ✅ No issues |
+| Unit + widget tests, package | `flutter test` | ✅ **484 passed** (400 before this round; +84 new) |
+| Showcase app | `flutter analyze` + `flutter test` in `example/` | ✅ No issues · 11 passed |
+| Edge function | `deno test supabase/functions/ai-complete/` (fake fetch) | ✅ 8 passed (+2: history/images, validation) |
+| FastAPI AI proxy | `python -m pytest backend_snippets/ai_proxy_fastapi` (mocked Gemini via `httpx.MockTransport`) | ✅ 5 passed |
+| Catalog vs code | `python tool/build_catalog.py --check` | ✅ 142 entries verified (paths, symbols, test selectors) |
+| Docs vs code | `python tool/check_docs.py` | ✅ 33 documents, 0 problems |
+| Generated app | `dart run tool/create_app.dart clinic_app --platforms android,web` → `flutter analyze` + `flutter test` | ✅ No issues · **493 passed** (starter + copied toolkit tests + 4 new booking integration tests) |
+| Real assembly from blocks | In the generated app: clinic booking feature = `TokenAuthService` + `RestRepository` + `CrudController` + `TimeSlotPicker` + `RoleGate` + `FavoritesController` + context-aware `ChatController`, against a `MockClient` REST backend | ✅ 4 widget tests: book a free slot with Bearer token; server 409 conflict message shown; 5xx shows the generic message (server text hidden); assistant receives appointments as context; offline fallback reply |
+| Recipe code | Every Dart snippet in RECIPES.md compiled in the generated app (`flutter analyze`) | ✅ 0 issues (3 API mismatches found and fixed in the docs first) |
+| Builds of the generated app | `flutter build apk --debug`, `flutter build web` | ✅ debug APK built (Gradle ~16 min, first build incl. flutter_tts) · ✅ web built |
+
+**What the new tests cover:** AI providers (Gemini, OpenAI-compatible, Anthropic, proxy: request bodies, headers, reply parsing, 401/404/400/429/5xx mapping, retry, timeout, non-JSON), JSON extraction/repair/readers, new assistant features (translate, grounded answer, image extraction/description, suggestions) and their fallbacks, ChatController (greeting, double send, history window, context injection, retry, fallback, too-long input) and AiChatView, embeddings/semantic search (+ fallback), TTS fake/button; TokenAuthService (form login, validation, server error text, 401 sign-out, single-flight refresh, failed refresh, restore/corrupt data, sign-up, sign-out), RestRepository (unwrap, PUT→POST fallback, server ids, 404 handling), ApiClient (FastAPI 422 details, onUnauthorized, translator); time slots, TimeSlotPicker, DateRules, new validators, DynamicForm submit errors/time field/double submit; RolePolicy/RoleGate/roleRedirect; favourites; PrefsRepository concurrent-save regression.
+
+**Bugs found by this round's tests** (all fixed): PrefsRepository lost a concurrent first write; TokenAuthService refresh re-entered itself and ignored the injected clock; LocalHashEmbedding hash collisions; `create_app.dart` produced invalid `analysis_options.yaml` with the newer Flutter (it now adds `build/**`); catalog #104 example used a wrong parameter. See README "Found in the round-3 audit".
+
+**Not verified (needs a device, a live service or credentials):** live calls to Gemini/OpenAI/Groq/OpenRouter/Anthropic and real output quality; a deployed edge function or FastAPI proxy; map tiles (`AppMapView` is analyzer-checked only); device text to speech, speech recognition, camera, OCR, GPS, notifications; iOS/macOS builds (Windows machine). Earlier rounds' unverified items below still apply.
+
+---
+
+## Rounds 1–2 (October 2026)
+
 What was verified, how, and what was **not**. Environment: Windows 11 · Flutter 3.44.1 (stable) · Dart 3.12.1 · Android SDK 36 · Visual Studio Community 2026 · Deno 2.8.3 · Chrome. Date: October 2026.
 
 ## 1. Summary
@@ -17,7 +45,7 @@ What was verified, how, and what was **not**. Environment: Windows 11 · Flutter
 | 9 | Docs match code | ✅ two automated checkers added; 4 real mismatches found and fixed (§9) |
 | 10 | Untested scenarios and external requirements | Recorded per component (§10) and on every catalog card |
 
-**Component status** (from the generated, code-verified [CATALOG.md](CATALOG.md)): **105 ✅ fully tested · 5 🟡 partially tested · 1 🔌 requires external configuration · 18 🟡🔌 both** — 129 components.
+**Component status** (from the generated, code-verified [CATALOG.md](../CATALOG.md)): **105 ✅ fully tested · 5 🟡 partially tested · 1 🔌 requires external configuration · 18 🟡🔌 both** — 129 components.
 
 ## 2. Commands and results
 

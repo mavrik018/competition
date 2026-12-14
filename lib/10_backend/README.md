@@ -134,3 +134,26 @@ await api.post('/items', body: {'name': 'Milk'});
 SupabaseRepository<Note>(client, table: 'notes', fromRow: Note.fromJson, toRow: (n) => n.toJson(), idOf: (n) => n.id, orderBy: 'updated_at')
 ```
 **Setup.** A table with an `id` primary key and RLS policies scoping rows to `auth.uid()`. **Not unit-tested** (needs a live project); it is a thin mapping over the Supabase client.
+
+## Round 3 — your own REST backend (FastAPI, Express, a provided API)
+
+### TokenAuthService (`token_auth.dart`)
+Email/password auth with JWTs for non-Supabase backends: `signIn` (JSON or FastAPI OAuth2 form via `AuthEndpoints(formLogin: true)`), `signUp` (signs in afterwards if no token is returned), `signOut`, `restore()` at launch, `accessToken()` (refreshes once when expired, if `refresh` is configured), `handleUnauthorized()` for 401s, `userIds` stream for `SessionGate`, `currentRole` for role checks. Parses `access_token | accessToken | token`, optional `data` wrapper, `user.{id,email,role,name}`, else the JWT `sub`/`exp`/`role` claims.
+```dart
+late final TokenAuthService auth;
+final api = ApiClient(baseUrl: apiUrl, authToken: () => auth.accessToken(), onUnauthorized: () => auth.handleUnauthorized());
+auth = TokenAuthService(api: api, endpoints: const AuthEndpoints(formLogin: true));
+await auth.restore();
+```
+Tokens are stored with `PrefsTokenStore` (shared preferences). For production use `flutter_secure_storage` behind `TokenStore`.
+
+### RestRepository (`rest_repository.dart`)
+`Repository<T>` over `GET/PUT/POST/DELETE /path[/id]`, so `CrudController` and `CrudListScreen` work unchanged. Lists may be bare or wrapped (`data`/`items`/`results`/`records`); `save` does `PUT /path/{id}` and falls back to `POST /path` on 404/405 (`RestSaveMode` to choose); `getById` 404 → null; `delete` 404 ignored.
+
+### ApiClient additions
+`postForm(path, fields:)` (x-www-form-urlencoded), `onUnauthorized` (401 on a request that carried a token), FastAPI `{"detail": [{"loc": [..., "email"], "msg": ...}]}` → `"email: msg"`, and `AppException.from(apiException)` now keeps the kind and message.
+
+### Other fixes
+`EdgeFunctionClient.invoke` has a timeout (60 s); `SupabaseRepository` calls time out after 15 s; the Apple sign-in nonce alphabet was missing a letter.
+
+Tests: `test/10_backend/token_auth_rest_test.dart` (auth, refresh, 401, restore, REST repository, FastAPI errors). Server side for AI: `backend_snippets/ai_proxy_fastapi`.

@@ -88,6 +88,7 @@ class EdgeFunctionClient {
   EdgeFunctionClient({
     required FunctionInvoker invoke,
     bool Function()? isSignedIn,
+    this.timeout = const Duration(seconds: 60),
   }) : _invoke = invoke,
        _isSignedIn = isSignedIn;
 
@@ -98,6 +99,8 @@ class EdgeFunctionClient {
         isSignedIn: () => client.auth.currentSession != null,
       );
 
+  /// Functions that call a model can be slow; a hung call still ends.
+  final Duration timeout;
   final FunctionInvoker _invoke;
   final bool Function()? _isSignedIn;
 
@@ -117,7 +120,7 @@ class EdgeFunctionClient {
 
     final Object? payload;
     try {
-      payload = await _invoke(name, body);
+      payload = await _invoke(name, body).timeout(timeout);
     } on FunctionException catch (error) {
       // Non-2xx: `details` holds the decoded body — our envelope whenever
       // the function itself produced the failure.

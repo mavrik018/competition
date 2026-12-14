@@ -1,0 +1,273 @@
+### 130 | TokenAuthService (REST / JWT auth) | Backend service
+src: lib/10_backend/token_auth.dart
+symbol: TokenAuthService, parseAuthResponse, AuthSession
+origin: NEW
+desc: Email/password sign-in, sign-up and sign-out against your own REST backend (FastAPI OAuth2 form login or JSON), with the JWT session persisted, expiry detection, single-flight refresh and 401 → signed out.
+keywords: login, sign in, register, signup, logout, jwt, bearer token, session, refresh token, fastapi auth, oauth2 password, remember me, expired session
+related: 98 ApiClient, 40 SessionGate, 37 AuthFormScreen, 131 RestRepository, 132 RolePolicy
+use: Any app whose backend is not Supabase (FastAPI, Express, Django, a provided API)
+in: signIn(email, password); signUp(email, password, name?); AuthEndpoints(signIn, signUp, signOut?, refresh?, formLogin)
+out: AuthSession(accessToken, userId, role, expiresAt…); userIds stream for SessionGate; accessToken() for ApiClient
+deps: shared_preferences (PrefsTokenStore; swap for flutter_secure_storage via TokenStore), ApiClient (http)
+integ: ApiClient(authToken: () => auth.accessToken(), onUnauthorized: auth.handleUnauthorized); await auth.restore() before runApp; SessionSource(userIds: auth.userIds, currentUserId: () => auth.currentUserId)
+cx: Low
+defend: Token parsing accepts the common shapes (access_token/token, data wrapper, JWT sub/exp); refresh requests are de-duplicated and sent without the expired token; corrupt saved sessions are treated as signed out
+tests: test/10_backend/token_auth_rest_test.dart :: group:TokenAuthService ; test/10_backend/token_auth_rest_test.dart :: group:parseAuthResponse / JWT
+status: full
+edge: Blank credentials fail locally; wrong password shows the server's detail message; expired session without refresh token is discarded at restore; failed refresh signs out; sign-out clears locally even if the server call fails
+limits: JWT signature is not verified client-side (server's job); PrefsTokenStore is plain shared preferences
+example:
+final session = await auth.signIn(email: email, password: password); // FastAPI: AuthEndpoints(formLogin: true)
+---
+### 131 | RestRepository | Backend data
+src: lib/10_backend/rest_repository.dart
+symbol: RestRepository, unwrapList, unwrapItem
+origin: NEW
+desc: The generic Repository<T> over a REST collection, so CrudController, CrudListScreen and OfflineFirstRepository work unchanged against your own API.
+keywords: rest api, crud, http repository, fastapi crud, list endpoint, json api, backend table, get put post delete
+related: 98 ApiClient, 95 CrudController, 88 CrudListScreen, 97 Repository, 124 Offline-First Repository
+use: CRUD screens backed by a REST API
+in: RestRepository(api, path: '/bookings', idOf, toJson, fromJson, saveMode, query)
+out: getAll / getById / save / delete / watchAll (Repository<T>)
+deps: ApiClient (http)
+integ: Provide it where an InMemoryRepository was; CrudController reload() refreshes from the server
+cx: Low
+defend: Accepts bare or wrapped lists (data/items/results/records); PUT upsert falls back to POST on 404/405 and keeps the server's returned id
+tests: test/10_backend/token_auth_rest_test.dart :: group:RestRepository
+status: full
+edge: getById 404 → null; delete 404 ignored; unexpected list shape → empty list
+limits: No server push (call getAll to refresh); no pagination parameters beyond `query`
+example:
+final repo = RestRepository<Booking>(api: api, path: '/bookings', idOf: (b) => b.id, toJson: (b) => b.toJson(), fromJson: Booking.fromJson);
+---
+### 132 | RolePolicy / RoleGate / roleRedirect | Navigation
+src: lib/07_navigation/role_access.dart
+symbol: RolePolicy, RoleGate, roleRedirect
+origin: NEW
+desc: Role-based access: a role → permissions map with wildcards, a widget that shows content only to allowed roles, and a go_router redirect by path prefix.
+keywords: rbac, roles, permissions, admin panel, doctor patient, staff only, authorization, access denied, guard routes
+related: 130 TokenAuthService (currentRole), 42 guardRedirect, 40 SessionGate
+use: Admin/staff/customer apps, doctor/patient, organiser/attendee
+in: RolePolicy({'admin': {'*'}, 'staff': {'orders.*'}}); RoleGate(role, permission | allowedRoles, child, fallback)
+out: can(role, permission) bool; widget or fallback; redirect path or null
+deps: Flutter only
+integ: role from AuthSession.role (or a profiles table); combine roleRedirect with guardRedirect in GoRouter.redirect
+cx: Low
+defend: UI hiding is convenience only — the server must enforce the same rules (RLS or endpoint checks)
+tests: test/07_navigation/role_access_test.dart :: all
+status: full
+edge: Unknown/null role has no permissions; 'orders.*' does not match 'ordersX'; no redirect loop when already on deniedPath
+limits: Client-side only; permissions are strings you define
+example:
+RoleGate(role: auth.currentRole, allowedRoles: const {'admin'}, child: const AdminPanel())
+---
+### 133 | FavoritesController / FavoriteButton | Persistence
+src: lib/09_persistence/favorites.dart
+symbol: FavoritesController, FavoriteButton
+origin: NEW
+desc: A persisted set of favourite ids (bookmarks, saved items) with an instant-update toggle and an accessible heart button.
+keywords: favorites, favourites, bookmarks, saved items, wishlist, like, heart, starred
+related: 49 PrefsStore, 129 PrefsRepository
+use: Saving events, recipes, doctors, products
+in: toggle(id), set(id, favorite:), clear()
+out: Set<String> state (Riverpod)
+deps: flutter_riverpod, shared_preferences
+integ: final favoritesProvider = NotifierProvider<FavoritesController, Set<String>>(FavoritesController.new);
+cx: Low
+defend: Optimistic update with rollback on write failure; a toggle during the initial load is not overwritten
+tests: test/09_persistence/favorites_test.dart :: all
+status: full
+edge: Load failure keeps an empty set; per-user lists: pass key: 'favorites_$userId'
+limits: Device-local; sync to a backend yourself if needed
+example:
+FavoriteButton(isFavorite: favs.contains(id), onToggle: () => ref.read(favoritesProvider.notifier).toggle(id))
+---
+### 134 | Time slots (generateDaySlots / TimeSlotPicker) | Form component
+src: lib/05_forms/time_slot_picker.dart
+symbol: generateDaySlots, TimeSlotPicker, BookableSlot
+origin: NEW
+desc: Generates a day's bookable slots (opening hours, slot length, booked ranges, breaks, lead time) and shows them as selectable chips.
+keywords: booking, appointment, reservation, schedule, time slot, availability, calendar booking, clinic, salon, double booking
+related: 31 CalendarGrid / DateField, 117 Smart Scheduling, 135 DateRules, 82 DynamicForm
+use: Appointment, reservation and class-booking flows
+in: generateDaySlots(day, openHour, closeHour, slotLength, step, booked, breaks, now, minLeadTime)
+out: List<BookableSlot(start, end, status: available|booked|past|breakTime)>; onSelected(slot)
+deps: Flutter only
+integ: booked = existing appointments as (start, end) records; after selection re-check on the server (two users can pick the same slot)
+cx: Low
+defend: Overlap test start < otherEnd && otherStart < end; past wins over break, break over booked
+tests: test/05_forms/booking_forms_test.dart :: group:generateDaySlots ; test/05_forms/booking_forms_test.dart :: name:TimeSlotPicker
+status: full
+edge: closeHour <= openHour or zero length → no slots; slots must end by closing time; unavailable chips are disabled with a reason for screen readers
+limits: Local time only (no time-zone conversion); server must prevent double booking (unique constraint)
+example:
+TimeSlotPicker(slots: generateDaySlots(day: day, booked: taken, now: DateTime.now()), selected: slot, onSelected: (s) => setState(() => slot = s))
+---
+### 135 | DateRules + extra validators | Validation
+src: lib/05_forms/validators.dart
+symbol: DateRules, strongPassword, personName, oneOf, digits
+origin: NEW
+desc: Date checks (not in past/future, within range, end after start, minimum age, time not passed) and text validators for strong passwords, names, allowed values, OTP digits and conditional rules.
+keywords: validation, date validation, age check, date range, end date, password strength, name validation, otp, pin, conditional validation
+related: 32 Validators, 83 Validators number/phone/url, 82 DynamicForm, 33 PasswordChecklist
+use: Sign-up, booking, expense and event forms
+in: DateRules.notInPast(date, now:); Validators.strongPassword(minLength, requireSymbol)
+out: String? error (null = valid)
+deps: Pure Dart
+integ: DateFieldSpec(validator: DateRules.notInPast); TextFormField(validator: Validators.compose([...]))
+cx: Low
+defend: Calendar-day comparisons so "today" is not "in the past"; every rule takes `now` for tests
+tests: test/05_forms/booking_forms_test.dart :: group:DateRules ; test/05_forms/booking_forms_test.dart :: group:validators
+status: full
+edge: Null passes except required (combine); personName accepts any script (Unicode letters)
+limits: English default messages (pass your own)
+example:
+validator: Validators.compose([Validators.required(), Validators.strongPassword(requireSymbol: true)])
+---
+### 136 | AppMapView (OpenStreetMap) | Device feature
+src: lib/12_common_features/map_view.dart
+symbol: AppMapView, MapMarker
+origin: NEW
+desc: An interactive map with markers, the user's position and tap callbacks, using OpenStreetMap tiles (no API key).
+keywords: map, maps, markers, nearby, location map, openstreetmap, pins, directions, store locator, geolocation
+related: 104 Location, 64 Geo distance
+use: Nearby places, event venues, delivery or clinic locations
+in: AppMapView(center: GeoPoint, markers: [MapMarker(id, point, label)], userLocation, onMarkerTap, onMapTap)
+out: Widget; marker/map tap callbacks
+deps: flutter_map, latlong2 (and location_service.dart for GeoPoint → geolocator)
+integ: Set userAgentPackageName to your app id (OSM tile policy); get the user position from LocationService
+cx: Low
+defend: OSM tiles need no key or billing; attribution is shown as the licence requires
+tests: none
+status: partial | analyzer-checked only; tiles need network and a device/web view
+edge: Empty markers list is fine; marker tap uses the marker id
+limits: Public OSM tile servers are for light use only; no routing/directions; not tested by flutter test
+example:
+AppMapView(center: GeoPoint(24.86, 67.0), markers: [MapMarker(id: 'c1', point: clinic, label: 'Clinic')], onMarkerTap: (m) => open(m.id))
+---
+### 137 | AI providers (Gemini / OpenAI-compatible / Anthropic / proxy) | AI module
+src: lib/14_ai/ai_providers.dart
+symbol: aiClientFromEnvironment, GeminiAiClient, OpenAiCompatibleAiClient, AnthropicAiClient, ProxyAiClient, AiConfig
+origin: NEW
+desc: Real AiTextClient implementations over HTTP — Gemini, OpenAI-compatible (OpenAI, Groq, OpenRouter, Ollama…), Anthropic, or your own server proxy — chosen by --dart-define, with a labelled demo fallback.
+keywords: llm, gemini, openai, groq, openrouter, claude, anthropic, ollama, api key, dart-define, proxy, ai backend, vision, images
+related: 126 AI Text Client, 127 AI Assistant, 139 AI Chat, 142 FastAPI AI proxy, 128 ai-complete
+use: Any AI feature; proxy mode for anything distributed
+in: --dart-define=AI_PROVIDER=gemini|openai|groq|openrouter|anthropic|proxy --dart-define=AI_API_KEY=… [AI_MODEL, AI_BASE_URL]
+out: AiTextClient; failures as AiFailure(code: unauthorized|rate_limited|timeout|network|content_blocked|bad_response|…)
+deps: http
+integ: ProviderScope(overrides: [aiTextClientProvider.overrideWithValue(aiClientFromEnvironment())])
+cx: Low
+defend: Keys come only from --dart-define (never in source); direct keys are for local demos — ship ProxyAiClient so the key stays server-side; one retry on 429/5xx; provider text kept out of user messages
+tests: test/14_ai/ai_providers_test.dart :: all
+status: partial+external | request/response mapping tested with MockClient; no live provider call was made
+edge: No key → demo client that says so; refusals/safety → content_blocked; token floor for reasoning models; non-JSON 200 → bad_response
+limits: No streaming; a key passed with --dart-define is extractable from the app binary
+example:
+final ai = aiClientFromEnvironment(); // AI_PROVIDER=gemini AI_API_KEY=… (demo) or AI_PROVIDER=proxy AI_BASE_URL=https://api/ai/complete
+---
+### 138 | AI JSON helpers | AI module
+src: lib/14_ai/ai_json.dart
+symbol: generateJsonObject, generateJsonList, extractJson, readString
+origin: NEW
+desc: Structured output from a model: JSON mode, tolerant extraction (fences, prose), required-key/custom validation with one repair round, and null-safe readers.
+keywords: structured output, json mode, extraction, parse ai response, schema, invalid json, repair, function calling alternative
+related: 127 AI Assistant, 137 AI providers
+use: Extracting fields, generating plans/quizzes/lists, classification with reasons
+in: generateJsonObject(client, AiRequest(prompt), requiredKeys, validate); readNum(json, 'amount')
+out: Map / List; AiFailure('bad_response') after repair fails
+deps: Pure Dart (ai_text_client.dart)
+integ: Ask for an exact shape in the prompt, then read fields with readString/readNum/readDate/readEnum
+cx: Low
+defend: Repair sends the model its own bad reply plus the exact problem; transport errors are not retried as "bad JSON"
+tests: test/14_ai/ai_features_test.dart :: group:extractJson ; test/14_ai/ai_features_test.dart :: group:generateJsonObject / generateJsonList ; test/14_ai/ai_features_test.dart :: name:null-safe readers
+status: full
+edge: "$1,250.50" → 1250.5; {"items": [...]} accepted as a list; empty list rejected (minItems)
+limits: Validation is what you write; no JSON-schema engine
+example:
+final plan = await generateJsonObject(ai, AiRequest(prompt: 'Study plan as {"title","days":[...]}'), requiredKeys: {'title', 'days'});
+---
+### 139 | AI Chat (ChatController + AiChatView) | AI module
+src: lib/14_ai/ai_chat.dart
+symbol: ChatController, AiChatView, ChatConfig
+origin: NEW
+desc: A complete chatbot: Riverpod controller (history window, app context injection, retry, offline fallback reply) and a chat UI with suggestions, typing indicator, error banner and an AI label.
+keywords: chatbot, chat, assistant, conversation, ai tutor, support bot, context-aware assistant, faq bot, messages
+related: 137 AI providers, 127 AI Assistant, 141 Text to speech, 123 Voice Commands, 19 MarkdownView
+use: AI tutors, support assistants, "ask about your data" features
+in: ChatConfig(system, contextBuilder: (ref) => summary of app data, greeting, fallbackReply); send(text)
+out: ChatState(messages, isSending, error); AiChatView widget
+deps: flutter_riverpod, ai_text_client.dart, MarkdownView (02)
+integ: NotifierProvider<ChatController, ChatState>(() => ChatController(config)); AiChatView(state, onSend, onRetry, suggestions)
+cx: Low
+defend: App data goes in the system prompt between <<< >>> as data, not instructions; double sends ignored; failed message keeps its text for retry
+tests: test/14_ai/ai_features_test.dart :: group:ChatController ; test/14_ai/ai_features_test.dart :: group:AiChatView
+status: full | tested with FakeAiTextClient; real model quality not tested
+edge: Blank/too-long input; history trimmed to historyLimit and starts with a user turn; disposed controller ignores late replies
+limits: No streaming or persistence of the conversation (save messages yourself)
+example:
+AiChatView(state: ref.watch(chat), onSend: ref.read(chat.notifier).send, onRetry: ref.read(chat.notifier).retry)
+---
+### 140 | Embeddings + SemanticIndex | AI module
+src: lib/14_ai/ai_embeddings.dart
+symbol: SemanticIndex, LocalHashEmbedding, GeminiEmbeddingClient, OpenAiEmbeddingClient, vectorCosine
+origin: NEW
+desc: Semantic search and "similar items": embed items once, rank by cosine similarity; falls back to an offline lexical embedding when no key or the API fails.
+keywords: semantic search, embeddings, vector search, similar items, rag, retrieval, related content, recommendations, search by meaning
+related: 110 Recommendations, 96 ListQuery, 127 AI Assistant (answer with context)
+use: Search notes/FAQs/courses by meaning, related items, retrieval for grounded answers
+in: SemanticIndex.build(items, textOf, embedder: embeddingClientFromEnvironment()); search(query, limit, minScore)
+out: List<SemanticHit(item, score)>; usedFallback flag
+deps: http (remote embedders)
+integ: Build once after loading items; feed top hits into AiAssistant.answer(context:)
+cx: Medium
+defend: Whole index uses one embedder (vectors from different models are not comparable); fallback is labelled
+tests: test/14_ai/ai_features_test.dart :: group:embeddings and semantic search
+status: partial+external | ranking, fallback and request/response mapping tested offline; no live embedding call
+edge: Blank query → []; dimension mismatch → 0 similarity; batches of 100
+limits: In-memory, brute force (fine for a few thousand items); LocalHashEmbedding is word overlap, not meaning
+example:
+final hits = await (await SemanticIndex.build(items: faqs, textOf: (f) => f.question, embedder: embeddingClientFromEnvironment())).search('refund');
+---
+### 141 | Text to speech | AI module
+src: lib/14_ai/ai_speech.dart
+symbol: DeviceTextToSpeech, FakeTextToSpeech, SpeakButton, textToSpeechProvider
+origin: NEW
+desc: Reads text aloud with the device engine (flutter_tts) behind a small interface, plus a play/stop button and a fake for tests.
+keywords: tts, text to speech, read aloud, speak, voice output, accessibility, voice assistant
+related: 123 Voice Commands (speech to text), 139 AI Chat, 122 Accessibility
+use: Voice assistants, accessibility, language learning
+in: speak(text), stop(); SpeakButton(text)
+out: Future that completes when speech ends
+deps: flutter_tts
+integ: Android 11+: add the TTS_SERVICE <queries> intent to AndroidManifest (see file header)
+cx: Low
+defend: Interface + fake keep widgets testable without audio
+tests: test/14_ai/ai_features_test.dart :: group:text to speech
+status: partial | fake and button tested; device speech needs a real device/engine
+edge: Blank text is ignored; engine failure → StateError
+limits: Voice/language availability depends on the device
+example:
+SpeakButton(text: answer)
+---
+### 142 | FastAPI AI proxy | Backend snippet (Python)
+src: backend_snippets/ai_proxy_fastapi/ai_proxy.py
+symbol: build_ai_router
+origin: NEW
+desc: The server half of ProxyAiClient for a FastAPI backend: auth via your dependency, validation, per-user rate limit, Gemini call with a server-held key, standard envelope.
+keywords: fastapi, python backend, ai proxy, server-side key, secure api key, gemini proxy, rate limit
+related: 137 AI providers (ProxyAiClient), 128 ai-complete Edge Function, 130 TokenAuthService
+use: Any AI feature in a FastAPI + Postgres stack
+in: POST /ai/complete {prompt, system?, history?, images?, maxTokens?, json?} with Bearer token
+out: {ok: true, data: {text}} | {ok: false, error: {code, message, retryable}}
+deps: fastapi, httpx (Python); GEMINI_API_KEY env
+integ: app.include_router(build_ai_router(require_user=get_current_user)); Flutter: ProxyAiClient(url: '$api/ai/complete', authToken: auth.accessToken)
+cx: Low
+defend: Key never leaves the server; anonymous calls rejected by your auth dependency; limits on prompt/history/images/tokens
+tests: none
+status: partial+external | 5 pytest tests (python -m pytest backend_snippets/ai_proxy_fastapi) with a mocked Gemini; no live call
+edge: Invalid body → 400 invalid_request; 429 per user; provider 429/5xx/timeout → stable codes
+limits: Rate limit is in-memory (one process); no moderation beyond Gemini's filters
+example:
+// Flutter: ProxyAiClient(url: '$apiUrl/ai/complete', authToken: () => auth.accessToken())
+---

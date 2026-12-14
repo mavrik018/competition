@@ -3,6 +3,7 @@ src: lib/01_design_system/app_tokens.dart
 symbol: Gap
 origin: KA, TD
 desc: One spacing, radius, padding, motion and shadow scale shared by every component.
+keywords: spacing, radius, gap, tokens, design system
 use: Every app — use instead of magic numbers for padding, gaps, radii and durations
 in: none (constants)
 out: Gap.* / Radii.* doubles, Insets.* EdgeInsets, Motion.* durations and curves, AppShadows.soft/lifted/glow(Color)
@@ -22,6 +23,7 @@ src: lib/01_design_system/app_palette.dart
 symbol: AppPalette
 origin: SM, KA, CP, TD
 desc: Turns 1–4 brand colours into accessible light and dark colour schemes, plus success / warning / info colours.
+keywords: colors, palette, brand colors, semantic colors, success warning danger
 use: Branding an app quickly; any app that needs dark mode or status colours
 in: AppPalette(primary, secondary?, tertiary?, error?, success, warning, info); presets studyBlue, kitchenWarm, coupleNavy, taskIndigo
 out: .scheme(Brightness) → ColorScheme; .semantic(Brightness) → SemanticColors; SemanticColors.of(context)
@@ -42,6 +44,7 @@ src: lib/01_design_system/app_typography.dart
 symbol: AppTypography
 origin: SM
 desc: The Apple HIG type ramp mapped onto Material TextTheme roles, plus tabular (fixed-width) digits.
+keywords: fonts, typography, text styles, headings
 use: Consistent text sizes; timers and counters that must not jitter
 in: textTheme(color:, fontFamily:); tabular(TextStyle)
 out: TextTheme; TextStyle with tabular figures
@@ -61,6 +64,7 @@ src: lib/01_design_system/app_theme.dart
 symbol: AppTheme
 origin: KA, SM
 desc: A complete Material 3 theme (buttons, inputs, cards, sheets, dialogs, snackbars, navigation bar) from a palette.
+keywords: theme, material 3, light theme, dark theme, ThemeData
 use: The first line of every app
 in: (AppPalette, Brightness, {fontFamily, pageTransitionsTheme})
 out: ThemeData
@@ -80,6 +84,7 @@ src: lib/01_design_system/theme_mode_controller.dart
 symbol: themeModeProvider
 origin: SM
 desc: A persisted light / dark / system preference as a Riverpod Notifier.
+keywords: dark mode, theme toggle, theme persistence
 use: Any app with a theme switch in settings
 in: setMode(ThemeMode), toggle(platformBrightness)
 out: ThemeMode state, saved to SharedPreferences
@@ -99,6 +104,7 @@ src: lib/02_ui_elements/pressable.dart
 symbol: Pressable
 origin: KA, SM
 desc: Makes any custom card or row feel tappable: scales to 98% while pressed, optional dim, haptics.
+keywords: tap animation, press effect, scale on tap
 use: Custom cards, tiles and images that act as buttons
 in: child, onTap, onLongPress, scale, dimOnPress, haptic, semanticLabel
 out: Callbacks; button semantics only when interactive
@@ -118,6 +124,7 @@ src: lib/02_ui_elements/primary_button.dart
 symbol: PrimaryButton
 origin: SM, KA
 desc: Full-width call-to-action with loading, destructive, icon and disabled states.
+keywords: button, cta, loading button, submit button
 use: The main action of a screen (Save, Continue, Sign in)
 in: label, onPressed?, isLoading, destructive, icon, expand
 out: onPressed (ignored while loading)
@@ -137,6 +144,7 @@ src: lib/02_ui_elements/app_chip.dart
 symbol: AppChip
 origin: KA
 desc: Tinted category/filter pill with a selected glow and per-chip colour.
+keywords: chip, tag, pill, filter chip, badge
 use: Categories, tags, quick filters, colour-coded labels
 in: label, icon, selected, onTap, color
 out: onTap
@@ -156,6 +164,7 @@ src: lib/02_ui_elements/section_header.dart
 symbol: SectionHeader
 origin: KA
 desc: Small-caps section title with an optional icon and a "See all" action.
+keywords: section title, header, see all
 use: Grouping content on dashboards and lists
 in: title, icon, actionLabel, onAction, padding
 out: onAction
@@ -175,6 +184,7 @@ src: lib/02_ui_elements/search_field.dart
 symbol: SearchField
 origin: KA
 desc: Rounded search input with a clear (×) button that appears only while there is text.
+keywords: search bar, search input, debounce search
 use: Any searchable list
 in: controller?, hintText, onChanged, onSubmitted, focusNode, trailing
 out: onChanged (with '' on clear)
@@ -194,6 +204,7 @@ src: lib/02_ui_elements/radial_gauge.dart
 symbol: RadialGauge
 origin: SM
 desc: Progress ring with a centre label.
+keywords: gauge, progress ring, score dial, percentage
 use: Goals, completion, risk level, scores
 in: value 0..1, size, color?, trackColor?, strokeWidth, child, semanticLabel
 out: Painted ring; spoken percentage
@@ -213,6 +224,7 @@ src: lib/02_ui_elements/skeleton.dart
 symbol: SkeletonList
 origin: KA (rewritten)
 desc: Shimmering placeholders shaped like content.
+keywords: skeleton, shimmer, loading placeholder
 use: First load of lists and cards
 in: Shimmer(child), SkeletonBox(width, height, radius), SkeletonList(rows, rowHeight), SkeletonCardRow(height, cardWidth, cards)
 out: Animated placeholders
@@ -232,6 +244,7 @@ src: lib/02_ui_elements/fade_slide_in.dart
 symbol: FadeSlideIn
 origin: KA (rewritten)
 desc: Fade-and-rise entrance animation, staggered by index.
+keywords: entrance animation, fade in, staggered list
 use: Lists and dashboards appearing for the first time
 in: child, index, delayStep, duration, offset; Stagger(children, axis, spacing)
 out: Animated child
@@ -251,6 +264,7 @@ src: lib/02_ui_elements/flip_card.dart
 symbol: FlipCard
 origin: SM
 desc: 3D front/back flip, controlled declaratively.
+keywords: flashcard, flip card, card flip
 use: Flashcards, reveal answers, card games
 in: front, back, showBack, onTap, duration
 out: onTap
@@ -270,6 +284,7 @@ src: lib/02_ui_elements/swipe_action_tile.dart
 symbol: SwipeActionTile
 origin: TD
 desc: Swipe a row to reveal start/end actions; destructive actions collapse the row first.
+keywords: swipe to delete, swipe actions, dismissible
 use: Lists with delete / complete / archive
 in: child, startAction?, endAction? (SwipeAction(icon, color, onTriggered, label, dismisses)), revealWidth, borderRadius
 out: onTriggered
@@ -289,6 +304,7 @@ src: lib/02_ui_elements/activity_heatmap.dart
 symbol: ActivityHeatmap
 origin: SM
 desc: GitHub-style activity grid for any daily metric.
+keywords: heatmap, contribution graph, activity calendar, streak calendar
 use: Habits, study time, workouts, contributions
 in: values: Map<DateTime, num>, weeks, levelThresholds, color, tooltip, showLegend, today
 out: Grid with legend; helpers heatmapLevel, heatmapColumns, sumByDay
@@ -308,6 +324,7 @@ src: lib/02_ui_elements/simple_bar_chart.dart
 symbol: SimpleBarChart
 origin: NEW
 desc: Small bar chart with a target line and a highlighted bar.
+keywords: bar chart, histogram, chart
 use: Weekly totals, goals vs actual
 in: data: List<BarDatum(label, value)>, target, highlightIndex, height, colours, valueFormatter
 out: Animated bars with per-bar semantics
@@ -327,6 +344,7 @@ src: lib/02_ui_elements/spin_wheel.dart
 symbol: SpinWheel
 origin: KA (bug fixed)
 desc: Decision / prize wheel with ticks and a settle callback.
+keywords: spin wheel, random picker, prize wheel
 use: "What should we eat?", random pickers, gamified rewards
 in: slices: List<WheelSlice(label, color)>, controller (spinTo, spinRandom), onSettled(int), size, duration
 out: onSettled(index)
@@ -346,6 +364,7 @@ src: lib/02_ui_elements/markdown_view.dart
 symbol: MarkdownView
 origin: SM
 desc: Renders the Markdown subset AI replies and notes use, in the app's theme.
+keywords: markdown, rich text, render markdown, ai response
 use: AI answers, notes, help text
 in: data, selectable; markdownSpans(text, base, scheme)
 out: Styled widgets / TextSpans
