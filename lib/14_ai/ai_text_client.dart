@@ -30,6 +30,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../10_backend/app_exception.dart';
+
 /// An image sent with a request (vision / OCR / receipt reading).
 @immutable
 class AiImage {
@@ -123,7 +125,7 @@ class AiRequest {
 /// `rate_limited`, `timeout`, `network`, `content_blocked`,
 /// `provider_error`, `bad_response`.
 @immutable
-class AiFailure implements Exception {
+class AiFailure implements Exception, UserFacingError {
   const AiFailure(
     this.code,
     this.message, {
@@ -137,6 +139,26 @@ class AiFailure implements Exception {
 
   /// The original error or response body — for logs only.
   final Object? cause;
+
+  /// [message], except for `not_configured`, whose text is meant for the
+  /// developer (it names `--dart-define` flags).
+  @override
+  String get userMessage => code == 'not_configured'
+      ? 'AI features are not available right now.'
+      : message;
+
+  @override
+  AppErrorKind get errorKind => switch (code) {
+    'network' || 'timeout' || 'transport' => AppErrorKind.offline,
+    'unauthorized' => AppErrorKind.auth,
+    'rate_limited' => AppErrorKind.rateLimited,
+    'limit_reached' || 'quota_exceeded' => AppErrorKind.quotaExceeded,
+    'content_blocked' || 'invalid_request' => AppErrorKind.validation,
+    'provider_error' ||
+    'provider_timeout' ||
+    'bad_response' => AppErrorKind.server,
+    _ => AppErrorKind.unknown,
+  };
 
   @override
   String toString() => 'AiFailure($code: $message)';

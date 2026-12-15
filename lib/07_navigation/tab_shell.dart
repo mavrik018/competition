@@ -61,12 +61,32 @@ class TabShell extends StatefulWidget {
 /// Public so a parent holding a `GlobalKey<TabShellState>` can switch tabs
 /// (e.g. after a deep link).
 class TabShellState extends State<TabShell> {
-  late int _index = widget.initialIndex;
-  late final Set<int> _visited = {widget.initialIndex};
+  late int _index = _clamp(widget.initialIndex);
+  late final Set<int> _visited = {_index};
 
   int get index => _index;
 
+  int _clamp(int index) {
+    final last = widget.destinations.length - 1;
+    return last < 0 ? 0 : index.clamp(0, last);
+  }
+
+  /// Destinations can change while the shell is shown (e.g. tabs filtered
+  /// by role after sign-in). Keep the selected index in range and forget
+  /// visited tabs whose positions may now mean something else.
+  @override
+  void didUpdateWidget(TabShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.destinations.length != widget.destinations.length) {
+      _index = _clamp(_index);
+      _visited
+        ..clear()
+        ..add(_index);
+    }
+  }
+
   void select(int index) {
+    if (index < 0 || index >= widget.destinations.length) return;
     if (index == _index) {
       widget.onReselect?.call(index);
       return;

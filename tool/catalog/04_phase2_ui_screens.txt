@@ -145,15 +145,15 @@ origin: NEW
 desc: A whole validated form from a list of field specs or JSON.
 keywords: dynamic form, form builder, json form, crud form
 use: Surveys, registrations, intake and inspection forms, "report an issue"
-in: fields: [TextFieldSpec, NumberFieldSpec, ChoiceFieldSpec (dropdown, or chips when multiple), SwitchFieldSpec, DateFieldSpec, SliderFieldSpec] or FieldSpec.fromJson; initialValues; onSubmit(Map)
+in: fields: [TextFieldSpec, NumberFieldSpec (maxDecimals), ChoiceFieldSpec (dropdown, or chips when multiple), SwitchFieldSpec, DateFieldSpec (validator), TimeFieldSpec (validator), SliderFieldSpec] or FieldSpec.fromJson; initialValues; validator (cross-field); onSubmit(Map); errorMessage
 out: Typed values map (String, num, String/List<String>, bool, DateTime, double)
 deps: Flutter only
 integ: Put it in showAppBottomSheet; map values to your model
 cx: Low
 defend: Forms become data — a new form is a JSON list, not a new screen; the submit button shows a spinner while onSubmit runs
-tests: test/05_forms/dynamic_form_test.dart :: group:FieldSpec.fromJson ; test/05_forms/dynamic_form_test.dart :: group:DynamicForm
+tests: test/05_forms/dynamic_form_test.dart :: group:FieldSpec.fromJson ; test/05_forms/dynamic_form_test.dart :: group:DynamicForm ; test/05_forms/form_rules_test.dart :: all
 status: full
-edge: Empty text → null; required fields block submit with "<Label> is required"; numbers accept a comma decimal
+edge: Empty text → null; required fields block submit with "<Label> is required"; numbers accept a comma decimal; a cross-field validator message shows above the button; onSubmit errors keep the form open; new initialValues (OCR/AI prefill) update only changed fields; double submit ignored
 limits: No conditional fields or file fields
 example:
 DynamicForm(fields: [const TextFieldSpec(key: 'title', label: 'Title', required: true)], onSubmit: (v) => save(v['title']! as String))
@@ -165,13 +165,13 @@ origin: NEW
 desc: Additional validators for numbers with bounds, phone numbers, web addresses and whole-input patterns.
 keywords: phone validation, number validation, url validation
 use: Forms with amounts, contacts, links, codes
-in: Validators.number(min:, max:), phone(), url(), pattern(regex, message)
+in: Validators.number(min:, max:, maxDecimals:), phone(), url(), pattern(regex, message)
 out: String? Function(String?)
 deps: Pure Dart
 integ: Compose with required()
 cx: Low
 defend: pattern() anchors the regex to the whole input — a partial match is a classic validation hole
-tests: test/05_forms/dynamic_form_test.dart :: group:New validators
+tests: test/05_forms/dynamic_form_test.dart :: group:New validators ; test/05_forms/form_rules_test.dart :: name:Validators.number maxDecimals
 status: full
 edge: Empty input passes format validators by design
 limits: Phone check is length-based (7–15 digits), not per-country
@@ -271,9 +271,9 @@ deps: flutter_riverpod (AsyncValue)
 integ: items: ref.watch(crudProvider); onDelete/onRestore → CrudController
 cx: Low
 defend: Distinguishes "nothing yet" from "no matches"; Undo is a snackbar action calling onRestore
-tests: test/06_screen_templates/new_screens_test.dart :: group:CrudListScreen
+tests: test/06_screen_templates/new_screens_test.dart :: group:CrudListScreen ; test/06_screen_templates/list_shell_regressions_test.dart :: name:filters work without searchableText ; test/06_screen_templates/list_shell_regressions_test.dart :: name:failing Undo
 status: full
-edge: Pass onRefresh or the error state has no "Try again" (found while building a mini-app)
+edge: Pass onRefresh or the error state has no "Try again" (found while building a mini-app); filters/sorts work without searchableText; a failing Undo shows an error SnackBar
 limits: Loads the whole list; one swipe action
 example:
 CrudListScreen<Task>(title: 'Tasks', items: ref.watch(tasksProvider), idOf: (t) => t.id, titleOf: (t) => t.title, onAdd: add, onDelete: (t) => ctrl.delete(t.id), onRestore: ctrl.save, onRefresh: ctrl.reload)
@@ -402,19 +402,19 @@ TabShell(railBreakpoint: 840, destinations: tabs)
 src: lib/08_state_management/crud_controller.dart
 symbol: CrudController
 origin: NEW
-desc: AsyncNotifier for any list over any Repository: load, optimistic save, delete with undo, reload.
+desc: AsyncNotifier for any list over any Repository: load, optimistic save, delete with undo, reload — and it follows repository.watchAll(), so server-assigned ids, synced pulls and writes made elsewhere show up without reload().
 keywords: crud state, list controller, create update delete
 use: Every CRUD feature
-in: CrudController((ref) => repository, idOf:, sort:); save(item), delete(id), reload()
+in: CrudController((ref) => repository, idOf:, sort:, watch: true); save(item), delete(id), reload()
 out: AsyncValue<List<T>>; delete returns the removed item
 deps: flutter_riverpod
 integ: AsyncNotifierProvider<CrudController<T>, List<T>>(() => CrudController(...))
 cx: Low
 defend: Optimistic updates feel instant; on failure the previous list is restored and the error rethrown for the UI
-tests: test/08_state_management/crud_and_query_test.dart :: group:CrudController
+tests: test/08_state_management/crud_and_query_test.dart :: group:CrudController ; test/08_state_management/crud_sync_test.dart :: all
 status: full
-edge: Failed write rolls back; reload re-reads storage
-limits: Whole-list state (fine for thousands, not millions)
+edge: Failed write rolls back; repository updates during a write are applied (newest) when it finishes; a REST save that returns a server id replaces the temporary item; OfflineFirstRepository.sync() pulls appear automatically; watch errors keep the loaded list
+limits: Whole-list state (fine for thousands, not millions). With SupabaseRepository, watching uses Realtime (first snapshot only if Realtime is off); watch: false restores load-once behaviour
 example:
 final tasksProvider = AsyncNotifierProvider<CrudController<Task>, List<Task>>(() => CrudController((ref) => ref.watch(taskRepoProvider), idOf: (t) => t.id));
 ---

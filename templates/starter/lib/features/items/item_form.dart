@@ -1,14 +1,24 @@
 // Add / edit form in a bottom sheet, built from field specs (DynamicForm).
 // Add a field: add a spec here and read it in `_toItem`.
+//
+// The sheet stays open while [onSave] runs (button disabled, spinner); if
+// saving fails the typed values stay and the error shows above the button.
+// It closes only after a successful save.
 
 import 'package:{{app_name}}/toolkit/04_dialogs_and_sheets/bottom_sheets.dart';
 import 'package:{{app_name}}/toolkit/05_forms/dynamic_form.dart';
+import 'package:{{app_name}}/toolkit/10_backend/app_exception.dart';
 import 'package:flutter/material.dart';
 
 import 'item.dart';
 
-/// Returns the new or edited item, or null if the sheet was dismissed.
-Future<Item?> showItemForm(BuildContext context, {Item? existing}) =>
+/// Shows the form and saves through [onSave]. Returns the saved item, or
+/// null if the sheet was dismissed.
+Future<Item?> showItemForm(
+  BuildContext context, {
+  required Future<void> Function(Item item) onSave,
+  Item? existing,
+}) =>
     showAppBottomSheet<Item>(
       context,
       title: existing == null ? 'New item' : 'Edit item',
@@ -48,8 +58,12 @@ Future<Item?> showItemForm(BuildContext context, {Item? existing}) =>
                 'due': existing.due,
               },
         submitLabel: existing == null ? 'Add' : 'Save',
-        onSubmit: (values) =>
-            Navigator.pop(sheetContext, _toItem(values, existing)),
+        errorMessage: (error) => AppException.from(error).message,
+        onSubmit: (values) async {
+          final item = _toItem(values, existing);
+          await onSave(item); // throws → the sheet stays open with the error
+          if (sheetContext.mounted) Navigator.pop(sheetContext, item);
+        },
       ),
     );
 

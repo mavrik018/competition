@@ -156,10 +156,10 @@ use: Any AI feature; proxy mode for anything distributed
 in: --dart-define=AI_PROVIDER=gemini|openai|groq|openrouter|anthropic|proxy --dart-define=AI_API_KEY=… [AI_MODEL, AI_BASE_URL]
 out: AiTextClient; failures as AiFailure(code: unauthorized|rate_limited|timeout|network|content_blocked|bad_response|…)
 deps: http
-integ: ProviderScope(overrides: [aiTextClientProvider.overrideWithValue(aiClientFromEnvironment())])
+integ: ProviderScope(overrides: [aiTextClientProvider.overrideWithValue(aiClientFromEnvironment(authToken: auth.accessToken, onUnauthorized: auth.handleUnauthorized))]) — authToken is read before every proxy request, so refreshed tokens and sign-out are followed
 cx: Low
 defend: Keys come only from --dart-define (never in source); direct keys are for local demos — ship ProxyAiClient so the key stays server-side; one retry on 429/5xx; provider text kept out of user messages
-tests: test/14_ai/ai_providers_test.dart :: all
+tests: test/14_ai/ai_providers_test.dart :: all ; test/14_ai/proxy_auth_and_errors_test.dart :: group:proxy authentication
 status: partial+external | request/response mapping tested with MockClient; no live provider call was made
 edge: No key → demo client that says so; refusals/safety → content_blocked; token floor for reasoning models; non-JSON 200 → bad_response
 limits: No streaming; a key passed with --dart-define is extractable from the app binary

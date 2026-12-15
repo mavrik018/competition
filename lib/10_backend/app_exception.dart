@@ -31,6 +31,16 @@ import 'dart:async';
 /// Maps one backend's errors; returns null for errors it does not know.
 typedef AppErrorTranslator = AppException? Function(Object error);
 
+/// Implemented by failure types whose message was written for users
+/// (`AiFailure`, `EdgeFunctionFailure`, `LocationException`), so
+/// [AppException.from] keeps their wording and kind without needing a
+/// registered translator. Implement it on your own exceptions too. Never
+/// put server internals or raw provider text in [userMessage].
+abstract interface class UserFacingError {
+  String get userMessage;
+  AppErrorKind get errorKind;
+}
+
 enum AppErrorKind {
   /// Credentials, session or sign-up problems.
   auth,
@@ -92,6 +102,13 @@ class AppException implements Exception {
 
   static AppException from(Object error) {
     if (error is AppException) return error;
+    if (error is UserFacingError) {
+      return AppException(
+        error.userMessage,
+        kind: error.errorKind,
+        cause: error,
+      );
+    }
     for (final translate in _translators) {
       final mapped = translate(error);
       if (mapped != null) return mapped;

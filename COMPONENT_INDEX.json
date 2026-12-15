@@ -188,9 +188,10 @@
    "readiness": "full",
    "readiness_note": null,
    "tests": {
-    "count": 5,
+    "count": 6,
     "files": [
-     "test/01_design_system/theme_mode_controller_test.dart"
+     "test/01_design_system/theme_mode_controller_test.dart",
+     "test/06_screen_templates/list_shell_regressions_test.dart"
     ]
    },
    "edge_cases": "Unknown stored values parse to null → system; save failures keep the mode for the session",
@@ -1459,13 +1460,14 @@
    "readiness": "full",
    "readiness_note": null,
    "tests": {
-    "count": 2,
+    "count": 3,
     "files": [
      "test/07_navigation/navigation_test.dart",
-     "test/06_screen_templates/responsive_layout_test.dart"
+     "test/06_screen_templates/responsive_layout_test.dart",
+     "test/06_screen_templates/list_shell_regressions_test.dart"
     ]
    },
-   "edge_cases": "Re-selecting a tab calls onReselect (e.g. scroll to top)",
+   "edge_cases": "Re-selecting a tab calls onReselect (e.g. scroll to top); if destinations shrink (role-filtered tabs) the index is clamped",
    "limitations": "No per-tab navigation stacks (use go_router's StatefulShellRoute for that)",
    "related": [],
    "example": "TabShell(destinations: [TabDestination(label: 'Home', icon: Icons.home, builder: (_) => const HomeScreen()), TabDestination(label: 'Settings', icon: Icons.settings, builder: (_) => const SettingsScreen())])",
@@ -1974,7 +1976,7 @@
     "dart-define"
    ],
    "use_cases": "Any app using Supabase",
-   "inputs": "--dart-define=SUPABASE_URL=… --dart-define=SUPABASE_PUBLISHABLE_KEY=…",
+   "inputs": "--dart-define=SUPABASE_URL=… --dart-define=SUPABASE_PUBLISHABLE_KEY=… (legacy SUPABASE_ANON_KEY also accepted)",
    "outputs": "initializeSupabase() → String? error; supabaseClientProvider, authStateProvider, currentUserProvider, userIdChanges(client)",
    "dependencies": "supabase_flutter, flutter_riverpod",
    "integration": "await initializeSupabase() in main; show a \"can't connect\" screen on error",
@@ -2019,12 +2021,13 @@
    "readiness": "full",
    "readiness_note": null,
    "tests": {
-    "count": 4,
+    "count": 9,
     "files": [
-     "test/10_backend/backend_test.dart"
+     "test/10_backend/backend_test.dart",
+     "test/14_ai/proxy_auth_and_errors_test.dart"
     ]
    },
-   "edge_cases": "Retryable auth fetch → offline; Postgres codes → validation/permission",
+   "edge_cases": "UserFacingError types (AiFailure, EdgeFunctionFailure, LocationException, your own) keep their message and kind; ApiException and Supabase errors via registered translators; unknown errors get a generic sentence (no internals)",
    "limitations": "English messages",
    "related": [],
    "example": "} catch (e, st) { final f = AppException.from(e); context.showError(f.message, error: e, stackTrace: st); }",
@@ -3080,7 +3083,7 @@
     "crud form"
    ],
    "use_cases": "Surveys, registrations, intake and inspection forms, \"report an issue\"",
-   "inputs": "fields: [TextFieldSpec, NumberFieldSpec, ChoiceFieldSpec (dropdown, or chips when multiple), SwitchFieldSpec, DateFieldSpec, SliderFieldSpec] or FieldSpec.fromJson; initialValues; onSubmit(Map)",
+   "inputs": "fields: [TextFieldSpec, NumberFieldSpec (maxDecimals), ChoiceFieldSpec (dropdown, or chips when multiple), SwitchFieldSpec, DateFieldSpec (validator), TimeFieldSpec (validator), SliderFieldSpec] or FieldSpec.fromJson; initialValues; validator (cross-field); onSubmit(Map); errorMessage",
    "outputs": "Typed values map (String, num, String/List<String>, bool, DateTime, double)",
    "dependencies": "Flutter only",
    "integration": "Put it in showAppBottomSheet; map values to your model",
@@ -3088,12 +3091,13 @@
    "readiness": "full",
    "readiness_note": null,
    "tests": {
-    "count": 4,
+    "count": 8,
     "files": [
-     "test/05_forms/dynamic_form_test.dart"
+     "test/05_forms/dynamic_form_test.dart",
+     "test/05_forms/form_rules_test.dart"
     ]
    },
-   "edge_cases": "Empty text → null; required fields block submit with \"<Label> is required\"; numbers accept a comma decimal",
+   "edge_cases": "Empty text → null; required fields block submit with \"<Label> is required\"; numbers accept a comma decimal; a cross-field validator message shows above the button; onSubmit errors keep the form open; new initialValues (OCR/AI prefill) update only changed fields; double submit ignored",
    "limitations": "No conditional fields or file fields",
    "related": [],
    "example": "DynamicForm(fields: [const TextFieldSpec(key: 'title', label: 'Title', required: true)], onSubmit: (v) => save(v['title']! as String))",
@@ -3117,7 +3121,7 @@
     "url validation"
    ],
    "use_cases": "Forms with amounts, contacts, links, codes",
-   "inputs": "Validators.number(min:, max:), phone(), url(), pattern(regex, message)",
+   "inputs": "Validators.number(min:, max:, maxDecimals:), phone(), url(), pattern(regex, message)",
    "outputs": "String? Function(String?)",
    "dependencies": "Pure Dart",
    "integration": "Compose with required()",
@@ -3125,9 +3129,10 @@
    "readiness": "full",
    "readiness_note": null,
    "tests": {
-    "count": 4,
+    "count": 5,
     "files": [
-     "test/05_forms/dynamic_form_test.dart"
+     "test/05_forms/dynamic_form_test.dart",
+     "test/05_forms/form_rules_test.dart"
     ]
    },
    "edge_cases": "Empty input passes format validators by design",
@@ -3316,12 +3321,13 @@
    "readiness": "full",
    "readiness_note": null,
    "tests": {
-    "count": 2,
+    "count": 4,
     "files": [
-     "test/06_screen_templates/new_screens_test.dart"
+     "test/06_screen_templates/new_screens_test.dart",
+     "test/06_screen_templates/list_shell_regressions_test.dart"
     ]
    },
-   "edge_cases": "Pass onRefresh or the error state has no \"Try again\" (found while building a mini-app)",
+   "edge_cases": "Pass onRefresh or the error state has no \"Try again\" (found while building a mini-app); filters/sorts work without searchableText; a failing Undo shows an error SnackBar",
    "limitations": "Loads the whole list; one swipe action",
    "related": [],
    "example": "CrudListScreen<Task>(title: 'Tasks', items: ref.watch(tasksProvider), idOf: (t) => t.id, titleOf: (t) => t.title, onAdd: add, onDelete: (t) => ctrl.delete(t.id), onRestore: ctrl.save, onRefresh: ctrl.reload)",
@@ -3561,14 +3567,14 @@
    "symbols": [
     "CrudController"
    ],
-   "description": "AsyncNotifier for any list over any Repository: load, optimistic save, delete with undo, reload.",
+   "description": "AsyncNotifier for any list over any Repository: load, optimistic save, delete with undo, reload — and it follows repository.watchAll(), so server-assigned ids, synced pulls and writes made elsewhere show up without reload().",
    "keywords": [
     "crud state",
     "list controller",
     "create update delete"
    ],
    "use_cases": "Every CRUD feature",
-   "inputs": "CrudController((ref) => repository, idOf:, sort:); save(item), delete(id), reload()",
+   "inputs": "CrudController((ref) => repository, idOf:, sort:, watch: true); save(item), delete(id), reload()",
    "outputs": "AsyncValue<List<T>>; delete returns the removed item",
    "dependencies": "flutter_riverpod",
    "integration": "AsyncNotifierProvider<CrudController<T>, List<T>>(() => CrudController(...))",
@@ -3576,13 +3582,14 @@
    "readiness": "full",
    "readiness_note": null,
    "tests": {
-    "count": 4,
+    "count": 8,
     "files": [
-     "test/08_state_management/crud_and_query_test.dart"
+     "test/08_state_management/crud_and_query_test.dart",
+     "test/08_state_management/crud_sync_test.dart"
     ]
    },
-   "edge_cases": "Failed write rolls back; reload re-reads storage",
-   "limitations": "Whole-list state (fine for thousands, not millions)",
+   "edge_cases": "Failed write rolls back; repository updates during a write are applied (newest) when it finishes; a REST save that returns a server id replaces the temporary item; OfflineFirstRepository.sync() pulls appear automatically; watch errors keep the loaded list",
+   "limitations": "Whole-list state (fine for thousands, not millions). With SupabaseRepository, watching uses Realtime (first snapshot only if Realtime is off); watch: false restores load-once behaviour",
    "related": [],
    "example": "final tasksProvider = AsyncNotifierProvider<CrudController<Task>, List<Task>>(() => CrudController((ref) => ref.watch(taskRepoProvider), idOf: (t) => t.id));",
    "details": "docs/CATALOG_DETAILED.md#c95"
@@ -4773,7 +4780,7 @@
    "inputs": "complete(AiRequest(prompt, system, history, images, maxTokens, json))",
    "outputs": "Future<String> or AiFailure(code, message, retryable)",
    "dependencies": "flutter_riverpod; ai_edge_function_client.dart adds supabase_flutter (via EdgeFunctionClient)",
-   "integration": "Override aiTextClientProvider with aiClientFromEnvironment() (137), EdgeFunctionAiClient(EdgeFunctionClient.supabase(client)) or FakeAiTextClient for tests/demos",
+   "integration": "Override aiTextClientProvider with aiClientFromEnvironment(authToken:, onUnauthorized:) (137; omit both without login), EdgeFunctionAiClient(EdgeFunctionClient.supabase(client)) or FakeAiTextClient for tests/demos",
    "effort": "Low",
    "readiness": "partial+external",
    "readiness_note": "contract and edge client tested with fakes; a real model needs a key or a deployed server",
@@ -4869,7 +4876,7 @@
    "readiness": "partial+external",
    "readiness_note": "8 Deno tests with a fake fetch; a live Gemini call is not tested; needs a Supabase project and key",
    "tests": {
-    "count": 8,
+    "count": 9,
     "files": [
      "supabase/functions/ai-complete/index_test.ts"
     ]
@@ -5308,14 +5315,15 @@
    "inputs": "--dart-define=AI_PROVIDER=gemini|openai|groq|openrouter|anthropic|proxy --dart-define=AI_API_KEY=… [AI_MODEL, AI_BASE_URL]",
    "outputs": "AiTextClient; failures as AiFailure(code: unauthorized|rate_limited|timeout|network|content_blocked|bad_response|…)",
    "dependencies": "http",
-   "integration": "ProviderScope(overrides: [aiTextClientProvider.overrideWithValue(aiClientFromEnvironment())])",
+   "integration": "ProviderScope(overrides: [aiTextClientProvider.overrideWithValue(aiClientFromEnvironment(authToken: auth.accessToken, onUnauthorized: auth.handleUnauthorized))]) — authToken is read before every proxy request, so refreshed tokens and sign-out are followed",
    "effort": "Low",
    "readiness": "partial+external",
    "readiness_note": "request/response mapping tested with MockClient; no live provider call was made",
    "tests": {
-    "count": 19,
+    "count": 22,
     "files": [
-     "test/14_ai/ai_providers_test.dart"
+     "test/14_ai/ai_providers_test.dart",
+     "test/14_ai/proxy_auth_and_errors_test.dart"
     ]
    },
    "edge_cases": "No key → demo client that says so; refusals/safety → content_blocked; token floor for reasoning models; non-JSON 200 → bad_response",

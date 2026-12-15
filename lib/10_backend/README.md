@@ -5,7 +5,8 @@ Supabase (auth, database errors, Edge Functions, Storage, Realtime), connectivit
 | File | Component | Source | Deps |
 |---|---|---|---|
 | `supabase_bootstrap.dart` | `initializeSupabase`, `SupabaseConfig`, `supabaseClientProvider`, `authStateProvider`, `currentUserProvider`, `userIdChanges` | Cookly `supabase_client.dart` | supabase_flutter, flutter_riverpod |
-| `app_exception.dart` | `AppException`, `AppErrorKind` | Cookly + StudyBuddies + TaskFlow | supabase_flutter |
+| `app_exception.dart` | `AppException`, `AppErrorKind`, `UserFacingError` | Cookly + StudyBuddies + TaskFlow | none (pure Dart) |
+| `supabase_errors.dart` | `translateSupabaseError` (Postgres codes, PostgREST, Storage, Functions, auth → `AppException`; registered by `initializeSupabase`) | Cookly | supabase_flutter |
 | `auth_service.dart` | `AuthService`, `AppleSignInResult`, `generateNonce`, `sha256Hex` | StudyBuddies + Cookly | supabase_flutter, sign_in_with_apple, crypto |
 | `edge_function_client.dart` | `EdgeFunctionClient`, `EdgeFunctionFailure` | StudyBuddies `ai_edge_client.dart`, `ai_failure.dart` | supabase_flutter |
 | `storage_uploader.dart` | `StorageUploader`, `UploadHandle`, `storagePath`, `SignedUrlCache` | Couple `upload_manager.dart`, `signed_url_cache.dart` | supabase_flutter |

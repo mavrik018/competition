@@ -37,6 +37,11 @@ from pydantic import BaseModel, Field, ValidationError
 
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp", "image/heic"}
+MAX_OUTPUT_TOKENS = 4096
+# Gemini's thinking models count their reasoning against maxOutputTokens, so
+# a tiny client limit (a 50-token label) could leave no room for the answer.
+# Requests are raised to this floor; the model still stops when it is done.
+MIN_OUTPUT_TOKENS = int(os.environ.get("AI_MIN_OUTPUT_TOKENS", "2048"))
 
 
 class Turn(BaseModel):
@@ -86,7 +91,8 @@ def gemini_body(req: AiRequest) -> dict[str, Any]:
         contents[-1]["parts"].extend(parts)
     else:
         contents.append({"role": "user", "parts": parts})
-    config: dict[str, Any] = {"maxOutputTokens": max(1, min(req.maxTokens, 4096))}
+    tokens = min(MAX_OUTPUT_TOKENS, max(req.maxTokens, MIN_OUTPUT_TOKENS, 1))
+    config: dict[str, Any] = {"maxOutputTokens": tokens}
     if req.json_:
         config["responseMimeType"] = "application/json"
     body: dict[str, Any] = {"contents": contents, "generationConfig": config}

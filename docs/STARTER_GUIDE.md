@@ -14,25 +14,18 @@ From the toolkit folder:
 ```bash
 dart run tool/create_app.dart green_route --dir .. --title "Green Route"
 ```
-Options: `--org com.team`, `--platforms android,ios,web,windows` (default), `--minimal` (see below). It takes about a minute and produces a **self-contained app — the toolkit's code is copied in, nothing is imported from the toolkit package**:
+Options: `--org com.team`, `--platforms android,ios,web,windows` (default), `--with <component,...>` (extra blocks), `--all` (see below). It takes about a minute and produces a **self-contained app — the selected toolkit code is copied in, nothing is imported from the toolkit package**:
 1. runs `flutter create` for the platforms,
 2. copies the starter (`templates/starter`) into `lib/` and `test/`,
-3. copies the toolkit's source into **`lib/toolkit/`** (all 14 folders with their READMEs; with `--minimal`, only the 35 files the starter uses),
+3. copies into **`lib/toolkit/`** only the toolkit files the starter uses plus the `--with` blocks, and every toolkit file those import (with their folder READMEs); `--all` copies all 14 folders,
 4. copies the toolkit tests for the copied files into `test/toolkit/` and the toolkit's lint rules (`analysis_options.yaml`),
 5. adds exactly the packages the copied code imports to `pubspec.yaml`, with the toolkit's Dart SDK constraint,
-6. enables Android core library desugaring if the reminders plugin was copied (without it the APK build fails), and copies `supabase/functions/ai-complete` if the AI client was copied,
+6. enables Android core library desugaring if the reminders plugin was copied (without it the APK build fails), and copies `supabase/functions/ai-complete` if the Supabase AI client was copied,
 7. runs `flutter pub get`.
 
 Imports inside your app are your own package: `package:green_route/toolkit/06_screen_templates/crud_list_screen.dart` (the CATALOG's `package:competition_toolkit/` becomes `package:<your_app>/toolkit/`). The copied files are yours — read, edit or delete them; the toolkit folder can even be moved or deleted afterwards.
 
-**Full or minimal?**
-
-| | Default (full) | `--minimal` |
-|---|---|---|
-| Copied | all 127 toolkit files, 28 toolkit test files | 35 files the starter needs, 6 test files |
-| Packages | all 23 toolkit packages (camera, OCR, payments, …) | 4 (`flutter_riverpod`, `shared_preferences`, `cupertino_icons` + a test helper) |
-| Tests in the new app | 405 | 49 |
-| Best when | you want everything at hand during the competition | you want a lean app where every file is one you can explain |
+**Selective (default) or everything?** The default copies only what the starter and your `--with` blocks need, so every file and package in the app is one you can explain. `--all` copies every toolkit file and package (useful for browsing, not for a competition app). `--minimal` is accepted as an alias of the default.
 
 Add parts to any app later (copies the files, what they import, their tests and packages; files already in the app are never overwritten):
 ```bash
@@ -130,7 +123,7 @@ Each template takes data and callbacks; add it as a tab in `app.dart` or push it
 | Code verification | `OtpVerificationScreen(destination: email, onVerify: verify, onResend: resend)` |
 | First-run | `OnboardingPager(slides: [...], onFinish: done)` |
 
-Imports follow the folder: `package:<your_app>/toolkit/06_screen_templates/<file>.dart` (made with `--minimal`? copy the screen first: `dart run tool/add_component.dart --app <your app> 06_screen_templates`). Full parameters: [CATALOG.md](../CATALOG.md) (#36–38, #85–93).
+Imports follow the folder: `package:<your_app>/toolkit/06_screen_templates/<file>.dart` (not copied yet? `dart run tool/add_component.dart --app <your app> 06_screen_templates`). Full parameters: [CATALOG.md](../CATALOG.md) (#36–38, #85–93).
 
 **Rule that avoids a crash:** keep the single `ProviderScope` in `main.dart` above `MaterialApp`. A `ProviderScope` placed inside a screen is invisible to routes it pushes (bottom sheets, detail pages) → "No ProviderScope found".
 

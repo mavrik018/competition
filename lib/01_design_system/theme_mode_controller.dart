@@ -31,7 +31,8 @@ class ThemeModeController extends Notifier<ThemeMode> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final saved = parse(prefs.getString(storageKey));
-      if (saved != null && !_changedByUser) state = saved;
+      // The provider may have been disposed while prefs loaded.
+      if (saved != null && !_changedByUser && ref.mounted) state = saved;
     } catch (error) {
       debugPrint('ThemeModeController: could not read saved mode: $error');
     }

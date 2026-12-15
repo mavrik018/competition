@@ -51,7 +51,7 @@ A complete Material 3 theme (buttons, inputs, cards, sheets, dialogs, snackbars,
 
 <a id="c5"></a>
 ### 5. ThemeModeController
-`lib/01_design_system/theme_mode_controller.dart` · State module · ✅ 5 tests · Low  
+`lib/01_design_system/theme_mode_controller.dart` · State module · ✅ 6 tests · Low  
 A persisted light / dark / system preference as a Riverpod Notifier.  
 **Keywords:** dark mode, theme toggle, theme persistence  
 **Use:** Any app with a theme switch in settings  
@@ -443,7 +443,7 @@ TextEditingController that styles Markdown live while typing.
 
 <a id="c82"></a>
 ### 82. DynamicForm + FieldSpec
-`lib/05_forms/dynamic_form.dart` · Form · ✅ 4 tests · Low  
+`lib/05_forms/dynamic_form.dart` · Form · ✅ 8 tests · Low  
 A whole validated form from a list of field specs or JSON.  
 **Keywords:** dynamic form, form builder, json form, crud form  
 **Use:** Surveys, registrations, intake and inspection forms, "report an issue"  
@@ -453,7 +453,7 @@ A whole validated form from a list of field specs or JSON.
 
 <a id="c83"></a>
 ### 83. Validators: number, phone, url, pattern
-`lib/05_forms/validators.dart` · Form · ✅ 4 tests · Low  
+`lib/05_forms/validators.dart` · Form · ✅ 5 tests · Low  
 Additional validators for numbers with bounds, phone numbers, web addresses and whole-input patterns.  
 **Keywords:** phone validation, number validation, url validation  
 **Use:** Forms with amounts, contacts, links, codes  
@@ -558,7 +558,7 @@ Home screen: greeting, responsive stats grid, highlight card, sections and pull-
 
 <a id="c88"></a>
 ### 88. CrudListScreen + SearchFilterBar
-`lib/06_screen_templates/crud_list_screen.dart`, `lib/06_screen_templates/search_filter_bar.dart` · Screen template · ✅ 2 tests · Low  
+`lib/06_screen_templates/crud_list_screen.dart`, `lib/06_screen_templates/search_filter_bar.dart` · Screen template · ✅ 4 tests · Low  
 A full "list of my things": search, filter chips, sort sheet, add button, swipe-delete with Undo, and loading/empty/no-match/error states.  
 **Keywords:** crud list, search filter, list screen, admin list  
 **Use:** Tasks, expenses, inventory, contacts, bookings — most CRUD screens  
@@ -621,7 +621,7 @@ Settings screen from typed items: toggles, choices (picker sheet), links and des
 
 <a id="c39"></a>
 ### 39. TabShell
-`lib/07_navigation/tab_shell.dart` · Navigation · ✅ 2 tests · Low  
+`lib/07_navigation/tab_shell.dart` · Navigation · ✅ 3 tests · Low  
 Bottom-tab frame that keeps each tab's state; switches to a NavigationRail on wide screens.  
 **Keywords:** bottom navigation, tabs, app shell  
 **Use:** The main shell of most apps (3–5 top-level sections)  
@@ -745,13 +745,13 @@ Delays an action until input has been quiet for a moment.
 
 <a id="c95"></a>
 ### 95. CrudController
-`lib/08_state_management/crud_controller.dart` · State module · ✅ 4 tests · Low  
-AsyncNotifier for any list over any Repository: load, optimistic save, delete with undo, reload.  
+`lib/08_state_management/crud_controller.dart` · State module · ✅ 8 tests · Low  
+AsyncNotifier for any list over any Repository: load, optimistic save, delete with undo, reload — and it follows repository.watchAll(), so server-assigned ids, synced pulls and writes made elsewhere show up without reload().  
 **Keywords:** crud state, list controller, create update delete  
 **Use:** Every CRUD feature  
 **Needs:** flutter_riverpod  
 **Wire:** AsyncNotifierProvider<CrudController<T>, List<T>>(() => CrudController(...))  
-**Limits:** Whole-list state (fine for thousands, not millions)
+**Limits:** Whole-list state (fine for thousands, not millions). With SupabaseRepository, watching uses Realtime (first snapshot only if Realtime is off); watch: false restores load-once behaviour
 
 <a id="c96"></a>
 ### 96. ListQuery / applyListQuery
@@ -852,7 +852,7 @@ Initialises Supabase from --dart-define values and exposes client, auth-state an
 
 <a id="c54"></a>
 ### 54. AppException
-`lib/10_backend/app_exception.dart` · Backend integration · ✅ 4 tests · Low  
+`lib/10_backend/app_exception.dart` · Backend integration · ✅ 9 tests · Low  
 Turns any backend error into a user-safe message plus a kind (offline, auth, validation, permission, quota…).  
 **Keywords:** error handling, user-friendly errors, exception mapping  
 **Use:** Every catch block that shows something to the user  
@@ -1392,7 +1392,7 @@ The provider-agnostic contract every AI feature uses: AiRequest (prompt, system,
 **Keywords:** ai interface, llm client, prompt, completion, fake ai, demo mode, supabase ai, edge function, vision request, ai error handling  
 **Use:** Any AI feature (pick the implementation in one place)  
 **Needs:** flutter_riverpod; ai_edge_function_client.dart adds supabase_flutter (via EdgeFunctionClient)  
-**Wire:** Override aiTextClientProvider with aiClientFromEnvironment() (137), EdgeFunctionAiClient(EdgeFunctionClient.supabase(client)) or FakeAiTextClient for tests/demos  
+**Wire:** Override aiTextClientProvider with aiClientFromEnvironment(authToken:, onUnauthorized:) (137; omit both without login), EdgeFunctionAiClient(EdgeFunctionClient.supabase(client)) or FakeAiTextClient for tests/demos  
 **Limits:** No streaming (contract and edge client tested with fakes; a real model needs a key or a deployed server)  
 **Related:** 137 AI providers, 127 AI Assistant, 128 ai-complete, 138 AI JSON, 139 AI Chat
 
@@ -1408,12 +1408,12 @@ Summarise, classify, extract fields and rephrase — each with validated output,
 
 <a id="c137"></a>
 ### 137. AI providers (Gemini / OpenAI-compatible / Anthropic / proxy)
-`lib/14_ai/ai_providers.dart` · AI module · 🟡🔌 19 tests · Low  
+`lib/14_ai/ai_providers.dart` · AI module · 🟡🔌 22 tests · Low  
 Real AiTextClient implementations over HTTP — Gemini, OpenAI-compatible (OpenAI, Groq, OpenRouter, Ollama…), Anthropic, or your own server proxy — chosen by --dart-define, with a labelled demo fallback.  
 **Keywords:** llm, gemini, openai, groq, openrouter, claude, anthropic, ollama, api key, dart-define, proxy, ai backend, vision, images  
 **Use:** Any AI feature; proxy mode for anything distributed  
 **Needs:** http  
-**Wire:** ProviderScope(overrides: [aiTextClientProvider.overrideWithValue(aiClientFromEnvironment())])  
+**Wire:** ProviderScope(overrides: [aiTextClientProvider.overrideWithValue(aiClientFromEnvironment(authToken: auth.accessToken, onUnauthorized: auth.handleUnauthorized))]) — authToken is read before every proxy request, so refreshed tokens and sign-out are followed  
 **Limits:** No streaming; a key passed with --dart-define is extractable from the app binary (request/response mapping tested with MockClient; no live provider call was made)  
 **Related:** 126 AI Text Client, 127 AI Assistant, 139 AI Chat, 142 FastAPI AI proxy, 128 ai-complete
 
@@ -1480,7 +1480,7 @@ The server half of ProxyAiClient for a FastAPI backend: auth via your dependency
 
 <a id="c128"></a>
 ### 128. ai-complete Edge Function
-`supabase/functions/ai-complete/index.ts` · AI module · 🟡🔌 8 tests · Medium  
+`supabase/functions/ai-complete/index.ts` · AI module · 🟡🔌 9 tests · Medium  
 Server function that verifies the user, validates input, calls Gemini with a server-held key and returns the standard envelope.  
 **Keywords:** supabase edge function, deno, ai backend, server-side key, gemini proxy  
 **Use:** Behind EdgeFunctionAiClient  

@@ -29,9 +29,11 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'app_exception.dart';
+
 /// A failed function call, ready to show: [message] is user-safe.
 @immutable
-class EdgeFunctionFailure implements Exception {
+class EdgeFunctionFailure implements Exception, UserFacingError {
   const EdgeFunctionFailure({
     required this.code,
     required this.message,
@@ -51,6 +53,21 @@ class EdgeFunctionFailure implements Exception {
 
   bool get isLimitReached => code == 'limit_reached';
   bool get isUnauthorized => code == 'unauthorized';
+
+  @override
+  String get userMessage => message;
+
+  @override
+  AppErrorKind get errorKind => switch (code) {
+    'transport' => AppErrorKind.offline,
+    'unauthorized' => AppErrorKind.auth,
+    'forbidden' => AppErrorKind.permission,
+    'rate_limited' => AppErrorKind.rateLimited,
+    'limit_reached' => AppErrorKind.quotaExceeded,
+    'invalid_request' => AppErrorKind.validation,
+    'provider_error' || 'bad_response' => AppErrorKind.server,
+    _ => AppErrorKind.unknown,
+  };
 
   factory EdgeFunctionFailure.fromEnvelope(
     Map<String, dynamic> error, {

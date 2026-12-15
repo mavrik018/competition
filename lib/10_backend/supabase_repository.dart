@@ -71,10 +71,13 @@ class SupabaseRepository<T> implements Repository<T> {
   });
 
   @override
-  Stream<List<T>> watchAll() => _client
-      .from(table)
-      .stream(primaryKey: [idColumn])
-      .map((rows) => [for (final row in rows) fromRow(row)]);
+  Stream<List<T>> watchAll() {
+    final stream = _client.from(table).stream(primaryKey: [idColumn]);
+    final ordered = orderBy == null
+        ? stream
+        : stream.order(orderBy!, ascending: ascending);
+    return ordered.map((rows) => [for (final row in rows) fromRow(row)]);
+  }
 
   @override
   Future<void> save(T item) =>

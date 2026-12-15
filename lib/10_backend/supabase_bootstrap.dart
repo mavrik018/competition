@@ -18,6 +18,7 @@
 ///
 /// // flutter run --dart-define=SUPABASE_URL=https://xyz.supabase.co \
 /// //             --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+/// // (the older name SUPABASE_ANON_KEY is accepted too)
 /// ```
 ///
 /// The publishable (anon) key is designed to ship in apps; row-level
@@ -34,8 +35,11 @@ import 'supabase_errors.dart';
 
 abstract final class SupabaseConfig {
   static const url = String.fromEnvironment('SUPABASE_URL');
+  /// `SUPABASE_PUBLISHABLE_KEY`, or the legacy name `SUPABASE_ANON_KEY`
+  /// (Supabase renamed the anon key; both values work).
   static const publishableKey = String.fromEnvironment(
     'SUPABASE_PUBLISHABLE_KEY',
+    defaultValue: String.fromEnvironment('SUPABASE_ANON_KEY'),
   );
 
   static bool get isConfigured => url.isNotEmpty && publishableKey.isNotEmpty;
@@ -51,7 +55,7 @@ Future<String?> initializeSupabase({
 }) async {
   if (url.isEmpty || publishableKey.isEmpty) {
     return 'Supabase is not configured. Pass SUPABASE_URL and '
-        'SUPABASE_PUBLISHABLE_KEY with --dart-define.';
+        'SUPABASE_PUBLISHABLE_KEY (or SUPABASE_ANON_KEY) with --dart-define.';
   }
   AppException.registerTranslator(translateSupabaseError);
   try {

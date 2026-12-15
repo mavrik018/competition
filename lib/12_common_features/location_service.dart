@@ -27,6 +27,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../10_backend/app_exception.dart';
 import '../11_utilities/geo.dart';
 
 class GeoPoint {
@@ -52,9 +53,17 @@ class GeoPoint {
 
 enum LocationProblem { servicesDisabled, denied, deniedForever, unavailable }
 
-class LocationException implements Exception {
+class LocationException implements Exception, UserFacingError {
   const LocationException(this.problem);
   final LocationProblem problem;
+
+  @override
+  String get userMessage => message;
+
+  @override
+  AppErrorKind get errorKind => problem == LocationProblem.unavailable
+      ? AppErrorKind.unknown
+      : AppErrorKind.permission;
 
   String get message => switch (problem) {
     LocationProblem.servicesDisabled =>

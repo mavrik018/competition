@@ -1,8 +1,9 @@
-// Starter tests: forms (valid + invalid input), empty / error states,
+// Starter tests: forms (valid + invalid input, failed save), empty / error states,
 // navigation between tabs, persistence across a restart, and settings.
 // Storage is swapped through the provider — the screens never change.
 
 import 'package:{{app_name}}/toolkit/09_persistence/repository.dart';
+import 'package:{{app_name}}/toolkit/10_backend/app_exception.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +13,23 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import 'package:{{app_name}}/app.dart';
 import 'package:{{app_name}}/features/items/item.dart';
 import 'package:{{app_name}}/features/items/items_providers.dart';
+
+/// Saves fail (with a user-safe message) until [fail] is cleared.
+class _SaveFails extends InMemoryRepository<Item> {
+  _SaveFails({required super.idOf});
+  bool fail = true;
+
+  @override
+  Future<void> save(Item item) async {
+    if (fail) {
+      throw const AppException(
+        'That item already exists.',
+        kind: AppErrorKind.validation,
+      );
+    }
+    return super.save(item);
+  }
+}
 
 /// A repository whose reads always fail — to test the error state.
 class FailingRepository implements Repository<Item> {
@@ -119,6 +137,28 @@ void main() {
     await tester.tap(find.text('Items'));
     await tester.pumpAndSettle();
     expect(find.text('Survives restart'), findsOneWidget);
+  });
+
+  testWidgets('a failed save keeps the form open with the typed text',
+      (tester) async {
+    final repo = _SaveFails(idOf: (i) => i.id);
+    await pumpApp(tester, repository: repo);
+    await tester.tap(find.text('Items'));
+    await tester.pumpAndSettle();
+    await addItem(tester, 'Keep me');
+
+    expect(find.byType(BottomSheet), findsOneWidget); // still open
+    expect(inSheet(find.text('Keep me')), findsOneWidget); // input kept
+    expect(
+      inSheet(find.text('That item already exists.')),
+      findsOneWidget,
+    ); // user-safe message from the failure
+    expect(await repo.getAll(), isEmpty);
+
+    repo.fail = false;
+    await submitForm(tester);
+    expect(find.byType(BottomSheet), findsNothing); // closes after success
+    expect(find.text('Keep me'), findsOneWidget);
   });
 
   testWidgets('a storage failure shows an error with retry', (tester) async {

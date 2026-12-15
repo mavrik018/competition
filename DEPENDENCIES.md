@@ -12,7 +12,7 @@ Flutter ≥ 3.38 / Dart ≥ 3.10 (verified on Flutter 3.47.2, Dart 3.13.2). Vers
 | `shared_preferences` | 01 theme mode, 09 `prefs_store`, `prefs_repository`, `favorites`, 10 `token_auth` | — | ✅ |
 | `http` | 10 `api_client`, 14 `ai_providers`, `ai_embeddings` | Android release: `<uses-permission android:name="android.permission.INTERNET"/>` (debug has it) | ✅ (server needs CORS) |
 | `sqflite` | 09 `sqflite_repository`, `offline_queue`, `json_cache` | — | ❌ use `PrefsRepository` / `InMemoryRepository` |
-| `supabase_flutter` | 10 `supabase_bootstrap`, `supabase_errors`, `auth_service`, `edge_function_client`, `storage_uploader`, `realtime_presence`, `supabase_repository`; 13 `realtime_collaboration` | `--dart-define=SUPABASE_URL/SUPABASE_ANON_KEY`; deep-link redirect for OAuth | ✅ |
+| `supabase_flutter` | 10 `supabase_bootstrap`, `supabase_errors`, `auth_service`, `edge_function_client`, `storage_uploader`, `realtime_presence`, `supabase_repository`; 13 `realtime_collaboration` | `--dart-define=SUPABASE_URL` + `SUPABASE_PUBLISHABLE_KEY` (legacy `SUPABASE_ANON_KEY` also accepted); deep-link redirect for OAuth | ✅ |
 | `crypto`, `sign_in_with_apple` | 10 `auth_service` | Apple capability + Services ID | partial |
 | `connectivity_plus` | 10 `connectivity` | — | ✅ |
 | `purchases_flutter` | 10 `purchases_gateway` | RevenueCat project + store products | ❌ |

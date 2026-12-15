@@ -13,7 +13,10 @@
 /// ```
 /// ```dart
 /// ProviderScope(overrides: [
-///   aiTextClientProvider.overrideWithValue(aiClientFromEnvironment()),
+///   aiTextClientProvider.overrideWithValue(aiClientFromEnvironment(
+///     authToken: auth.accessToken,            // proxy: the user's session token,
+///     onUnauthorized: auth.handleUnauthorized, // read (and refreshed) per call
+///   )),
 /// ], child: const App());
 /// ```
 ///
@@ -132,7 +135,19 @@ class AiConfig {
 /// Builds the client for [config]. Throws [AiFailure] (`not_configured`)
 /// when the config is incomplete — use [aiClientFromEnvironment] for a
 /// never-throwing version.
-AiTextClient aiClientFromConfig(AiConfig config, {http.Client? client}) {
+///
+/// For [AiProvider.proxy], [authToken] is called before **every** request,
+/// so pass the session's getter (e.g. `TokenAuthService.accessToken`, or
+/// `() async => supabase.auth.currentSession?.accessToken`): sign-in,
+/// sign-out and token refreshes are picked up automatically. Without it, a
+/// static `AI_API_KEY` is sent as the bearer token (if set).
+/// [onUnauthorized] runs when the proxy answers 401 (e.g. sign the user out).
+AiTextClient aiClientFromConfig(
+  AiConfig config, {
+  http.Client? client,
+  Future<String?> Function()? authToken,
+  void Function()? onUnauthorized,
+}) {
   if (!config.isConfigured) {
     throw const AiFailure(
       'not_configured',
@@ -161,7 +176,10 @@ AiTextClient aiClientFromConfig(AiConfig config, {http.Client? client}) {
       url: base,
       client: client,
       timeout: config.timeout,
-      authToken: config.apiKey.isEmpty ? null : () async => config.apiKey,
+      authToken:
+          authToken ??
+          (config.apiKey.isEmpty ? null : () async => config.apiKey),
+      onUnauthorized: onUnauthorized,
     ),
     AiProvider.fake => FakeAiTextClient.demo(),
     _ => OpenAiCompatibleAiClient(
@@ -179,7 +197,12 @@ AiTextClient aiClientFromConfig(AiConfig config, {http.Client? client}) {
 
 /// The client described by `--dart-define`, or [fallback] (default: a
 /// labelled demo fake) when nothing is configured. Never throws.
-AiTextClient aiClientFromEnvironment({AiTextClient? fallback}) {
+/// [authToken] / [onUnauthorized]: see [aiClientFromConfig] (proxy only).
+AiTextClient aiClientFromEnvironment({
+  AiTextClient? fallback,
+  Future<String?> Function()? authToken,
+  void Function()? onUnauthorized,
+}) {
   final config = AiConfig.fromEnvironment();
   if (!config.isConfigured) {
     debugPrint(
@@ -188,7 +211,11 @@ AiTextClient aiClientFromEnvironment({AiTextClient? fallback}) {
     );
     return fallback ?? FakeAiTextClient.demo();
   }
-  return aiClientFromConfig(config);
+  return aiClientFromConfig(
+    config,
+    authToken: authToken,
+    onUnauthorized: onUnauthorized,
+  );
 }
 
 // ── Shared HTTP plumbing ────────────────────────────────────────────────────
@@ -640,17 +667,22 @@ class ProxyAiClient extends HttpAiClient {
   ProxyAiClient({
     required this.url,
     this.authToken,
+    this.onUnauthorized,
     super.client,
     super.timeout,
     super.maxRetries,
     super.wait,
-  }) : super(minOutputTokens: 0);
+  }) : super(minOutputTokens: 0); // the server applies its own floor
 
   /// Full endpoint, e.g. `https://api.myapp.com/ai/complete`.
   final String url;
 
   /// The signed-in user's token (e.g. `TokenAuthService.accessToken`).
+  /// Called before every request, so refreshed tokens are used.
   final Future<String?> Function()? authToken;
+
+  /// Called when the server answers 401 (session expired or signed out).
+  final void Function()? onUnauthorized;
 
   @override
   Future<String> complete(AiRequest request) async {
@@ -686,8 +718,18 @@ class ProxyAiClient extends HttpAiClient {
     );
   }
 
-  /// Your server writes the user-facing message, so it is shown as-is.
+  /// Your server writes the user-facing message, so it is shown as-is. A
+  /// 401 means the user's session (not an API key) was refused.
   @override
-  AiFailure failureFor(int status, Object? body) =>
-      _envelopeFailure(body) ?? super.failureFor(status, body);
+  AiFailure failureFor(int status, Object? body) {
+    if (status == 401) {
+      onUnauthorized?.call();
+      return AiFailure(
+        'unauthorized',
+        'Your session has expired. Please sign in again.',
+        cause: body,
+      );
+    }
+    return _envelopeFailure(body) ?? super.failureFor(status, body);
+  }
 }

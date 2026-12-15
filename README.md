@@ -51,12 +51,12 @@ test/                     mirrors lib/
 
 ## Using it
 
-**Recommended: generate a self-contained app** (the toolkit's code is copied into the app's `lib/toolkit/`; the app does not depend on this folder):
+**Generate a self-contained app.** This repo is a source of code, not a dependency: the generator copies only the selected blocks (plus the toolkit files they import, their tests and packages) into the app's `lib/toolkit/` and rewrites imports, so the app builds with this folder deleted:
 ```bash
-dart run tool/create_app.dart my_app --dir .. --title "My App"
-dart run tool/add_component.dart --app ../my_app 14_ai time_slot_picker   # copy more later (+ their imports, tests, packages)
+dart run tool/create_app.dart my_app --dir .. --title "My App" --with time_slot_picker,14_ai
+dart run tool/add_component.dart --app ../my_app favorites qr_code   # copy more later
 ```
-Or depend on it by path (how `example/` does): `competition_toolkit: {path: ../competition}`.
+(`example/` depends on the toolkit by path only because it is the toolkit's own showcase — competition apps never do.)
 
 ## Commands
 

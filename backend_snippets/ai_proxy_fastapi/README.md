@@ -19,14 +19,16 @@ app.include_router(build_ai_router(require_user=get_current_user))  # your auth 
 ```bash
 export GEMINI_API_KEY=...            # server env only — never in Flutter code
 export GEMINI_MODEL=gemini-flash-lite-latest   # optional
+export AI_MIN_OUTPUT_TOKENS=2048     # optional floor (see Limits)
 ```
 
 ## Flutter side
 
 ```dart
-final ai = ProxyAiClient(
-  url: '$apiUrl/ai/complete',
-  authToken: () => auth.accessToken(),   // TokenAuthService (10)
+// --dart-define=AI_PROVIDER=proxy --dart-define=AI_BASE_URL=$apiUrl/ai/complete
+final ai = aiClientFromEnvironment(
+  authToken: auth.accessToken,              // read before every request (refresh/sign-out followed)
+  onUnauthorized: auth.handleUnauthorized,  // 401 → sign out
 );
 // ProviderScope(overrides: [aiTextClientProvider.overrideWithValue(ai)])
 ```
@@ -36,4 +38,6 @@ Contract (same as `supabase/functions/ai-complete`): request
 `{"ok": true, "data": {"text"}}` or `{"ok": false, "error": {"code", "message", "retryable"}}`.
 
 Limits: prompt 12k chars, 40 history turns (last 24 sent), 3 images ≤ ~5 MB,
-output capped at 4096 tokens, 20 requests/min/user (in-memory: one process only).
+output 2048–4096 tokens (small `maxTokens` such as classify's 50 are raised to
+`AI_MIN_OUTPUT_TOKENS`, because Gemini's thinking counts against the limit and
+would otherwise leave an empty answer), 20 requests/min/user (in-memory: one process only).

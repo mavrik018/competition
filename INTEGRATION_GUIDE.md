@@ -44,7 +44,10 @@ Future<void> main() async {
       userIds: auth.userIds,
       currentUserId: () => auth.currentUserId,
     )),
-    aiTextClientProvider.overrideWithValue(aiClientFromEnvironment()),
+    aiTextClientProvider.overrideWithValue(aiClientFromEnvironment(
+      authToken: auth.accessToken,              // AI_PROVIDER=proxy: user's token, refreshed per call
+      onUnauthorized: auth.handleUnauthorized,  // proxy 401 → back to sign-in
+    )),
   ], child: const App()));
 }
 ```
@@ -52,7 +55,7 @@ Repositories: `RestRepository<T>(api: ref.watch(apiClientProvider), path: '/appo
 
 ### c) Supabase
 ```dart
-final startupError = await initializeSupabase();          // --dart-define SUPABASE_URL / SUPABASE_ANON_KEY
+final startupError = await initializeSupabase();          // --dart-define SUPABASE_URL + SUPABASE_PUBLISHABLE_KEY (or legacy SUPABASE_ANON_KEY)
 final client = Supabase.instance.client;
 // overrides: sessionSourceProvider → SessionSource(userIds: userIdChanges(client), currentUserId: () => client.auth.currentUser?.id)
 //            repositories → SupabaseRepository(table: 'appointments', …)   AI → EdgeFunctionAiClient(EdgeFunctionClient.supabase(client))
@@ -68,7 +71,7 @@ Per-user state reset on account switch: wrap in `UserProviderScope` [44]. RLS po
 | Search / filter / sort a loaded list | `ListQuery` + `applyListQuery` [96], `SearchFilterBar` [88] |
 | Paging | `PaginationController` [46] |
 | Any `AsyncValue` | `AsyncValueView` or `.when(loading: LoadingView, error: ErrorView(onRetry), data: …)` [21 22] |
-| Error text for users | `AppException.from(error).message` [54] (maps ApiException, Supabase/Postgres, AiFailure-like, network) |
+| Error text for users | `AppException.from(error).message` [54] — keeps the wording of `ApiException` (translator registered by `ApiClient`), Supabase/Postgres errors (registered by `initializeSupabase()`), and any `UserFacingError` (`AiFailure`, `EdgeFunctionFailure`, `LocationException`, your own); timeouts/connection errors → offline; anything else → a generic message |
 
 Server rules (unique slot, permission, balance) are enforced by the server; show its 4xx message (ApiClient shows 4xx text, hides 5xx text).
 

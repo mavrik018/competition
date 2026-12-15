@@ -66,6 +66,7 @@ class RestRepository<T> implements Repository<T> {
 
   final _changes = StreamController<List<T>>.broadcast();
   final Map<String, T> _cache = {};
+  bool _loaded = false;
 
   String _itemPath(String id) => '$path/${Uri.encodeComponent(id)}';
 
@@ -76,6 +77,7 @@ class RestRepository<T> implements Repository<T> {
     _cache
       ..clear()
       ..addEntries(items.map((i) => MapEntry(idOf(i), i)));
+    _loaded = true;
     return List.unmodifiable(items);
   }
 
@@ -92,7 +94,12 @@ class RestRepository<T> implements Repository<T> {
   }
 
   @override
-  Stream<List<T>> watchAll() => watchList(_changes, getAll);
+  /// Starts with the last fetched list (no second GET once [getAll] ran),
+  /// then every change made through this repository.
+  Stream<List<T>> watchAll() => watchList(
+    _changes,
+    () async => _loaded ? List.unmodifiable(_cache.values) : getAll(),
+  );
 
   @override
   Future<void> save(T item) async {

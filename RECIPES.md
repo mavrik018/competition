@@ -134,7 +134,7 @@ await ref.read(shareServiceProvider).shareText(csv, subject: 'Expenses');
 **Blocks:** `lib/14_ai/ai_chat.dart`, `ai_providers.dart`, `ai_text_client.dart`, `lib/02_ui_elements/markdown_view.dart`; server `backend_snippets/ai_proxy_fastapi/` or `supabase/functions/ai-complete/`.
 **Packages:** `flutter_riverpod`, `http`.
 **Setup:** proxy with `GEMINI_API_KEY` on the server; app runs with `--dart-define=AI_PROVIDER=proxy --dart-define=AI_BASE_URL=…`. Without it: labelled demo mode.
-**Steps:** 1) override `aiTextClientProvider` with `aiClientFromEnvironment()` 2) define the chat provider with a `ChatConfig` 3) screen = `AiChatView`.
+**Steps:** 1) override `aiTextClientProvider` with `aiClientFromEnvironment(authToken: auth.accessToken)` (omit `authToken` if the proxy has no login) 2) define the chat provider with a `ChatConfig` 3) screen = `AiChatView`.
 **Code:**
 ```dart
 final tutorProvider = NotifierProvider<ChatController, ChatState>(() => ChatController(const ChatConfig(
@@ -153,7 +153,7 @@ AiChatView(state: ref.watch(tutorProvider), onSend: ref.read(tutorProvider.notif
 **Blocks:** R6 + `ChatConfig.contextBuilder`, `lib/14_ai/ai_embeddings.dart` (retrieve relevant items when the data is large), `AiAssistant.answer` for single questions.
 **Packages:** as R6.
 **Setup:** as R6.
-**Steps:** 1) summarise the relevant data into short lines in `contextBuilder` (only what the user may see) 2) for > ~50 items, build a `SemanticIndex` and include only the top hits 3) add an offline `fallbackReply`.
+**Steps:** 1) summarise the relevant data into short lines in `contextBuilder` (only what the user may see) 2) for > ~50 items, build a `SemanticIndex` and include only the top hits (behind a proxy this is keyword matching — see R10) 3) add an offline `fallbackReply`.
 **Code:**
 ```dart
 final assistantProvider = NotifierProvider<ChatController, ChatState>(() => ChatController(ChatConfig(
@@ -216,6 +216,7 @@ final visible = applyListQuery(items, query, searchableText: (d) => '${d.name} $
 final index = await SemanticIndex.build(items: faqs, textOf: (f) => f.question, embedder: embeddingClientFromEnvironment());
 final hits = await index.search(userQuestion, limit: 3);   // index.usedFallback → label "keyword match"
 ```
+Semantic (meaning-based) search needs an embeddings endpoint. `embeddingClientFromEnvironment()` has one only for direct `gemini` / `openai`-compatible keys; with `AI_PROVIDER=proxy` or Supabase it falls back to the local word-hash index (`LocalHashEmbedding`: shared words, not meaning). For real semantic search behind a proxy, add an embeddings route on your server and implement `EmbeddingClient` against it — or keep keyword search and say so.
 **Validation & edge cases:** case/diacritics-insensitive matching (built in); empty results → empty view with "clear filters"; debounce typing (300 ms); trim input.
 **Test:** `applyListQuery` unit tests; widget test typing into `SearchField`.
 **Adapt:** matching people/jobs → `smart_matching.dart` with explainable reasons.
@@ -241,7 +242,7 @@ RoleGate(role: auth.currentRole, permission: 'appointments.cancel', policy: poli
 **Blocks:** `lib/13_smart_features/offline_first_repository.dart`, `lib/09_persistence/sqflite_repository.dart`, `offline_queue.dart`, `lib/10_backend/connectivity.dart`, `lib/03_feedback/offline_banner.dart` (OfflineBanner, PendingSyncBanner).
 **Packages:** `sqflite`, `connectivity_plus` (+ backend). Not on web (use `PrefsRepository` + manual sync there).
 **Setup:** remote repository (REST or Supabase) with `updated_at` for last-write-wins.
-**Steps:** 1) local `SqfliteRepository` + remote repository + `OfflineQueue` 2) `OfflineFirstRepository(local:, remote:, queue:, isOnline:, …)` as the app's `Repository<T>` 3) `sync()` on reconnect/resume/pull-to-refresh 4) banners.
+**Steps:** 1) local `SqfliteRepository` + remote repository + `OfflineQueue` 2) `OfflineFirstRepository(local:, remote:, queue:, isOnline:, …)` as the app's `Repository<T>` 3) `sync()` on reconnect/resume/pull-to-refresh 4) banners. A `CrudController` over this repository shows pulled items and server ids without `reload()` (it follows `watchAll()`).
 **Code:** see `lib/13_smart_features/README.md` (offline-first section) — `final report = await repo.sync(); // pushed, pending, dropped`.
 **Validation & edge cases:** conflicts (last-write-wins by `updatedAt`), permanent server rejections dropped and reported, overlapping syncs queued, sign-out clears the queue.
 **Test:** in-memory SQLite (`sqflite_common_ffi`) + flaky fake remote (existing tests).
@@ -286,7 +287,7 @@ AppMapView(center: here, userLocation: here, userAgentPackageName: 'com.team.cli
 **Use when:** Supabase is allowed and you want auth + Postgres + storage + realtime without writing a server.
 **Blocks:** `lib/10_backend/supabase_bootstrap.dart`, `auth_service.dart`, `supabase_repository.dart`, `storage_uploader.dart`, `realtime_presence.dart`, `edge_function_client.dart`, `lib/14_ai/ai_edge_function_client.dart`, `supabase/functions/ai-complete/`.
 **Packages:** `supabase_flutter`.
-**Setup:** project URL + anon key via `--dart-define`; tables with `id` PK, `user_id`, `updated_at`; **RLS policies** (`user_id = auth.uid()`); `supabase secrets set GEMINI_API_KEY=…` and deploy `ai-complete` for AI.
+**Setup:** `--dart-define=SUPABASE_URL=… --dart-define=SUPABASE_PUBLISHABLE_KEY=…` (legacy `SUPABASE_ANON_KEY` also works); tables with `id` PK, `user_id`, `updated_at`; **RLS policies** (`user_id = auth.uid()`); `supabase secrets set GEMINI_API_KEY=…` and deploy `ai-complete` for AI.
 **Steps:** 1) `initializeSupabase()` in main 2) session from `userIdChanges(client)` 3) `SupabaseRepository` per table 4) AI via `EdgeFunctionAiClient`.
 **Code:**
 ```dart

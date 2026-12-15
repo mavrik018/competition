@@ -71,16 +71,28 @@ abstract final class Validators {
   };
 
   /// Decimal numbers (`3`, `2.5`, `-1`, `1,5` with a comma) within an
-  /// optional range. Empty input passes.
+  /// optional range. [maxDecimals] limits digits after the point (2 for
+  /// money). Empty input passes.
   static StringValidator number({
     num? min,
     num? max,
+    int? maxDecimals,
     String? message,
   }) => (value) {
     final text = value?.trim().replaceAll(',', '.') ?? '';
     if (text.isEmpty) return null;
     final number = num.tryParse(text);
-    if (number == null) return message ?? 'Enter a number';
+    if (number == null || !number.isFinite) return message ?? 'Enter a number';
+    if (maxDecimals != null) {
+      final point = text.indexOf('.');
+      final decimals = point < 0 ? 0 : text.length - point - 1;
+      if (decimals > maxDecimals) {
+        return message ??
+            (maxDecimals == 0
+                ? 'Enter a whole number'
+                : 'Use at most $maxDecimals decimal place${maxDecimals == 1 ? '' : 's'}');
+      }
+    }
     if (min != null && number < min) return message ?? 'Must be at least $min';
     if (max != null && number > max) return message ?? 'Must be at most $max';
     return null;

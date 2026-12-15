@@ -392,9 +392,9 @@ deps: Flutter only
 integ: Use as MaterialApp.home (or inside SessionGate's ready state)
 cx: Low
 defend: Tabs build lazily (not all at launch) and keep their state; adaptive rail from 840 px
-tests: test/07_navigation/navigation_test.dart :: group:TabShell ; test/06_screen_templates/responsive_layout_test.dart :: name:TabShell
+tests: test/07_navigation/navigation_test.dart :: group:TabShell ; test/06_screen_templates/responsive_layout_test.dart :: name:TabShell ; test/06_screen_templates/list_shell_regressions_test.dart :: name:TabShell keeps a valid tab
 status: full
-edge: Re-selecting a tab calls onReselect (e.g. scroll to top)
+edge: Re-selecting a tab calls onReselect (e.g. scroll to top); if destinations shrink (role-filtered tabs) the index is clamped
 limits: No per-tab navigation stacks (use go_router's StatefulShellRoute for that)
 example:
 TabShell(destinations: [TabDestination(label: 'Home', icon: Icons.home, builder: (_) => const HomeScreen()), TabDestination(label: 'Settings', icon: Icons.settings, builder: (_) => const SettingsScreen())])

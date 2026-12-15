@@ -207,10 +207,10 @@ class Vendor {
       ..writeln('# toolkit/ — reusable building blocks (copied, now ours)')
       ..writeln()
       ..writeln(
-        'These files were copied from the competition toolkit '
-        '(`${toolkitRoot.path.replaceAll(r'\', '/')}`). They are plain source '
-        'code of this app: read them, change them, delete what is unused. '
-        'Nothing is imported from the toolkit package.',
+        'These files were copied from the competition toolkit. They are '
+        'plain source code of this app: read them, change them, delete what '
+        'is unused. Nothing is imported from the toolkit, and the app builds '
+        'without it.',
       )
       ..writeln()
       ..writeln('* `lib/features/` is this app (screens, data, providers).')
@@ -340,10 +340,12 @@ bool enableDesugaring(File gradle) {
 }
 
 /// Copies the AI edge function (supabase/functions/ai-complete) when the
-/// AI client is part of the app. Returns true if copied.
+/// app has the Supabase AI transport (`ai_edge_function_client.dart`).
+/// Apps on the FastAPI proxy or a direct provider don't get it. Returns
+/// true if copied.
 bool copyAiFunction(Directory toolkitRoot, Directory appDir) {
   if (!File(
-    '${appDir.path}/lib/toolkit/14_ai/ai_text_client.dart',
+    '${appDir.path}/lib/toolkit/14_ai/ai_edge_function_client.dart',
   ).existsSync()) {
     return false;
   }

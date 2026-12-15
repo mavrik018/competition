@@ -21,12 +21,14 @@
 ///   updatedAtOf: (n) => n.updatedAt,
 ///   toJson: (n) => n.toJson(),
 ///   fromJson: Note.fromJson,
-///   isOnline: () async => ref.read(connectivityProvider).value ?? false,
+///   isOnline: () async => ref.read(isOnlineProvider),
 ///   userId: currentUserId,
 /// );
 /// // Call sync on reconnect, on app resume and on pull-to-refresh:
-/// ref.listen(connectivityProvider, (_, online) { if (online.value == true) notes.sync(); });
+/// ref.listen(isOnlineProvider, (was, now) { if (now && was == false) notes.sync(); });
 /// ```
+/// A `CrudController` over this repository shows pulled items on its own
+/// (it follows `watchAll()`, which is the local store's) — no reload needed.
 ///
 /// **Conflict rule:** whichever copy has the later `updatedAt` wins as a
 /// whole item (fields are not merged). Device clocks can be wrong — set

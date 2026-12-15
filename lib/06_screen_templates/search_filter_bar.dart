@@ -33,6 +33,7 @@ class SearchFilterBar<T> extends StatefulWidget {
     this.filters = const [],
     this.sorts = const [],
     this.hintText = 'Search',
+    this.showSearch = true,
   });
 
   final ListQuery query;
@@ -40,6 +41,9 @@ class SearchFilterBar<T> extends StatefulWidget {
   final List<FilterOption<T>> filters;
   final List<SortOption<T>> sorts;
   final String hintText;
+
+  /// False shows only the sort button and filter chips.
+  final bool showSearch;
 
   @override
   State<SearchFilterBar<T>> createState() => _SearchFilterBarState<T>();
@@ -85,11 +89,14 @@ class _SearchFilterBarState<T> extends State<SearchFilterBar<T>> {
         Row(
           children: [
             Expanded(
-              child: SearchField(
-                controller: _controller,
-                hintText: widget.hintText,
-                onChanged: (text) => widget.onChanged(query.withText(text)),
-              ),
+              child: widget.showSearch
+                  ? SearchField(
+                      controller: _controller,
+                      hintText: widget.hintText,
+                      onChanged: (text) =>
+                          widget.onChanged(query.withText(text)),
+                    )
+                  : const SizedBox.shrink(),
             ),
             if (widget.sorts.isNotEmpty)
               IconButton(

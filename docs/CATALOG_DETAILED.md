@@ -23,7 +23,7 @@ Source apps: **SM** StudyBuddies · **KA** Cookly · **CP** Couple · **TD** Tas
 | 2 | [AppPalette + SemanticColors](#c2) | Design system | Low | ✅ | 5 |
 | 3 | [AppTypography](#c3) | Design system | Low | ✅ | 2 |
 | 4 | [AppTheme.build](#c4) | Design system | Low | ✅ | 2 |
-| 5 | [ThemeModeController](#c5) | State module | Low | ✅ | 5 |
+| 5 | [ThemeModeController](#c5) | State module | Low | ✅ | 6 |
 | 6 | [Pressable](#c6) | UI component | Low | ✅ | 2 |
 | 7 | [PrimaryButton](#c7) | UI component | Low | ✅ | 3 |
 | 8 | [AppChip](#c8) | UI component | Low | ✅ | 1 |
@@ -57,7 +57,7 @@ Source apps: **SM** StudyBuddies · **KA** Cookly · **CP** Couple · **TD** Tas
 | 36 | [OnboardingPager](#c36) | Screen template | Low | ✅ | 2 |
 | 37 | [AuthFormScreen](#c37) | Screen template | Low | ✅ | 5 |
 | 38 | [MaxWidthFrame + responsive helpers](#c38) | Screen template | Low | ✅ | 3 |
-| 39 | [TabShell](#c39) | Navigation | Low | ✅ | 2 |
+| 39 | [TabShell](#c39) | Navigation | Low | ✅ | 3 |
 | 40 | [SessionGate / SessionController](#c40) | Navigation | Medium | ✅ | 8 |
 | 41 | [DeepLinkQueue](#c41) | Navigation | Low | ✅ | 2 |
 | 42 | [guardRedirect / RouterRefresh](#c42) | Navigation | Medium | ✅ | 5 |
@@ -72,7 +72,7 @@ Source apps: **SM** StudyBuddies · **KA** Cookly · **CP** Couple · **TD** Tas
 | 51 | [OfflineQueue](#c51) | Persistence module | Medium | 🟡 | 7 |
 | 52 | [JsonCache](#c52) | Persistence module | Medium | 🟡 | 4 |
 | 53 | [Supabase bootstrap](#c53) | Backend integration | Medium | 🟡🔌 | 1 |
-| 54 | [AppException](#c54) | Backend integration | Low | ✅ | 4 |
+| 54 | [AppException](#c54) | Backend integration | Low | ✅ | 9 |
 | 55 | [AuthService](#c55) | Backend integration | High | 🟡🔌 | 3 |
 | 56 | [EdgeFunctionClient](#c56) | Backend integration | Medium | 🟡🔌 | 6 |
 | 57 | [StorageUploader + SignedUrlCache](#c57) | Backend integration | Medium | 🟡🔌 | 5 |
@@ -100,20 +100,20 @@ Source apps: **SM** StudyBuddies · **KA** Cookly · **CP** Couple · **TD** Tas
 | 79 | [Charts (SimpleLineChart, Sparkline, DonutChart)](#c79) | Chart | Low | ✅ | 4 |
 | 80 | [runWithLoading / LoadingOverlay / StatusBanner](#c80) | Feedback | Low | ✅ | 4 |
 | 81 | [showAppBottomSheet](#c81) | Dialog | Low | ✅ | 1 |
-| 82 | [DynamicForm + FieldSpec](#c82) | Form | Low | ✅ | 4 |
-| 83 | [Validators: number, phone, url, pattern](#c83) | Form | Low | ✅ | 4 |
+| 82 | [DynamicForm + FieldSpec](#c82) | Form | Low | ✅ | 8 |
+| 83 | [Validators: number, phone, url, pattern](#c83) | Form | Low | ✅ | 5 |
 | 84 | [CalendarGrid event markers](#c84) | Form | Low | ✅ | 1 |
 | 85 | [Responsive layout](#c85) | Screen template | Low | ✅ | 4 |
 | 86 | [OtpVerificationScreen](#c86) | Screen template | Low | ✅ | 1 |
 | 87 | [DashboardTemplate](#c87) | Screen template | Low | ✅ | 1 |
-| 88 | [CrudListScreen + SearchFilterBar](#c88) | Screen template | Low | ✅ | 2 |
+| 88 | [CrudListScreen + SearchFilterBar](#c88) | Screen template | Low | ✅ | 4 |
 | 89 | [ListDetailScaffold](#c89) | Screen template | Low | ✅ | 2 |
 | 90 | [AgendaCalendar](#c90) | Screen template | Low | ✅ | 1 |
 | 91 | [AnalyticsTemplate](#c91) | Screen template | Low | ✅ | 1 |
 | 92 | [ProfileTemplate](#c92) | Screen template | Low | ✅ | 2 |
 | 93 | [SettingsTemplate](#c93) | Screen template | Low | ✅ | 1 |
 | 94 | [TabShell navigation rail](#c94) | Navigation | Low | ✅ | 1 |
-| 95 | [CrudController](#c95) | State module | Low | ✅ | 4 |
+| 95 | [CrudController](#c95) | State module | Low | ✅ | 8 |
 | 96 | [ListQuery / applyListQuery](#c96) | State module | Low | ✅ | 4 |
 | 97 | [Repository<T> + InMemoryRepository + SqfliteRepository](#c97) | Persistence module | Low | 🟡 | 2 |
 | 98 | [ApiClient](#c98) | Backend integration | Low | ✅ | 10 |
@@ -146,7 +146,7 @@ Source apps: **SM** StudyBuddies · **KA** Cookly · **CP** Couple · **TD** Tas
 | 125 | [Real-Time Collaboration](#c125) | Real-time module | High | 🟡🔌 | 5 |
 | 126 | [AI Text Client](#c126) | AI module | Low | 🟡🔌 | 4 |
 | 127 | [AI Assistant (with rule-based fallbacks)](#c127) | AI module | Medium | ✅ | 10 |
-| 128 | [ai-complete Edge Function](#c128) | AI module | Medium | 🟡🔌 | 8 |
+| 128 | [ai-complete Edge Function](#c128) | AI module | Medium | 🟡🔌 | 9 |
 | 129 | [PrefsRepository](#c129) | Persistence module | Low | ✅ | 3 |
 | 130 | [TokenAuthService (REST / JWT auth)](#c130) | Backend service | Low | ✅ | 13 |
 | 131 | [RestRepository](#c131) | Backend data | Low | ✅ | 5 |
@@ -155,7 +155,7 @@ Source apps: **SM** StudyBuddies · **KA** Cookly · **CP** Couple · **TD** Tas
 | 134 | [Time slots (generateDaySlots / TimeSlotPicker)](#c134) | Form component | Low | ✅ | 4 |
 | 135 | [DateRules + extra validators](#c135) | Validation | Low | ✅ | 4 |
 | 136 | [AppMapView (OpenStreetMap)](#c136) | Device feature | Low | 🟡 | 0 |
-| 137 | [AI providers (Gemini / OpenAI-compatible / Anthropic / proxy)](#c137) | AI module | Low | 🟡🔌 | 19 |
+| 137 | [AI providers (Gemini / OpenAI-compatible / Anthropic / proxy)](#c137) | AI module | Low | 🟡🔌 | 22 |
 | 138 | [AI JSON helpers](#c138) | AI module | Low | ✅ | 7 |
 | 139 | [AI Chat (ChatController + AiChatView)](#c139) | AI module | Low | ✅ | 7 |
 | 140 | [Embeddings + SemanticIndex](#c140) | AI module | Medium | 🟡🔌 | 5 |
@@ -295,7 +295,7 @@ A persisted light / dark / system preference as a Riverpod Notifier.
 | **Complexity** | Low |
 | **Interview defense** | A flag stops the slow initial read overwriting a choice the user made meanwhile; "system" is kept as a real option, unlike a bool |
 | **Source** | [`lib/01_design_system/theme_mode_controller.dart`](../lib/01_design_system/theme_mode_controller.dart) |
-| **Unit tests** | 5 automated tests · [`theme_mode_controller_test.dart`](../test/01_design_system/theme_mode_controller_test.dart) |
+| **Unit tests** | 6 automated tests · [`theme_mode_controller_test.dart`](../test/01_design_system/theme_mode_controller_test.dart), [`list_shell_regressions_test.dart`](../test/06_screen_templates/list_shell_regressions_test.dart) |
 | **Status** | ✅ Fully tested |
 | **Edge cases** | Unknown stored values parse to null → system; save failures keep the mode for the session |
 | **Known limitations** | Uses the legacy SharedPreferences API (works everywhere; slated for deprecation upstream) |
@@ -1266,9 +1266,9 @@ Bottom-tab frame that keeps each tab's state; switches to a NavigationRail on wi
 | **Complexity** | Low |
 | **Interview defense** | Tabs build lazily (not all at launch) and keep their state; adaptive rail from 840 px |
 | **Source** | [`lib/07_navigation/tab_shell.dart`](../lib/07_navigation/tab_shell.dart) |
-| **Unit tests** | 2 automated tests · [`navigation_test.dart`](../test/07_navigation/navigation_test.dart), [`responsive_layout_test.dart`](../test/06_screen_templates/responsive_layout_test.dart) |
+| **Unit tests** | 3 automated tests · [`navigation_test.dart`](../test/07_navigation/navigation_test.dart), [`responsive_layout_test.dart`](../test/06_screen_templates/responsive_layout_test.dart), [`list_shell_regressions_test.dart`](../test/06_screen_templates/list_shell_regressions_test.dart) |
 | **Status** | ✅ Fully tested |
-| **Edge cases** | Re-selecting a tab calls onReselect (e.g. scroll to top) |
+| **Edge cases** | Re-selecting a tab calls onReselect (e.g. scroll to top); if destinations shrink (role-filtered tabs) the index is clamped |
 | **Known limitations** | No per-tab navigation stacks (use go_router's StatefulShellRoute for that) |
 
 **Working example**
@@ -1662,7 +1662,7 @@ Initialises Supabase from --dart-define values and exposes client, auth-state an
 |---|---|
 | **Use when** | Any app using Supabase |
 | **Keywords** | supabase setup, supabase init, dart-define |
-| **Inputs** | --dart-define=SUPABASE_URL=… --dart-define=SUPABASE_PUBLISHABLE_KEY=… |
+| **Inputs** | --dart-define=SUPABASE_URL=… --dart-define=SUPABASE_PUBLISHABLE_KEY=… (legacy SUPABASE_ANON_KEY also accepted) |
 | **Output** | initializeSupabase() → String? error; supabaseClientProvider, authStateProvider, currentUserProvider, userIdChanges(client) |
 | **Origin** | KA |
 | **Dependencies** | supabase_flutter, flutter_riverpod |
@@ -1699,9 +1699,9 @@ Turns any backend error into a user-safe message plus a kind (offline, auth, val
 | **Complexity** | Low |
 | **Interview defense** | One mapper means consistent wording, and raw exception text never reaches the screen; web-safe (no dart:io) |
 | **Source** | [`lib/10_backend/app_exception.dart`](../lib/10_backend/app_exception.dart) |
-| **Unit tests** | 4 automated tests · [`backend_test.dart`](../test/10_backend/backend_test.dart) |
+| **Unit tests** | 9 automated tests · [`backend_test.dart`](../test/10_backend/backend_test.dart), [`proxy_auth_and_errors_test.dart`](../test/14_ai/proxy_auth_and_errors_test.dart) |
 | **Status** | ✅ Fully tested |
-| **Edge cases** | Retryable auth fetch → offline; Postgres codes → validation/permission |
+| **Edge cases** | UserFacingError types (AiFailure, EdgeFunctionFailure, LocationException, your own) keep their message and kind; ApiException and Supabase errors via registered translators; unknown errors get a generic sentence (no internals) |
 | **Known limitations** | English messages |
 
 **Working example**
@@ -2493,7 +2493,7 @@ A whole validated form from a list of field specs or JSON.
 |---|---|
 | **Use when** | Surveys, registrations, intake and inspection forms, "report an issue" |
 | **Keywords** | dynamic form, form builder, json form, crud form |
-| **Inputs** | fields: [TextFieldSpec, NumberFieldSpec, ChoiceFieldSpec (dropdown, or chips when multiple), SwitchFieldSpec, DateFieldSpec, SliderFieldSpec] or FieldSpec.fromJson; initialValues; onSubmit(Map) |
+| **Inputs** | fields: [TextFieldSpec, NumberFieldSpec (maxDecimals), ChoiceFieldSpec (dropdown, or chips when multiple), SwitchFieldSpec, DateFieldSpec (validator), TimeFieldSpec (validator), SliderFieldSpec] or FieldSpec.fromJson; initialValues; validator (cross-field); onSubmit(Map); errorMessage |
 | **Output** | Typed values map (String, num, String/List<String>, bool, DateTime, double) |
 | **Origin** | NEW |
 | **Dependencies** | Flutter only |
@@ -2501,9 +2501,9 @@ A whole validated form from a list of field specs or JSON.
 | **Complexity** | Low |
 | **Interview defense** | Forms become data — a new form is a JSON list, not a new screen; the submit button shows a spinner while onSubmit runs |
 | **Source** | [`lib/05_forms/dynamic_form.dart`](../lib/05_forms/dynamic_form.dart) |
-| **Unit tests** | 4 automated tests · [`dynamic_form_test.dart`](../test/05_forms/dynamic_form_test.dart) |
+| **Unit tests** | 8 automated tests · [`dynamic_form_test.dart`](../test/05_forms/dynamic_form_test.dart), [`form_rules_test.dart`](../test/05_forms/form_rules_test.dart) |
 | **Status** | ✅ Fully tested |
-| **Edge cases** | Empty text → null; required fields block submit with "<Label> is required"; numbers accept a comma decimal |
+| **Edge cases** | Empty text → null; required fields block submit with "<Label> is required"; numbers accept a comma decimal; a cross-field validator message shows above the button; onSubmit errors keep the form open; new initialValues (OCR/AI prefill) update only changed fields; double submit ignored |
 | **Known limitations** | No conditional fields or file fields |
 
 **Working example**
@@ -2521,7 +2521,7 @@ Additional validators for numbers with bounds, phone numbers, web addresses and 
 |---|---|
 | **Use when** | Forms with amounts, contacts, links, codes |
 | **Keywords** | phone validation, number validation, url validation |
-| **Inputs** | Validators.number(min:, max:), phone(), url(), pattern(regex, message) |
+| **Inputs** | Validators.number(min:, max:, maxDecimals:), phone(), url(), pattern(regex, message) |
 | **Output** | String? Function(String?) |
 | **Origin** | NEW |
 | **Dependencies** | Pure Dart |
@@ -2529,7 +2529,7 @@ Additional validators for numbers with bounds, phone numbers, web addresses and 
 | **Complexity** | Low |
 | **Interview defense** | pattern() anchors the regex to the whole input — a partial match is a classic validation hole |
 | **Source** | [`lib/05_forms/validators.dart`](../lib/05_forms/validators.dart) |
-| **Unit tests** | 4 automated tests · [`dynamic_form_test.dart`](../test/05_forms/dynamic_form_test.dart) |
+| **Unit tests** | 5 automated tests · [`dynamic_form_test.dart`](../test/05_forms/dynamic_form_test.dart), [`form_rules_test.dart`](../test/05_forms/form_rules_test.dart) |
 | **Status** | ✅ Fully tested |
 | **Edge cases** | Empty input passes format validators by design |
 | **Known limitations** | Phone check is length-based (7–15 digits), not per-country |
@@ -2672,9 +2672,9 @@ A full "list of my things": search, filter chips, sort sheet, add button, swipe-
 | **Complexity** | Low |
 | **Interview defense** | Distinguishes "nothing yet" from "no matches"; Undo is a snackbar action calling onRestore |
 | **Source** | [`lib/06_screen_templates/crud_list_screen.dart`](../lib/06_screen_templates/crud_list_screen.dart), [`lib/06_screen_templates/search_filter_bar.dart`](../lib/06_screen_templates/search_filter_bar.dart) |
-| **Unit tests** | 2 automated tests · [`new_screens_test.dart`](../test/06_screen_templates/new_screens_test.dart) |
+| **Unit tests** | 4 automated tests · [`new_screens_test.dart`](../test/06_screen_templates/new_screens_test.dart), [`list_shell_regressions_test.dart`](../test/06_screen_templates/list_shell_regressions_test.dart) |
 | **Status** | ✅ Fully tested |
-| **Edge cases** | Pass onRefresh or the error state has no "Try again" (found while building a mini-app) |
+| **Edge cases** | Pass onRefresh or the error state has no "Try again" (found while building a mini-app); filters/sorts work without searchableText; a failing Undo shows an error SnackBar |
 | **Known limitations** | Loads the whole list; one swipe action |
 
 **Working example**
@@ -2857,13 +2857,13 @@ TabShell(railBreakpoint: 840, destinations: tabs)
 <a id="c95"></a>
 ### 95. CrudController `State module`
 
-AsyncNotifier for any list over any Repository: load, optimistic save, delete with undo, reload.
+AsyncNotifier for any list over any Repository: load, optimistic save, delete with undo, reload — and it follows repository.watchAll(), so server-assigned ids, synced pulls and writes made elsewhere show up without reload().
 
 | | |
 |---|---|
 | **Use when** | Every CRUD feature |
 | **Keywords** | crud state, list controller, create update delete |
-| **Inputs** | CrudController((ref) => repository, idOf:, sort:); save(item), delete(id), reload() |
+| **Inputs** | CrudController((ref) => repository, idOf:, sort:, watch: true); save(item), delete(id), reload() |
 | **Output** | AsyncValue<List<T>>; delete returns the removed item |
 | **Origin** | NEW |
 | **Dependencies** | flutter_riverpod |
@@ -2871,10 +2871,10 @@ AsyncNotifier for any list over any Repository: load, optimistic save, delete wi
 | **Complexity** | Low |
 | **Interview defense** | Optimistic updates feel instant; on failure the previous list is restored and the error rethrown for the UI |
 | **Source** | [`lib/08_state_management/crud_controller.dart`](../lib/08_state_management/crud_controller.dart) |
-| **Unit tests** | 4 automated tests · [`crud_and_query_test.dart`](../test/08_state_management/crud_and_query_test.dart) |
+| **Unit tests** | 8 automated tests · [`crud_and_query_test.dart`](../test/08_state_management/crud_and_query_test.dart), [`crud_sync_test.dart`](../test/08_state_management/crud_sync_test.dart) |
 | **Status** | ✅ Fully tested |
-| **Edge cases** | Failed write rolls back; reload re-reads storage |
-| **Known limitations** | Whole-list state (fine for thousands, not millions) |
+| **Edge cases** | Failed write rolls back; repository updates during a write are applied (newest) when it finishes; a REST save that returns a server id replaces the temporary item; OfflineFirstRepository.sync() pulls appear automatically; watch errors keep the loaded list |
+| **Known limitations** | Whole-list state (fine for thousands, not millions). With SupabaseRepository, watching uses Realtime (first snapshot only if Realtime is off); watch: false restores load-once behaviour |
 
 **Working example**
 
@@ -3751,7 +3751,7 @@ The provider-agnostic contract every AI feature uses: AiRequest (prompt, system,
 | **Output** | Future<String> or AiFailure(code, message, retryable) |
 | **Origin** | NEW |
 | **Dependencies** | flutter_riverpod; ai_edge_function_client.dart adds supabase_flutter (via EdgeFunctionClient) |
-| **Integration** | Override aiTextClientProvider with aiClientFromEnvironment() (137), EdgeFunctionAiClient(EdgeFunctionClient.supabase(client)) or FakeAiTextClient for tests/demos |
+| **Integration** | Override aiTextClientProvider with aiClientFromEnvironment(authToken:, onUnauthorized:) (137; omit both without login), EdgeFunctionAiClient(EdgeFunctionClient.supabase(client)) or FakeAiTextClient for tests/demos |
 | **Complexity** | Low |
 | **Interview defense** | The interface has no backend dependency; the model API key never ships in a distributed app (proxy or edge function); the fake/demo is labelled, never passed off as a model |
 | **Source** | [`lib/14_ai/ai_text_client.dart`](../lib/14_ai/ai_text_client.dart), [`lib/14_ai/ai_edge_function_client.dart`](../lib/14_ai/ai_edge_function_client.dart) |
@@ -3812,7 +3812,7 @@ Server function that verifies the user, validates input, calls Gemini with a ser
 | **Complexity** | Medium |
 | **Interview defense** | Dependency-free and injectable (fetch, env), so it is tested offline with Deno; maps 429/5xx/safety blocks to stable codes |
 | **Source** | [`supabase/functions/ai-complete/index.ts`](../supabase/functions/ai-complete/index.ts) |
-| **Unit tests** | 8 automated tests · [`index_test.ts`](../supabase/functions/ai-complete/index_test.ts) |
+| **Unit tests** | 9 automated tests · [`index_test.ts`](../supabase/functions/ai-complete/index_test.ts) |
 | **Status** | 🟡🔌 Partially tested · requires external configuration — 8 Deno tests with a fake fetch; a live Gemini call is not tested; needs a Supabase project and key |
 | **Edge cases** | Missing secret → not_configured; empty prompt, bad history roles or unsupported images → invalid_request before any model call; token cap 4096; max 24 history turns, 3 images |
 | **Known limitations** | No per-user usage caps or moderation (add before launch); CORS allows any origin (JWT still required) |
@@ -4074,11 +4074,11 @@ Real AiTextClient implementations over HTTP — Gemini, OpenAI-compatible (OpenA
 | **Output** | AiTextClient; failures as AiFailure(code: unauthorized¦rate_limited¦timeout¦network¦content_blocked¦bad_response¦…) |
 | **Origin** | NEW |
 | **Dependencies** | http |
-| **Integration** | ProviderScope(overrides: [aiTextClientProvider.overrideWithValue(aiClientFromEnvironment())]) |
+| **Integration** | ProviderScope(overrides: [aiTextClientProvider.overrideWithValue(aiClientFromEnvironment(authToken: auth.accessToken, onUnauthorized: auth.handleUnauthorized))]) — authToken is read before every proxy request, so refreshed tokens and sign-out are followed |
 | **Complexity** | Low |
 | **Interview defense** | Keys come only from --dart-define (never in source); direct keys are for local demos — ship ProxyAiClient so the key stays server-side; one retry on 429/5xx; provider text kept out of user messages |
 | **Source** | [`lib/14_ai/ai_providers.dart`](../lib/14_ai/ai_providers.dart) |
-| **Unit tests** | 19 automated tests · [`ai_providers_test.dart`](../test/14_ai/ai_providers_test.dart) |
+| **Unit tests** | 22 automated tests · [`ai_providers_test.dart`](../test/14_ai/ai_providers_test.dart), [`proxy_auth_and_errors_test.dart`](../test/14_ai/proxy_auth_and_errors_test.dart) |
 | **Status** | 🟡🔌 Partially tested · requires external configuration — request/response mapping tested with MockClient; no live provider call was made |
 | **Edge cases** | No key → demo client that says so; refusals/safety → content_blocked; token floor for reasoning models; non-JSON 200 → bad_response |
 | **Known limitations** | No streaming; a key passed with --dart-define is extractable from the app binary |

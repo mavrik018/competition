@@ -4,6 +4,8 @@ analyzer:
   exclude:
     # Copied into new apps by tool/create_app.dart and analyzed there.
     - templates/**
+    # Old agent worktrees (~175 MB of duplicate code) — never analyze them.
+    - .claude/**
     - build/**
   language:
     strict-casts: true

@@ -371,7 +371,7 @@ use: Any AI feature (pick the implementation in one place)
 in: complete(AiRequest(prompt, system, history, images, maxTokens, json))
 out: Future<String> or AiFailure(code, message, retryable)
 deps: flutter_riverpod; ai_edge_function_client.dart adds supabase_flutter (via EdgeFunctionClient)
-integ: Override aiTextClientProvider with aiClientFromEnvironment() (137), EdgeFunctionAiClient(EdgeFunctionClient.supabase(client)) or FakeAiTextClient for tests/demos
+integ: Override aiTextClientProvider with aiClientFromEnvironment(authToken:, onUnauthorized:) (137; omit both without login), EdgeFunctionAiClient(EdgeFunctionClient.supabase(client)) or FakeAiTextClient for tests/demos
 cx: Low
 defend: The interface has no backend dependency; the model API key never ships in a distributed app (proxy or edge function); the fake/demo is labelled, never passed off as a model
 tests: test/14_ai/ai_test.dart :: group:EdgeFunctionAiClient ; test/14_ai/ai_providers_test.dart :: name:AiRequest

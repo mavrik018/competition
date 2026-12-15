@@ -19,13 +19,16 @@ Servers (key stays server-side): `supabase/functions/ai-complete` (Deno) and `ba
 
 ```dart
 ProviderScope(overrides: [
-  aiTextClientProvider.overrideWithValue(aiClientFromEnvironment()),
+  aiTextClientProvider.overrideWithValue(aiClientFromEnvironment(
+    authToken: auth.accessToken,             // proxy behind your login: read per request (follows refresh/sign-out)
+    onUnauthorized: auth.handleUnauthorized, // proxy 401 → sign-in screen
+  )),
 ], child: const App());
 ```
 
 | Situation | Run with | Key location |
 |---|---|---|
-| **Anything distributed / judged on a phone** (recommended) | `--dart-define=AI_PROVIDER=proxy --dart-define=AI_BASE_URL=http://10.0.2.2:8000/ai/complete` (+ `ProxyAiClient(authToken: auth.accessToken)` if you build it yourself) | server env (`GEMINI_API_KEY`) |
+| **Anything distributed / judged on a phone** (recommended) | `--dart-define=AI_PROVIDER=proxy --dart-define=AI_BASE_URL=http://10.0.2.2:8000/ai/complete` (the proxy needs `authToken:` when it requires a signed-in user) | server env (`GEMINI_API_KEY`) |
 | Supabase backend | `EdgeFunctionAiClient(EdgeFunctionClient.supabase(client))` | Supabase secret |
 | Local demo on your own machine only | `--dart-define=AI_PROVIDER=gemini --dart-define=AI_API_KEY=…` (or `openai`, `groq`, `openrouter`, `anthropic`; `AI_MODEL`, `AI_BASE_URL` optional) | compiled into the build — **extractable**; use a key with a spending cap |
 | No key / offline / tests | nothing (demo client says "Demo mode") or `FakeAiTextClient((req) => '…')` | — |
@@ -75,6 +78,8 @@ Every client throws `AiFailure(code, message, retryable)`; `message` is safe to 
 * No streaming responses (replies arrive whole).
 * Models can be confidently wrong: validation catches format errors and changed numbers, not every factual error. Keep AI text labelled.
 * `LocalHashEmbedding` and `extractiveSummary` are lexical, not semantic — honest fallbacks, not equivalents.
+* **Embeddings behind a proxy:** neither server snippet has an embeddings route, so with `AI_PROVIDER=proxy` (or Supabase) `embeddingClientFromEnvironment()` returns `LocalHashEmbedding` (word overlap). Add a route and an `EmbeddingClient` for it if meaning-based search matters, and label the fallback in the UI (`SemanticIndex.usedFallback`).
+* **Output tokens per provider:** direct clients raise tiny limits to 2048 (`HttpAiClient.minOutputTokens`) because Gemini and Claude (Opus 5.5 always thinks) count reasoning in the output budget; for OpenAI/Groq models without reasoning the floor is only a cap. Both server proxies apply the same 2048 floor for Gemini (`AI_MIN_OUTPUT_TOKENS` in the FastAPI one), so `classify` (50 tokens) can't come back empty.
 * Text to speech depends on the device's voices; Android 11+ needs the TTS `<queries>` entry (see `ai_speech.dart`).
 * Not included: per-user daily quotas in a database, moderation of user prompts, conversation persistence (save `ChatState.messages` yourself).
 

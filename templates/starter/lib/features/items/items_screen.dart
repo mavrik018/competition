@@ -25,10 +25,12 @@ class ItemsScreen extends ConsumerWidget {
     }
   }
 
-  Future<void> _edit(BuildContext context, WidgetRef ref, [Item? item]) async {
-    final result = await showItemForm(context, existing: item);
-    if (result != null && context.mounted) await _save(context, ref, result);
-  }
+  Future<void> _edit(BuildContext context, WidgetRef ref, [Item? item]) =>
+      showItemForm(
+        context,
+        existing: item,
+        onSave: (i) => ref.read(itemsProvider.notifier).save(i),
+      );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

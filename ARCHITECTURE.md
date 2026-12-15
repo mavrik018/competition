@@ -53,7 +53,8 @@ tap "Book" → ActionController.run / CrudController.save(item)
 * 01 design system depends on nothing; 02–06 widgets depend on 01 (and each other sparingly).
 * 08 state depends on 09 `Repository`; 09 has no backend imports; 10 backend depends on 09 interfaces.
 * 11 utilities and most of 13 are pure Dart; 12 wraps plugins behind interfaces with fakes.
-* 14 AI: `ai_text_client.dart` has no backend dependency; transports (`ai_providers.dart` → http, `ai_edge_function_client.dart` → 10/Supabase) are separate files, so an app without Supabase never imports it.
+* `10_backend/app_exception.dart` is pure Dart (no packages) and is the one shared error type: failures written for users (`AiFailure`, `EdgeFunctionFailure`, `LocationException`) implement its `UserFacingError`, so copying them also copies this small file.
+* 14 AI: `ai_text_client.dart` has no backend dependency (only the pure-Dart `app_exception.dart`); transports (`ai_providers.dart` → http, `ai_edge_function_client.dart` → 10/Supabase) are separate files, so an app without Supabase never imports it.
 * Every file can be copied with only the files it imports (`tool/add_component.dart` resolves them).
 
 ## Security model

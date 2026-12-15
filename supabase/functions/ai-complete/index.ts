@@ -73,6 +73,10 @@ interface AiInput {
 const MAX_PROMPT_CHARS = 12_000;
 const MAX_SYSTEM_CHARS = 4_000;
 const MAX_TOKENS_CAP = 4_096;
+// Gemini's thinking models count reasoning against maxOutputTokens, so a tiny
+// client limit (a 50-token label) could leave nothing for the answer. The
+// request sent to Gemini is raised to this floor; the model stops when done.
+const MIN_OUTPUT_TOKENS = 2_048;
 const MAX_HISTORY = 24;
 const MAX_HISTORY_CHARS = 24_000;
 const MAX_IMAGES = 3;
@@ -258,7 +262,7 @@ async function callGemini(input: AiInput, deps: Deps): Promise<string> {
           ? { systemInstruction: { parts: [{ text: input.system }] } }
           : {}),
         generationConfig: {
-          maxOutputTokens: input.maxTokens,
+          maxOutputTokens: Math.max(MIN_OUTPUT_TOKENS, input.maxTokens),
           ...(input.json ? { responseMimeType: "application/json" } : {}),
         },
       }),

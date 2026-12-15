@@ -86,6 +86,9 @@ def test_gemini_body_and_parse():
     assert [c["role"] for c in body["contents"]] == ["user", "model", "user"]
     assert body["contents"][-1]["parts"][0] == {"inlineData": {"mimeType": "image/png", "data": "AAAA"}}
     assert body["generationConfig"] == {"maxOutputTokens": 4096}
+    # A tiny limit (classification) is raised so thinking tokens can't starve the answer.
+    small = gemini_body(AiRequest.model_validate({"prompt": "Label?", "maxTokens": 50, "json": True}))
+    assert small["generationConfig"] == {"maxOutputTokens": 2048, "responseMimeType": "application/json"}
     assert body["systemInstruction"] == {"parts": [{"text": "Be brief"}]}
     assert parse_gemini({"candidates": [{"content": {"parts": [{"text": "t", "thought": True}, {"text": " A "}]}}]}) == "A"
     with pytest.raises(ai_proxy.AiError) as blocked:

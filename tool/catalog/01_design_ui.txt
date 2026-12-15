@@ -92,7 +92,7 @@ deps: flutter_riverpod, shared_preferences
 integ: themeMode: ref.watch(themeModeProvider) inside a ProviderScope; SettingsChoice<ThemeMode> to change it
 cx: Low
 defend: A flag stops the slow initial read overwriting a choice the user made meanwhile; "system" is kept as a real option, unlike a bool
-tests: test/01_design_system/theme_mode_controller_test.dart :: all
+tests: test/01_design_system/theme_mode_controller_test.dart :: all ; test/06_screen_templates/list_shell_regressions_test.dart :: name:ThemeModeController disposed
 status: full
 edge: Unknown stored values parse to null → system; save failures keep the mode for the session
 limits: Uses the legacy SharedPreferences API (works everywhere; slated for deprecation upstream)

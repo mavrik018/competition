@@ -9,12 +9,14 @@ flutter test               # in this repo: all green
 ```
 Read the problem statement → list **entities** (e.g. Doctor, Appointment), **roles**, **screens**, **"smart"/AI feature**, **backend rule** (local / REST-FastAPI / Supabase).
 
-## 1. Generate the app (2 min)
+## 1. Generate the app (2 min) — copy only what you need
+Pick the blocks from the recipes first (step 2), then:
 ```bash
-dart run tool/create_app.dart clinic_app --dir .. --title "Clinic" --platforms android,web
+dart run tool/create_app.dart clinic_app --dir .. --title "Clinic" --platforms android,web --with token_auth,rest_repository,time_slot_picker,role_access,ai_chat,ai_providers
+dart run tool/add_component.dart --app ../clinic_app favorites   # more blocks later (run from this repo)
 cd ../clinic_app && flutter test
 ```
-You get a 3-tab app (Home dashboard · Items CRUD · Settings) with the whole toolkit copied into `lib/toolkit/` and its tests in `test/toolkit/`. Lean variant: `--minimal`, then `dart run tool/add_component.dart --app ../clinic_app <folder|file>` per block.
+You get a 3-tab app (Home dashboard · Items CRUD · Settings) whose `lib/toolkit/` holds **only** the starter's files, the blocks you named and what they import (with their tests in `test/toolkit/` and only their packages). The app is independent: no dependency on this repo, imports are `package:clinic_app/toolkit/…`, and the copied code is yours to edit. `--with` and `add_component` accept a folder (`14_ai`), a file name (`time_slot_picker`) or a path.
 
 ## 2. Map the problem to blocks (3 min)
 Find the closest recipe in [RECIPES.md](RECIPES.md); for anything else search [CATALOG.md](CATALOG.md) by keyword.
@@ -51,7 +53,10 @@ After each: `flutter analyze && flutter test`. Every screen: loading / empty / e
 ## 6. AI feature (if any) — 10 min
 ```dart
 // main.dart
-ProviderScope(overrides: [aiTextClientProvider.overrideWithValue(aiClientFromEnvironment())], child: const App())
+ProviderScope(overrides: [aiTextClientProvider.overrideWithValue(aiClientFromEnvironment(
+  authToken: auth.accessToken,              // proxy with login: the session token, read per request
+  onUnauthorized: auth.handleUnauthorized,  // (omit both when there is no login)
+))], child: const App())
 ```
 ```bash
 flutter run --dart-define=AI_PROVIDER=proxy --dart-define=AI_BASE_URL=http://10.0.2.2:8000/ai/complete   # key on server

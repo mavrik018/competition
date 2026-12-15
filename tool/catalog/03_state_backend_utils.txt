@@ -168,7 +168,7 @@ origin: KA
 desc: Initialises Supabase from --dart-define values and exposes client, auth-state and current-user providers.
 keywords: supabase setup, supabase init, dart-define
 use: Any app using Supabase
-in: --dart-define=SUPABASE_URL=… --dart-define=SUPABASE_PUBLISHABLE_KEY=…
+in: --dart-define=SUPABASE_URL=… --dart-define=SUPABASE_PUBLISHABLE_KEY=… (legacy SUPABASE_ANON_KEY also accepted)
 out: initializeSupabase() → String? error; supabaseClientProvider, authStateProvider, currentUserProvider, userIdChanges(client)
 deps: supabase_flutter, flutter_riverpod
 integ: await initializeSupabase() in main; show a "can't connect" screen on error
@@ -195,9 +195,9 @@ deps: None (Supabase and ApiClient errors are mapped by translators registered f
 integ: catch (e) { context.showError(AppException.from(e).message); }
 cx: Low
 defend: One mapper means consistent wording, and raw exception text never reaches the screen; web-safe (no dart:io)
-tests: test/10_backend/backend_test.dart :: group:AppException.from
+tests: test/10_backend/backend_test.dart :: group:AppException.from ; test/14_ai/proxy_auth_and_errors_test.dart :: group:AppException.from keeps user-safe messages
 status: full
-edge: Retryable auth fetch → offline; Postgres codes → validation/permission
+edge: UserFacingError types (AiFailure, EdgeFunctionFailure, LocationException, your own) keep their message and kind; ApiException and Supabase errors via registered translators; unknown errors get a generic sentence (no internals)
 limits: English messages
 example:
 } catch (e, st) { final f = AppException.from(e); context.showError(f.message, error: e, stackTrace: st); }

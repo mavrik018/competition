@@ -75,6 +75,13 @@ Deno.test("returns the model text in the envelope", async () => {
   );
 });
 
+Deno.test("raises tiny token limits so thinking can't starve the answer", async () => {
+  const d = deps(() => geminiText("Food"));
+  const res = await handle(request({ prompt: "Label?", maxTokens: 50 }), d);
+  assertEquals(res.status, 200);
+  assertEquals(d.calls[1].body!.generationConfig, { maxOutputTokens: 2048 });
+});
+
 Deno.test("rejects missing or invalid sign-in", async () => {
   const noToken = await handle(request({ prompt: "Hi" }, null), deps(() => geminiText("x")));
   assertEquals(noToken.status, 401);

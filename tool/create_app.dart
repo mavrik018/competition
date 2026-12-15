@@ -1,16 +1,20 @@
 // Creates a new, self-contained Flutter app from templates/starter, with the
-// toolkit's source code COPIED into it (no dependency on the toolkit).
+// SELECTED toolkit source files COPIED into it. The app never depends on the
+// toolkit: no path/git dependency, no symlink, imports rewritten to
+// package:<app>/toolkit/... — delete or move the toolkit and the app still
+// builds. The copied files are the app's own code; edit them freely.
 //
-//   dart run tool/create_app.dart my_app
 //   dart run tool/create_app.dart my_app --dir C:/hackathon --title "Green Route" --org com.team
+//   dart run tool/create_app.dart my_app --with time_slot_picker,role_access,14_ai
 //   dart run tool/create_app.dart my_app --platforms android,ios,web
-//   dart run tool/create_app.dart my_app --minimal
+//   dart run tool/create_app.dart my_app --all        # every toolkit file (browsing only)
 //
 // What it does:
 //   1. `flutter create` (empty app) for the chosen platforms.
-//   2. Copies the toolkit's lib/ into the app's lib/toolkit/ — all of it by
-//      default; with --minimal only the files the starter uses (plus what
-//      they import). Add more later with tool/add_component.dart.
+//   2. Copies into lib/toolkit/ ONLY the toolkit files the starter uses plus
+//      the components named with --with (folders, lib-relative paths or
+//      unique file names), and every toolkit file those import. Add more
+//      later with tool/add_component.dart. --all copies everything.
 //   3. Copies templates/starter (lib/features + test/) — a three-tab app
 //      with a dashboard, a persisted CRUD list with a form, priority scoring
 //      and settings — replacing {{app_name}} / {{app_title}}.
@@ -21,7 +25,8 @@
 //      version).
 //   6. Android: enables core library desugaring if the reminders plugin
 //      (flutter_local_notifications) was copied, or the APK build fails.
-//      Copies supabase/functions/ai-complete if the AI client was copied.
+//      Copies supabase/functions/ai-complete if the Supabase AI client
+//      (14_ai/ai_edge_function_client.dart) was copied.
 //   7. Runs `flutter pub get`.
 // Then: cd into the app, `flutter test`, `flutter run`.
 //
@@ -36,7 +41,7 @@ Future<void> main(List<String> args) async {
     stderr.writeln(
       'Usage: dart run tool/create_app.dart <app_name> '
       '[--dir <parent>] [--title "<Title>"] [--org <org>] '
-      '[--platforms android,ios,web,windows] [--minimal]',
+      '[--platforms android,ios,web,windows] [--with <component,...>] [--all]',
     );
     exit(64);
   }
@@ -55,8 +60,24 @@ Future<void> main(List<String> args) async {
   final title = option('--title', _titleCase(name));
   final org = option('--org', 'com.example');
   final platforms = option('--platforms', 'android,ios,web,windows');
-  final minimal = args.contains('--minimal');
+  // Selective copying is the default; --minimal is kept as a no-op alias.
+  final copyAll = args.contains('--all');
+  final withSpecs = option('--with', '')
+      .split(',')
+      .map((s) => s.trim())
+      .where((s) => s.isNotEmpty)
+      .toList();
   final appDir = Directory('${parent.path}${Platform.pathSeparator}$name');
+
+  // Check --with names before anything is created on disk.
+  final vendor = Vendor(toolkitRoot, appDir, name);
+  final List<String> requested;
+  try {
+    requested = [for (final s in withSpecs) ...vendor.resolve(s)];
+  } on ArgumentError catch (e) {
+    stderr.writeln(e.message);
+    exit(64);
+  }
 
   if (appDir.existsSync()) {
     stderr.writeln('${appDir.path} already exists — choose another name.');
@@ -78,8 +99,6 @@ Future<void> main(List<String> args) async {
     appDir.path,
   ]);
 
-  final vendor = Vendor(toolkitRoot, appDir, name);
-
   stdout.writeln('2/7 copying templates/starter');
   final template = Directory('${toolkitRoot.path}/templates/starter');
   final starterNeeds = <String>{};
@@ -98,12 +117,12 @@ Future<void> main(List<String> args) async {
   final defaultTest = File('${appDir.path}/test/widget_test.dart');
   if (defaultTest.existsSync()) defaultTest.deleteSync();
 
-  final files = minimal
-      ? vendor.closure(starterNeeds)
-      : vendor.allLibFiles().toSet();
+  final files = copyAll
+      ? vendor.allLibFiles().toSet()
+      : vendor.closure({...starterNeeds, ...requested});
   stdout.writeln(
     '3/7 copying ${files.length} toolkit files into lib/toolkit/'
-    '${minimal ? ' (--minimal: only what the starter uses)' : ''}',
+    '${copyAll ? ' (--all)' : ' (only what the starter and --with need)'}',
   );
   vendor.copyLib(files);
 
@@ -151,7 +170,7 @@ String _titleCase(String snake) => snake
     .join(' ');
 
 /// The toolkit's lint rules for a generated app: drops the toolkit-only
-/// `templates/**` exclusion (and its comment) but keeps any other excludes
+/// `templates/**` and `.claude/**` exclusions (and their comments) but keeps any other excludes
 /// (newer Flutter versions add `build/**` on their own). Removes the
 /// `exclude:` key entirely when nothing is left, so the YAML stays valid.
 String appAnalysisOptions(String lints) {
@@ -159,7 +178,7 @@ String appAnalysisOptions(String lints) {
   final out = <String>[];
   for (var i = 0; i < lines.length; i++) {
     final line = lines[i];
-    if (line.trim() == '- templates/**') {
+    if (const {'- templates/**', '- .claude/**'}.contains(line.trim())) {
       while (out.isNotEmpty && out.last.trimLeft().startsWith('#')) {
         out.removeLast();
       }

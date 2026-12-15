@@ -119,15 +119,35 @@ class _CrudListScreenState<T> extends State<CrudListScreen<T>> {
               ? null
               : SnackBarAction(
                   label: 'Undo',
-                  onPressed: () => widget.onRestore!(item),
+                  onPressed: () => _restore(messenger, item),
                 ),
         ),
       );
   }
 
+  /// Undo can fail too (offline, server refused): say so instead of
+  /// throwing from a SnackBar action.
+  Future<void> _restore(ScaffoldMessengerState messenger, T item) async {
+    try {
+      await widget.onRestore!(item);
+    } catch (error) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            widget.errorMessage?.call(error) ??
+                "Couldn't restore it. Please try again.",
+          ),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final hasSearch = widget.searchableText != null;
+    // Filters and sorts work without a search field too.
+    final hasBar =
+        hasSearch || widget.filters.isNotEmpty || widget.sorts.isNotEmpty;
     return Scaffold(
       appBar: AppBar(title: Text(widget.title)),
       floatingActionButton: widget.onAdd == null
@@ -139,7 +159,7 @@ class _CrudListScreenState<T> extends State<CrudListScreen<T>> {
             ),
       body: Column(
         children: [
-          if (hasSearch)
+          if (hasBar)
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 Gap.gutter,
@@ -152,6 +172,7 @@ class _CrudListScreenState<T> extends State<CrudListScreen<T>> {
                 onChanged: (q) => setState(() => _query = q),
                 filters: widget.filters,
                 sorts: widget.sorts,
+                showSearch: hasSearch,
               ),
             ),
           Expanded(
@@ -160,11 +181,11 @@ class _CrudListScreenState<T> extends State<CrudListScreen<T>> {
               onRetry: widget.onRefresh,
               errorMessage: widget.errorMessage,
               data: (all) {
-                final visible = hasSearch
+                final visible = hasBar
                     ? applyListQuery(
                         all,
                         _query,
-                        searchableText: widget.searchableText!,
+                        searchableText: widget.searchableText ?? (_) => '',
                         filters: widget.filters,
                         sorts: widget.sorts,
                       )

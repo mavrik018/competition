@@ -19,6 +19,8 @@
 ///     SliderFieldSpec(key: 'rating', label: 'Rating', min: 1, max: 5, divisions: 4),
 ///   ],
 ///   initialValues: existing?.toJson() ?? const {},
+///   // Rules that involve several fields; the message shows above the button.
+///   validator: (v) => DateRules.endAfterStart(v['start'] as DateTime?, v['end'] as DateTime?),
 ///   submitLabel: 'Save',
 ///   onSubmit: (values) => repo.save(Person.fromJson(values)),
 /// )
@@ -35,6 +37,10 @@
 /// If `onSubmit` throws, the form stays open, shows [DynamicForm.errorMessage]
 /// (default: a generic sentence) above the button, and `submit()` returns
 /// false — wire `AppException.from(e).message` (10) for backend errors.
+///
+/// **Prefill after OCR / AI extraction:** pass the new map as
+/// `initialValues`; fields whose initial value changed take the new value,
+/// other fields keep what the user typed.
 library;
 
 import 'dart:async';
@@ -61,7 +67,7 @@ sealed class FieldSpec {
   final bool required;
   final String? helper;
 
-  /// Builds a spec from `{"type": "text"|"number"|"choice"|"switch"|"date"|"slider", ...}`.
+  /// Builds a spec from `{"type": "text"|"number"|"choice"|"switch"|"date"|"time"|"slider", ...}`.
   static FieldSpec fromJson(Map<String, Object?> json) {
     final key = json['key'] as String;
     final label = json['label'] as String? ?? key;
@@ -88,6 +94,7 @@ sealed class FieldSpec {
         min: json['min'] as num?,
         max: json['max'] as num?,
         decimal: json['decimal'] != false,
+        maxDecimals: json['maxDecimals'] as int?,
         suffix: json['suffix'] as String?,
       ),
       'choice' => ChoiceFieldSpec(
@@ -160,6 +167,7 @@ class NumberFieldSpec extends FieldSpec {
     this.min,
     this.max,
     this.decimal = true,
+    this.maxDecimals,
     this.suffix,
   });
 
@@ -168,6 +176,9 @@ class NumberFieldSpec extends FieldSpec {
 
   /// False allows whole numbers only.
   final bool decimal;
+
+  /// Digits allowed after the decimal point (e.g. 2 for money).
+  final int? maxDecimals;
   final String? suffix;
 }
 
@@ -225,7 +236,12 @@ class TimeFieldSpec extends FieldSpec {
     required super.label,
     super.required,
     super.helper,
+    this.validator,
   });
+
+  /// Extra check, e.g. opening hours:
+  /// `(t) => t != null && t.hour < 9 ? 'We open at 9:00' : null`.
+  final String? Function(TimeOfDay? value)? validator;
 }
 
 /// "HH:mm" for [time].
@@ -267,6 +283,7 @@ class DynamicForm extends StatefulWidget {
     this.showSubmitButton = true,
     this.onChanged,
     this.errorMessage,
+    this.validator,
   });
 
   final List<FieldSpec> fields;
@@ -286,6 +303,11 @@ class DynamicForm extends StatefulWidget {
   /// button.
   final String Function(Object error)? errorMessage;
 
+  /// Cross-field rule run after every field is valid (end after start,
+  /// passwords match, total within budget). Return a message to block
+  /// submission; it is shown above the button.
+  final String? Function(Map<String, Object?> values)? validator;
+
   @override
   State<DynamicForm> createState() => DynamicFormState();
 }
@@ -296,6 +318,10 @@ class DynamicFormState extends State<DynamicForm> {
   late final Map<String, Object?> _values = {...widget.initialValues};
   bool _submitting = false;
   String? _submitError;
+
+  /// Bumped when new initial values arrive, so dropdowns (which read their
+  /// value once) rebuild with it.
+  int _prefillRevision = 0;
 
   /// Current values (unvalidated).
   Map<String, Object?> get values => Map.unmodifiable(_collect());
@@ -313,6 +339,29 @@ class DynamicFormState extends State<DynamicForm> {
           text: initial == null ? '' : '$initial',
         );
       }
+    }
+  }
+
+  /// Applies changed [DynamicForm.initialValues] (e.g. fields extracted by
+  /// OCR/AI after the form opened). Only keys whose initial value changed
+  /// are overwritten, so a parent rebuilding with an equal map, or fields
+  /// the user already edited, are left alone.
+  @override
+  void didUpdateWidget(DynamicForm oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final next = widget.initialValues;
+    final previous = oldWidget.initialValues;
+    if (identical(next, previous)) return;
+    for (final entry in next.entries) {
+      if (previous.containsKey(entry.key) &&
+          previous[entry.key] == entry.value) {
+        continue;
+      }
+      _prefillRevision++;
+      _values[entry.key] = entry.value;
+      _controllers[entry.key]?.text = entry.value == null
+          ? ''
+          : '${entry.value}';
     }
   }
 
@@ -354,6 +403,11 @@ class DynamicFormState extends State<DynamicForm> {
   Future<bool> submit() async {
     if (_submitting) return false;
     if (!(_formKey.currentState?.validate() ?? false)) return false;
+    final crossFieldError = widget.validator?.call(_collect());
+    if (crossFieldError != null) {
+      setState(() => _submitError = crossFieldError);
+      return false;
+    }
     setState(() {
       _submitting = true;
       _submitError = null;
@@ -474,7 +528,11 @@ class DynamicFormState extends State<DynamicForm> {
           validator: Validators.compose([
             (v) => _requiredCheck(field, v),
             field.decimal
-                ? Validators.number(min: field.min, max: field.max)
+                ? Validators.number(
+                    min: field.min,
+                    max: field.max,
+                    maxDecimals: field.maxDecimals,
+                  )
                 : Validators.integer(
                     min: field.min?.toInt(),
                     max: field.max?.toInt(),
@@ -483,6 +541,7 @@ class DynamicFormState extends State<DynamicForm> {
         );
       case ChoiceFieldSpec(multiple: false):
         return DropdownButtonFormField<String>(
+          key: ValueKey('${field.key}#$_prefillRevision'),
           initialValue: field.options.any((o) => o.value == _values[field.key])
               ? _values[field.key] as String
               : null,
@@ -575,7 +634,9 @@ class DynamicFormState extends State<DynamicForm> {
       case TimeFieldSpec():
         final time = parseTimeOfDay(_values[field.key]);
         return FormField<String>(
-          validator: (_) => _requiredCheck(field, _values[field.key]),
+          validator: (_) =>
+              _requiredCheck(field, _values[field.key]) ??
+              field.validator?.call(time),
           builder: (state) => InkWell(
             onTap: () async {
               final picked = await showTimePicker(
